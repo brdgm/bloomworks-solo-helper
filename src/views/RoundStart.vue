@@ -2,11 +2,18 @@
   <SideBar :navigationState="navigationState" :readOnly="true"/>
   <h1>{{t('roundStart.title', {season: t(`season.${season}`), year})}}</h1>
 
-  <p class="mt-4 mb-5" v-html="t('roundStart.harvest')"></p>
+  <p class="mt-4" v-html="t('roundStart.startPlayer', {player: t(`player.${navigationState.startPlayer}`)})"></p>
+
+  <ul class="mb-4">
+    <li v-html="t('roundStart.harvest')"></li>
+    <li v-if="hasJobPhaseEffect" v-html="t('roundStart.jobPhase', {reminder: jobPhaseReminder})"></li>
+  </ul>
 
   <button class="btn btn-primary btn-lg" @click="next()">
     {{t('action.next')}}
   </button>
+
+  <DebugInfo :navigationState="navigationState"/>
 
   <FooterButtons :backButtonRouteTo="backButtonRouteTo" endGameButtonType="abortGame"/>
 </template>
@@ -19,12 +26,16 @@ import { useStateStore } from '@/store/state'
 import NavigationState from '@/util/NavigationState'
 import { useRoute } from 'vue-router'
 import SideBar from '@/components/round/SideBar.vue'
+import DebugInfo from '@/components/round/DebugInfo.vue'
+import RouteCalculator from '@/services/RouteCalculator'
+import Jobs from '@/services/Jobs'
 
 export default defineComponent({
   name: 'RoundStart',
   components: {
     FooterButtons,
-    SideBar
+    SideBar,
+    DebugInfo
   },
   setup() {
     const { t } = useI18n()
@@ -33,22 +44,27 @@ export default defineComponent({
 
     const navigationState = new NavigationState(route, state)
     const { round, year, season } = navigationState
+    const routeCalculator = new RouteCalculator({round})
 
-    return { t, state, navigationState, round, year, season }
+    return { t, state, navigationState, round, year, season, routeCalculator }
   },
   computed: {
     backButtonRouteTo() : string {
       if (this.round > 1) {
-        const navigationStateLastRound = new NavigationState({params: { round: `${this.round - 1}`, turn: '0' },
-          query: {}, matched: [], meta: {}, fullPath: '', hash: '', path: '', redirectedFrom: undefined, name: undefined}, this.state)
-        return `/round/${this.round - 1}/turn/${navigationStateLastRound.totalTurns}/bot`
+        return RouteCalculator.lastTurnOfRoundRouteTo(this.state, this.round - 1)
       }
-      return ''
+      return '/setupBot'
+    },
+    hasJobPhaseEffect() : boolean {
+      return Jobs.get(this.state.setup.job)?.jobPhaseEffect ?? false
+    },
+    jobPhaseReminder() : string {
+      return this.t(`jobReminder.jobPhase.${this.state.setup.job}`)
     }
   },
   methods: {
     next() : void {
-      this.$router.push(`/round/${this.round}/turn/1/player`)
+      this.$router.push(this.routeCalculator.getFirstTurnRouteTo(this.state))
     }
   }
 })

@@ -3,7 +3,8 @@
 
   <PlayerColorSetup/>
   <MilestoneSeasonOrder/>
-  <BotModeSelection/>
+  <DifficultyLevel/>
+  <JobSelection/>
 
   <button class="btn btn-primary btn-lg mt-4" @click="setupBot()">
     {{t('setupBot.title')}}
@@ -16,7 +17,8 @@
 import { defineComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FooterButtons from '@/components/structure/FooterButtons.vue'
-import BotModeSelection from '@/components/setup/BotModeSelection.vue'
+import DifficultyLevel from '@/components/setup/DifficultyLevel.vue'
+import JobSelection from '@/components/setup/JobSelection.vue'
 import MilestoneSeasonOrder from '@/components/setup/MilestoneSeasonOrder.vue'
 import PlayerColorSetup from '@/components/setup/PlayerColorSetup.vue'
 import { useStateStore } from '@/store/state'
@@ -25,7 +27,8 @@ import MarketPrices from '@/services/MarketPrices'
 export default defineComponent({
   name: 'SetupGame',
   components: {
-    BotModeSelection,
+    DifficultyLevel,
+    JobSelection,
     MilestoneSeasonOrder,
     PlayerColorSetup,
     FooterButtons

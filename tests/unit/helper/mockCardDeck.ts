@@ -1,13 +1,28 @@
 import CardDeck from '@/services/CardDeck'
+import { DeckCardPersistence } from '@/store/state'
 
-export default function mockCardDeck(params?: MockCardDeckParams) : CardDeck {  
+/**
+ * Card deck with fixed cards. Cards are given as card ID (upright) or with orientation.
+ */
+export default function mockCardDeck(params?: MockCardDeckParams) : CardDeck {
   return CardDeck.fromPersistence({
-    pile: params?.pile ?? [],
-    discard: params?.discard ?? []
+    pile: (params?.pile ?? []).map(toDeckCardPersistence),
+    discard: (params?.discard ?? []).map(toDeckCardPersistence),
+    seed: params?.seed ?? 42
   })
 }
 
+function toDeckCardPersistence(card: MockDeckCard) : DeckCardPersistence {
+  if (typeof card == 'string') {
+    return { id: card, rotated: false }
+  }
+  return card
+}
+
+export type MockDeckCard = string | DeckCardPersistence
+
 export interface MockCardDeckParams {
-  pile?: string[]
-  discard?: string[]
+  pile?: MockDeckCard[]
+  discard?: MockDeckCard[]
+  seed?: number
 }

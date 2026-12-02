@@ -1,13 +1,12 @@
 import { defineStore } from 'pinia'
 import { name } from '@/../package.json'
-import BotMode from '@/services/enum/BotMode'
 import Player from '@/services/enum/Player'
 import PlayerColor from '@/services/enum/PlayerColor'
 import Flower from '@/services/enum/Flower'
 import Season from '@/services/enum/Season'
-import Milestone from '@/services/enum/Milestone'
 import WindowSelection from '@/services/enum/WindowSelection'
-import PlayerPower from '@/services/enum/PlayerPower'
+import DifficultyLevel from '@/services/enum/DifficultyLevel'
+import Job from '@/services/enum/Job'
 
 export const useStateStore = defineStore(`${name}.state`, {
   state: () => {
@@ -15,7 +14,7 @@ export const useStateStore = defineStore(`${name}.state`, {
       language: 'en',
       baseFontSize: 1,
       setup: {
-        botMode: BotMode.BASE,
+        difficultyLevel: DifficultyLevel.LEVEL_0,
         playerColor: PlayerColor.WHITE,
         botColor: PlayerColor.DARK_BLUE
       },
@@ -30,17 +29,36 @@ export const useStateStore = defineStore(`${name}.state`, {
       this.setup.initialBotPersistence = undefined
       this.gameStatsSend = false
     },
-    storeRound(round : Round) {
-      this.rounds = this.rounds.filter(item => item.round < round.round)
-      this.rounds.push(round)
-    },
+    /**
+     * Stores the turn. Removes all later turns and rounds, so going back and changing a decision recalculates the future.
+     */
     storeRoundTurn(roundTurn : RoundTurn) : void {
-      const round = this.rounds.find(item => item.round == roundTurn.round)
+      this.rounds = this.rounds.filter(item => item.round <= roundTurn.round)
+      let round = this.rounds.find(item => item.round == roundTurn.round)
       if (!round) {
-        throw new Error(`Round ${roundTurn.round} not found.`)
+        round = { round: roundTurn.round, turns: [] }
+        this.rounds.push(round)
       }
       round.turns = round.turns.filter(item => item.turn < roundTurn.turn)
       round.turns.push(roundTurn)
+    },
+    /**
+     * Resets a running game that was persisted by an older app version with the obsolete solo mode.
+     * @returns true if the state was reset
+     */
+    resetOutdatedState() : boolean {
+      if ('botMode' in this.setup) {
+        this.resetGame()
+        this.setup = {
+          difficultyLevel: DifficultyLevel.LEVEL_0,
+          playerColor: this.setup.playerColor ?? PlayerColor.WHITE,
+          botColor: this.setup.botColor ?? PlayerColor.DARK_BLUE,
+          debugMode: this.setup.debugMode
+        }
+        this.finalScoringAmount = undefined
+        return true
+      }
+      return false
     }
   },
   persist: true
@@ -55,8 +73,9 @@ export interface State {
   gameStatsSend?: boolean
 }
 export interface Setup {
-  botMode: BotMode
-  playerPower?: PlayerPower
+  difficultyLevel: DifficultyLevel
+  /** undefined = no job ("No Jobs" variant) */
+  job?: Job
   playerColor: PlayerColor
   botColor: PlayerColor
   milestoneSeasonOrder?: Season[]
@@ -67,8 +86,6 @@ export interface Setup {
 
 export interface Round {
   round: number
-  year: number
-  season: Season
   turns: RoundTurn[]
 }
 
@@ -76,15 +93,16 @@ export interface RoundTurn {
   round: number
   turn: number
   player: Player
+  pass?: boolean
   marketPrices: FlowerPrice[]
-  playerDeliveryFloor?: number
-  playerPass?: boolean
   botPersistence: BotPersistence
-  // stats
-  botBonusTurn?: boolean
-  botPaidCardVP?: number
-  botSoloBoardVP?: number
-  botDeliveryVP?: number
+  botMilestone?: BotMilestoneClaim
+}
+
+export interface BotMilestoneClaim {
+  floor: number
+  /** true if claimed during the card action (Tempus Fugit), false if claimed before drawing the card */
+  afterAction: boolean
 }
 
 export interface FlowerPrice {
@@ -93,9 +111,12 @@ export interface FlowerPrice {
 }
 
 export interface BotPersistence {
-  garden: GardenSeason[]
   cardDeck: CardDeckPersistence
-  claimedMilestones: Milestone[]
+  /** PASS cards drawn this season (3 = Lady Pei passed) */
+  passCardCount: number
+  garden: GardenSeason[]
+  /** Floors of the claimed milestones */
+  claimedMilestones: number[]
   windowStates: WindowState[]
   billboardMarkers: BillboardMarker[]
 }
@@ -108,8 +129,15 @@ export interface GardenSeason {
 }
 
 export interface CardDeckPersistence {
-  pile: string[]
-  discard: string[]
+  pile: DeckCardPersistence[]
+  discard: DeckCardPersistence[]
+  /** Seed for the next reshuffle */
+  seed: number
+}
+
+export interface DeckCardPersistence {
+  id: string
+  rotated: boolean
 }
 
 export interface WindowState {

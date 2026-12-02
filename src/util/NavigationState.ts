@@ -1,167 +1,155 @@
-import { BotPersistence, FlowerPrice, RoundTurn, State } from '@/store/state'
+import { BotMilestoneClaim, RoundTurn, State } from '@/store/state'
 import { RouteLocation } from 'vue-router'
 import getIntRouteParam from '@brdgm/brdgm-commons/src/util/router/getIntRouteParam'
 import Season from '@/services/enum/Season'
-import CardDeck from '@/services/CardDeck'
-import BotGarden from '@/services/BotGarden'
-import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
-import Flower from '@/services/enum/Flower'
 import MarketPrices from '@/services/MarketPrices'
 import Player from '@/services/enum/Player'
-import SoloBoard from '@/services/SoloBoard'
-import SoloBoards from '@/services/SoloBoards'
-import getSoloBoardPassAction, { SoloBoardPassAction } from './getSoloBoardPassAction'
 import BotPersistenceWrapper from '@/services/BotPersistenceWrapper'
-import Milestone from '@/services/enum/Milestone'
-import getBotClaimMilestone from './getBotClaimMilestone'
-import WindowStates from '@/services/WindowStates'
-import BillboardMarkers from '@/services/BillboardMarkers'
+import { CardSide, DeckCard } from '@/services/Card'
+import Action from '@/services/enum/Action'
+import FloorSelection from '@/services/enum/FloorSelection'
+import getCardSide from './getCardSide'
+import getMilestoneClaimFloor from './getMilestoneClaimFloor'
+import getRoundSeason from './getRoundSeason'
+import getStartPlayer from './getStartPlayer'
+import getTurnStartPersistence from './getTurnStartPersistence'
 
+const BOT_ROUTE_NAMES = new Set(['RoundTurnBot', 'RoundTurnBotMilestone'])
+const END_OF_GAME_ROUTE_NAMES = new Set(['EndOfGameAmounts', 'EndOfGame'])
+const TEMPUS_FUGIT_DISCARD_COUNT = 3
+
+/**
+ * Navigation state of the current route: restores market and Lady Pei's state from the previous turn
+ * and executes Lady Pei's deterministic card draw in her turns.
+ */
 export default class NavigationState {
 
   readonly round : number
   readonly turn : number
+  readonly player? : Player
   readonly season : Season
   readonly year : number
-  readonly player : Player
+  readonly startPlayer : Player
 
-  readonly playerTurns: number
-  readonly playerDeliveryFloor: number
+  /** Player has passed before this turn */
+  readonly playerPassed : boolean
+  /** Lady Pei has passed before this turn */
+  readonly botPassed : boolean
+  /** Number of the current turn of this player in the round */
+  readonly playerTurnNumber : number
 
   readonly marketPrices : MarketPrices
   readonly botPersistence : BotPersistenceWrapper
-  readonly soloBoard : SoloBoard
-  readonly soloBoardPassAction : SoloBoardPassAction
 
-  readonly botClaimMilestones : Milestone[]
+  /** Lady Pei's drawn card in her turn (orientation as drawn) */
+  readonly botCard? : DeckCard
+  /** Floor for ? / ?+1 of the drawn card's action (from the discard pile before the card is discarded) */
+  readonly botActionFloor? : number
+  /** Lady Pei passes in this turn (third PASS card) instead of taking the action */
+  readonly botPass : boolean = false
+  /** Milestone claimed by Lady Pei in this turn because she ran out of cards */
+  readonly botMilestone? : BotMilestoneClaim
 
-  constructor(route: RouteLocation, state: State) {    
+  constructor(route: RouteLocation, state: State) {
     this.round = getIntRouteParam(route, 'round')
-    this.season = getSeason(this.round, state)
-    this.year = getYear(this.round, state)
     this.turn = getIntRouteParam(route, 'turn')
-    this.player = route.name=='RoundTurnPlayer' ? Player.PLAYER : Player.BOT
+    const routeName = String(route.name)
+    if (BOT_ROUTE_NAMES.has(routeName)) {
+      this.player = Player.BOT
+    }
+    else if (routeName == 'RoundTurnPlayer') {
+      this.player = Player.PLAYER
+    }
+    const { season, year } = getRoundSeason(this.round)
+    this.season = season
+    this.year = year
+    this.startPlayer = getStartPlayer(this.round)
 
-    this.playerTurns = getPlayerTurns(this.round, this.turn, state)
-    this.playerDeliveryFloor = getPlayerDeliveryFloor(this.round, this.turn, state)
+    const previousTurns = getPreviousTurns(state, this.round, this.turn)
+    this.playerPassed = previousTurns.some(item => item.player == Player.PLAYER && item.pass)
+    this.botPassed = previousTurns.some(item => item.player == Player.BOT && item.pass)
+    this.playerTurnNumber = previousTurns.filter(item => item.player == this.player).length + 1
 
-    this.marketPrices = MarketPrices.fromPersistence(getFlowerPrices(this.round, this.turn, state))
-    this.botPersistence = BotPersistenceWrapper.fromPersistence(getBotPersistence(this.round, this.turn, state), this.marketPrices.flowerOrder)
-    this.soloBoard = SoloBoards.get(state.setup.botMode)
-    this.soloBoardPassAction = getSoloBoardPassAction(this.soloBoard, this.playerTurns, this.playerDeliveryFloor)
+    const persistenceTurn = END_OF_GAME_ROUTE_NAMES.has(routeName) ? Infinity : this.turn
+    const { marketPrices, botPersistence } = getTurnStartPersistence(state, this.round, persistenceTurn)
+    this.marketPrices = MarketPrices.fromPersistence(marketPrices)
+    this.botPersistence = BotPersistenceWrapper.fromPersistence(botPersistence, this.marketPrices.flowerOrder)
 
-    if (this.player == Player.PLAYER && this.soloBoardPassAction.botBurnCardCount > 0) {
-      // burn bot cards
-      for (let i = 0; i < this.soloBoardPassAction.botBurnCardCount; i++) {
-        this.botPersistence.cardDeck.draw()
+    if (this.player == Player.BOT && !this.botPassed) {
+      const botTurn = this.executeBotTurn()
+      this.botCard = botTurn.card
+      this.botActionFloor = botTurn.actionFloor
+      this.botPass = botTurn.pass
+      this.botMilestone = botTurn.milestone
+    }
+  }
+
+  /**
+   * Active side of Lady Pei's drawn card.
+   */
+  get botCardSide() : CardSide|undefined {
+    return this.botCard ? getCardSide(this.botCard) : undefined
+  }
+
+  /**
+   * Lady Pei's turn: draw a card (running out of cards: claim milestone), move the pass marker for a PASS banner
+   * and pass on the third one, otherwise resolve the deck part of the action (Tempus Fugit) and discard the card.
+   */
+  private executeBotTurn() : BotTurnResult {
+    const cardDeck = this.botPersistence.cardDeck
+    let milestone : BotMilestoneClaim|undefined
+
+    const drawReshuffleFloor = cardDeck.draw()
+    if (drawReshuffleFloor !== undefined) {
+      milestone = this.claimMilestone(drawReshuffleFloor, false)
+    }
+    const card = cardDeck.activeCard
+    if (!card) {
+      throw new Error('No card drawn.')
+    }
+    const side = getCardSide(card)
+
+    if (side.pass && this.botPersistence.addPassCard()) {
+      cardDeck.discardActiveCard(false)
+      return { card, pass: true, milestone }
+    }
+
+    let actionFloor : number|undefined
+    if (side.floorSelection == FloorSelection.DISCARD || side.floorSelection == FloorSelection.DISCARD_PLUS_1) {
+      actionFloor = cardDeck.getFloorFromDiscard(side.floorSelection == FloorSelection.DISCARD_PLUS_1)
+    }
+    if (side.action == Action.TEMPUS_FUGIT) {
+      const discardReshuffleFloor = cardDeck.discardFromPile(TEMPUS_FUGIT_DISCARD_COUNT)
+      if (discardReshuffleFloor !== undefined) {
+        milestone = this.claimMilestone(discardReshuffleFloor, true) ?? milestone
       }
     }
-    if (this.player == Player.BOT && this.botTurn > 0) {
-      // draw next card for bot turn
-      this.botPersistence.cardDeck.draw()
+    cardDeck.discardActiveCard(side.temporary ?? false)
+    return { card, actionFloor, pass: false, milestone }
+  }
+
+  private claimMilestone(floor: number, afterAction: boolean) : BotMilestoneClaim|undefined {
+    const claimFloor = getMilestoneClaimFloor(floor, this.botPersistence.claimedMilestones)
+    if (claimFloor === undefined) {
+      return undefined
     }
-
-    // check if bot should claim any milestones
-    const botClaimMilestoneCount = this.botPersistence.cardDeck.deckShuffleCount
-    const claimedMilestones : Milestone[] = []
-    for (let i = 0; i < botClaimMilestoneCount; i++) {
-      const milestoneToClaim = getBotClaimMilestone(this.botPersistence.claimedMilestones, this.season, state.setup.milestoneSeasonOrder ?? [])
-      if (milestoneToClaim) {
-        claimedMilestones.push(milestoneToClaim)
-        this.botPersistence.setClaimedMilestones([...this.botPersistence.claimedMilestones, milestoneToClaim])
-      }
-    }
-    this.botClaimMilestones = claimedMilestones
+    this.botPersistence.addClaimedMilestone(claimFloor)
+    return { floor: claimFloor, afterAction }
   }
 
-  get playerTurn() : number {
-    if (this.player == Player.PLAYER) {
-      return this.turn
-    }
-    return this.playerTurns
-  }
-
-  get botTurn() : number {
-    if (this.player == Player.BOT) {
-      return this.turn - this.playerTurns
-        - 1  // player pass turn
-        - (this.soloBoardPassAction.action.length > 0 ? 1 : 0)  // bot pass turn actions
-    }
-    return 0
-  }
-
-  get botTurns() : number {
-    return this.soloBoardPassAction.botCardCount
-  }
-
-  get totalTurns() : number {
-    return this.playerTurn + this.botTurns
-       + 1 // player pass turn
-       + (this.soloBoardPassAction.action.length > 0 ? 1 : 0)  // bot pass turn actions
-  }
-
-}
-
-function getSeason(round: number, state: State) : Season {
-  const roundData = state.rounds.find(r => r.round === round)
-  return roundData ? roundData.season : Season.AUTUMN
-}
-
-function getYear(round: number, state: State) : number {
-  const roundData = state.rounds.find(r => r.round === round)
-  return roundData ? roundData.year : 1
-}
-
-function getPlayerTurns(round: number, turn: number, state: State) : number {
-  return getTurns(round, turn, state).filter(t => t.player == Player.PLAYER && !t.playerPass).length
-}
-
-function getPlayerDeliveryFloor(round: number, turn: number, state: State) : number {
-  return getTurns(round, turn, state).find(t => t.player == Player.PLAYER)?.playerDeliveryFloor ?? 1
-}
-
-function getFlowerPrices(round: number, turn: number, state: State) : FlowerPrice[] {
-  const prices = getTurns(round, turn, state)[0]?.marketPrices
-  if (prices) {
-    return prices
-  }
-  if (round > 1) {
-    return getFlowerPrices(round - 1, 0, state)
-  }
-  else {
-    return state.setup.initialMarketPrices ?? MarketPrices.new().toPersistence()
-  }
-}
-
-function getBotPersistence(round: number, turn: number, state: State) : BotPersistence {
-  const botPersistence = getTurns(round, turn, state)[0]?.botPersistence
-  if (botPersistence) {
-    return botPersistence
-  }
-  if (round > 1) {
-    return getBotPersistence(round - 1, 0, state)
-  }
-  else {
-    return state.setup.initialBotPersistence ?? {
-      cardDeck: CardDeck.new().toPersistence(),
-      garden: BotGarden.new([], getAllEnumValues(Flower)).toPersistence(),
-      claimedMilestones: [],
-      windowStates: WindowStates.new().toPersistence(),
-      billboardMarkers: BillboardMarkers.new().toPersistence()
-    }
-  }
 }
 
 /**
- * Get previous turns of round in reverse turn order.
- * If turn=0 gets all turns.
+ * Get turns of the round before the given turn.
  */
-function getTurns(round: number, turn: number, state: State) : RoundTurn[] {
-  const roundData = state.rounds.find(r => r.round === round)
-  if (!roundData) {
-    return []
-  }
-  return roundData.turns
-    .filter(t => t.turn < turn || turn == 0)
-    .toSorted((a, b) => b.turn - a.turn)
+function getPreviousTurns(state: State, round: number, turn: number) : RoundTurn[] {
+  return state.rounds.find(item => item.round == round)?.turns
+    .filter(item => item.turn < turn) ?? []
+}
+
+interface BotTurnResult {
+  card: DeckCard
+  actionFloor?: number
+  pass: boolean
+  milestone?: BotMilestoneClaim
 }

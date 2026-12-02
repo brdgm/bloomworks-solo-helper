@@ -14,6 +14,7 @@ import FinalAmounts from '@/components/scoring/FinalAmounts.vue'
 import { useStateStore } from '@/store/state'
 import { useRoute } from 'vue-router'
 import NavigationState from '@/util/NavigationState'
+import RouteCalculator from '@/services/RouteCalculator'
 
 export default defineComponent({
   name: 'EndOfGameAmounts',
@@ -33,7 +34,7 @@ export default defineComponent({
   },
   computed: {
     backButtonRouteTo() : string {
-      return `/round/${this.round}/turn/${this.navigationState.totalTurns}/bot`
+      return RouteCalculator.lastTurnOfRoundRouteTo(this.state, this.round)
     }
   },
   methods: {

@@ -1,13 +1,13 @@
 import { BillboardMarker, BotPersistence, WindowState } from '@/store/state'
 import CardDeck from '@/services/CardDeck'
 import BotGarden from '@/services/BotGarden'
-import Milestone from '@/services/enum/Milestone'
 import mockCardDeck from './mockCardDeck'
 import mockBotGarden from './mockBotGarden'
 
 export default function mockBotPersistence(params?: MockBotPersistenceParams) : BotPersistence {
   return {
     cardDeck: (params?.cardDeck ?? mockCardDeck()).toPersistence(),
+    passCardCount: params?.passCardCount ?? 0,
     garden: (params?.garden ?? mockBotGarden()).toPersistence(),
     claimedMilestones: params?.claimedMilestones ?? [],
     windowStates: params?.windowStates ?? [],
@@ -16,9 +16,10 @@ export default function mockBotPersistence(params?: MockBotPersistenceParams) : 
 }
 
 export interface MockBotPersistenceParams {
-  cardDeck?: CardDeck,
-  garden?: BotGarden,
-  claimedMilestones?: Milestone[],
-  windowStates?: WindowState[],
+  cardDeck?: CardDeck
+  passCardCount?: number
+  garden?: BotGarden
+  claimedMilestones?: number[]
+  windowStates?: WindowState[]
   billboardMarkers?: BillboardMarker[]
 }

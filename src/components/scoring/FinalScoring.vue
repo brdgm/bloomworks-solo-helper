@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts">
-import { useStateStore, FinalScoringAmount } from '@/store/state'
+import { useStateStore, FinalScoringAmount, RoundTurn } from '@/store/state'
 import { defineComponent, PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import toNumber from '@brdgm/brdgm-commons/src/util/form/toNumber'
@@ -88,6 +88,10 @@ import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValue
 import Flower from '@/services/enum/Flower'
 import getFloricultureTrack from '@/util/getFloricultureTracks'
 import NavigationState from '@/util/NavigationState'
+
+function getPlayerTurns(turns: RoundTurn[], round: number) : number {
+  return turns.filter(t => t.round == round && t.player == Player.PLAYER && !t.pass).length
+}
 
 export default defineComponent({
   name: 'FinalScoring',
@@ -169,8 +173,8 @@ export default defineComponent({
       const allTurns = this.state.rounds.flatMap(r => r.turns)
       const stats = {
         version,
-        difficultyLevel: -1,
-        playerPower: this.state.setup.playerPower ?? 'none',
+        difficultyLevel: this.state.setup.difficultyLevel,
+        playerPower: this.state.setup.job ?? 'none',
         playerTotalVP: this.totalVP[0],
         playerScoreTrackVP: toNumber(this.amount.scoreTrackVP[0]),
         playerMilestonesVP: toNumber(this.amount.milestonesVP[0]),
@@ -189,28 +193,28 @@ export default defineComponent({
         botFloricultureSteps: getAllEnumValues(Flower).map(flower => toNumber(this.amount.floricultureSteps[flower][1])).reduce((sum, steps) => sum + steps, 0),
         playerExtensionSmall: toNumber(this.amount.playerGardenExtensionsSmall),
         playerExtensionLarge: toNumber(this.amount.playerGardenExtensionsLarge),
-        playerTurnsRound1: allTurns.filter(t => t.round == 1 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound2: allTurns.filter(t => t.round == 2 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound3: allTurns.filter(t => t.round == 3 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound4: allTurns.filter(t => t.round == 4 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound5: allTurns.filter(t => t.round == 5 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound6: allTurns.filter(t => t.round == 6 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound7: allTurns.filter(t => t.round == 7 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound8: allTurns.filter(t => t.round == 8 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound9: allTurns.filter(t => t.round == 9 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound10: allTurns.filter(t => t.round == 10 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound11: allTurns.filter(t => t.round == 11 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsRound12: allTurns.filter(t => t.round == 12 && t.player == Player.PLAYER && !t.playerPass).length,
-        playerTurnsTotal: allTurns.filter(t => t.player == Player.PLAYER && !t.playerPass).length,
-        botTurnsTotal: allTurns.filter(t => t.player == Player.BOT && !t.botBonusTurn).length,
+        playerTurnsRound1: getPlayerTurns(allTurns, 1),
+        playerTurnsRound2: getPlayerTurns(allTurns, 2),
+        playerTurnsRound3: getPlayerTurns(allTurns, 3),
+        playerTurnsRound4: getPlayerTurns(allTurns, 4),
+        playerTurnsRound5: getPlayerTurns(allTurns, 5),
+        playerTurnsRound6: getPlayerTurns(allTurns, 6),
+        playerTurnsRound7: getPlayerTurns(allTurns, 7),
+        playerTurnsRound8: getPlayerTurns(allTurns, 8),
+        playerTurnsRound9: getPlayerTurns(allTurns, 9),
+        playerTurnsRound10: getPlayerTurns(allTurns, 10),
+        playerTurnsRound11: getPlayerTurns(allTurns, 11),
+        playerTurnsRound12: getPlayerTurns(allTurns, 12),
+        playerTurnsTotal: allTurns.filter(t => t.player == Player.PLAYER && !t.pass).length,
+        botTurnsTotal: allTurns.filter(t => t.player == Player.BOT && !t.pass).length,
         playerDeliveryCount: this.navigationState.botPersistence.windowStates.getTotalDeliveriesByPlayer(Player.PLAYER),
         botDeliveryCount: this.navigationState.botPersistence.windowStates.getTotalDeliveriesByPlayer(Player.BOT),
         marketTotalPrice: this.navigationState.marketPrices.getTotalMarketPrice(),
-        botPaidCardVP: allTurns.filter(t => t.player == Player.BOT).reduce((sum, t) => sum + toNumber(t.botPaidCardVP), 0),
-        botSoloBoardVP: allTurns.filter(t => t.player == Player.BOT).reduce((sum, t) => sum + toNumber(t.botSoloBoardVP), 0),
-        botDeliveryVP: allTurns.filter(t => t.player == Player.BOT).reduce((sum, t) => sum + toNumber(t.botDeliveryVP), 0),
-        botFloricultureStarsVP: toNumber(this.amount.scoreTrackVP[1])
-            - allTurns.filter(t => t.player == Player.BOT).reduce((sum, t) => sum + toNumber(t.botPaidCardVP) + toNumber(t.botSoloBoardVP) + toNumber(t.botDeliveryVP), 0)
+        // obsolete fields of the old solo mode, new statistics fields will be defined later
+        botPaidCardVP: 0,
+        botSoloBoardVP: 0,
+        botDeliveryVP: 0,
+        botFloricultureStarsVP: 0
       }
       postGameStats(stats,
         import.meta.env.VITE_STATS_FORM_URL,

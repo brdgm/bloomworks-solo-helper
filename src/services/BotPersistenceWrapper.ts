@@ -4,9 +4,13 @@ import { ref } from 'vue'
 import Flower from './enum/Flower'
 import CardDeck from './CardDeck'
 import BotGarden from './BotGarden'
-import Milestone from './enum/Milestone'
 import WindowStates from './WindowStates'
 import BillboardMarkers from './BillboardMarkers'
+
+/**
+ * Number of drawn PASS cards in a season after which Lady Pei passes.
+ */
+export const PASS_CARD_LIMIT = 3
 
 /**
  * Bot persistence wrapper.
@@ -14,13 +18,16 @@ import BillboardMarkers from './BillboardMarkers'
 export default class BotPersistenceWrapper {
 
   private readonly _cardDeck : CardDeck
+  private readonly _passCardCount
   private readonly _garden : BotGarden
   private readonly _claimedMilestones
   private readonly _windowStates : WindowStates
   private readonly _billboardMarkers : BillboardMarkers
 
-  public constructor(cardDeck : CardDeck, garden : BotGarden, claimedMilestones : Milestone[], windowStates : WindowStates, billboardMarkers : BillboardMarkers) {
+  public constructor(cardDeck : CardDeck, passCardCount : number, garden : BotGarden, claimedMilestones : number[],
+      windowStates : WindowStates, billboardMarkers : BillboardMarkers) {
     this._cardDeck = cardDeck
+    this._passCardCount = ref(passCardCount)
     this._garden = garden
     this._claimedMilestones = ref(claimedMilestones)
     this._windowStates = windowStates
@@ -31,16 +38,35 @@ export default class BotPersistenceWrapper {
     return this._cardDeck
   }
 
+  /**
+   * PASS cards drawn this season (position of the marker on the pass track of the Lady Pei board).
+   */
+  public get passCardCount() : number {
+    return this._passCardCount.value
+  }
+
+  /**
+   * Moves the marker on the pass track one space to the right.
+   * @returns true if Lady Pei passes now
+   */
+  public addPassCard() : boolean {
+    this._passCardCount.value = Math.min(this._passCardCount.value + 1, PASS_CARD_LIMIT)
+    return this._passCardCount.value >= PASS_CARD_LIMIT
+  }
+
   public get garden() : BotGarden {
     return this._garden
   }
 
-  public get claimedMilestones() : readonly Milestone[] {
+  /**
+   * Floors of the milestones claimed by Lady Pei.
+   */
+  public get claimedMilestones() : readonly number[] {
     return this._claimedMilestones.value
   }
 
-  public setClaimedMilestones(claimedMilestones: Milestone[]) {
-    this._claimedMilestones.value = claimedMilestones
+  public addClaimedMilestone(floor: number) : void {
+    this._claimedMilestones.value = [...this._claimedMilestones.value, floor]
   }
 
   public get windowStates() : WindowStates {
@@ -57,6 +83,7 @@ export default class BotPersistenceWrapper {
   public toPersistence() : BotPersistence {
     return {
       cardDeck: this._cardDeck.toPersistence(),
+      passCardCount: this._passCardCount.value,
       garden: this._garden.toPersistence(),
       claimedMilestones: cloneDeep(this._claimedMilestones.value),
       windowStates: this._windowStates.toPersistence(),
@@ -70,10 +97,11 @@ export default class BotPersistenceWrapper {
   public static fromPersistence(persistence : BotPersistence, flowerOrder: Flower[]) : BotPersistenceWrapper {
     return new BotPersistenceWrapper(
       CardDeck.fromPersistence(persistence.cardDeck),
+      persistence.passCardCount,
       BotGarden.fromPersistence(persistence.garden, flowerOrder),
       cloneDeep(persistence.claimedMilestones),
-      WindowStates.fromPersistence(persistence.windowStates ?? []),
-      BillboardMarkers.fromPersistence(persistence.billboardMarkers ?? [])
+      WindowStates.fromPersistence(persistence.windowStates),
+      BillboardMarkers.fromPersistence(persistence.billboardMarkers)
     )
   }
 

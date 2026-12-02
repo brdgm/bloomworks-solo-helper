@@ -115,7 +115,7 @@ export default class WindowStates {
    * Sorts the windows by floor (descending) and window position (left, right).
    */
   private sortFloorsWindows() : void {
-    const selectionOrder = [WindowSelection.LEFT, WindowSelection.RIGHT]
+    const selectionOrder = getAllEnumValues(WindowSelection)
     this._windowStates.value.sort((a, b) =>
       b.floor - a.floor || selectionOrder.indexOf(a.windowSelection) - selectionOrder.indexOf(b.windowSelection)
     )
