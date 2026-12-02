@@ -39,7 +39,7 @@ export default defineComponent({
   },
   methods: {
     next() : void {
-      this.$router.push(`/round/${this.round}/gameEnd`)
+      void this.$router.push(`/round/${this.round}/gameEnd`)
     }
   }
 })

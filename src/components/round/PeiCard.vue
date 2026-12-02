@@ -55,7 +55,8 @@ export default defineComponent({
       if (side.floorSelection) {
         let selectionText = this.t(`peiCard.floorSelection.${side.floorSelection}`)
         if (side.windowSelection) {
-          selectionText += ` ${this.t(`peiCard.windowSelection.${side.windowSelection}`)}`
+          const windowSelectionText = this.t(`peiCard.windowSelection.${side.windowSelection}`)
+          selectionText += ` ${windowSelectionText}`
         }
         lines.push(selectionText)
       }

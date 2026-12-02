@@ -100,7 +100,7 @@ describe('services/RouteCalculator', () => {
       ]
       for (const { previous, expected } of testData) {
         const state = stateWithTurns(1, [previous])
-        expect(new RouteCalculator({round: 1, turn: 2}).getBackRouteTo(state), expected).to.eq(expected)
+        expect(new RouteCalculator({round: 1, turn: 2}).getBackRouteTo(state), JSON.stringify(previous.botMilestone ?? previous.player)).to.eq(expected)
       }
     })
   })

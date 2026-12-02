@@ -65,10 +65,10 @@ export default defineComponent({
     next() : void {
       this.state.storeRoundTurn(getBotRoundTurn(this.navigationState))
       if (this.navigationState.botMilestone?.afterAction) {
-        this.$router.push(RouteCalculator.botMilestoneRouteTo(this.round, this.turn))
+        void this.$router.push(RouteCalculator.botMilestoneRouteTo(this.round, this.turn))
       }
       else {
-        this.$router.push(this.routeCalculator.getNextRouteTo(this.state))
+        void this.$router.push(this.routeCalculator.getNextRouteTo(this.state))
       }
     }
   }

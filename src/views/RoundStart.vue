@@ -64,7 +64,7 @@ export default defineComponent({
   },
   methods: {
     next() : void {
-      this.$router.push(this.routeCalculator.getFirstTurnRouteTo(this.state))
+      void this.$router.push(this.routeCalculator.getFirstTurnRouteTo(this.state))
     }
   }
 })

@@ -106,7 +106,7 @@ export default defineComponent({
         turnData.pass = true
       }
       this.state.storeRoundTurn(turnData)
-      this.$router.push(this.routeCalculator.getNextRouteTo(this.state))
+      void this.$router.push(this.routeCalculator.getNextRouteTo(this.state))
     }
   }
 })

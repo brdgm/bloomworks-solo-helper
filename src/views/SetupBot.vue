@@ -98,7 +98,7 @@ export default defineComponent({
         BillboardMarkers.new()
       ).toPersistence()
       this.state.rounds = []
-      this.$router.push('/round/1/start')
+      void this.$router.push('/round/1/start')
     }
   }
 })

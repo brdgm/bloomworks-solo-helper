@@ -41,7 +41,7 @@ export default defineComponent({
   methods: {
     setupBot() : void {
       this.state.setup.initialMarketPrices = MarketPrices.new().toPersistence()
-      this.$router.push('/setupBot')
+      void this.$router.push('/setupBot')
     }
   }
 })
