@@ -203,6 +203,20 @@ describe('services/WindowStates', () => {
     expect(WindowStates.getWindowSelections(4)).to.eql([WindowSelection.LEFT, WindowSelection.MIDDLE, WindowSelection.RIGHT])
   })
 
+  it('deliver', () => {
+    const dw = WindowStates.new()
+    dw.setWindowState(2, WindowSelection.LEFT, [Flower.RED, Flower.BLUE], [Player.BOT])
+
+    dw.deliver(Player.PLAYER, { floor: 2, windowSelection: WindowSelection.LEFT })
+    dw.deliver(Player.PLAYER, { floor: 3, windowSelection: WindowSelection.MIDDLE, flowers: [Flower.RED, Flower.RED, Flower.YELLOW] })
+
+    expect(dw.getWindowState(2, WindowSelection.LEFT)?.deliveries).to.eql([Player.BOT, Player.PLAYER])
+    expect(dw.getWindowState(3, WindowSelection.MIDDLE)).to.eql({ floor: 3, windowSelection: WindowSelection.MIDDLE,
+        flowers: [Flower.RED, Flower.RED, Flower.YELLOW], deliveries: [Player.PLAYER] })
+    expect(() => dw.deliver(Player.PLAYER, { floor: 1, windowSelection: WindowSelection.RIGHT }))
+        .to.throw('Flower arrangement missing for empty window on floor 1 and r.')
+  })
+
   it('getTotalDeliveriesByPlayer', () => {
     const dw = WindowStates.fromPersistence([
       { floor: 3, windowSelection: WindowSelection.LEFT, flowers: [Flower.BLUE, Flower.RED, Flower.RED], deliveries: [Player.BOT, Player.PLAYER] },

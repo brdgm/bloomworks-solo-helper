@@ -1,5 +1,7 @@
 <template>
   <div class="mt-4">
+    <p v-if="deliveries.length > 0" class="alert alert-info" v-html="t('roundTurnPlayer.playerMakeDelivery.secondDelivery')"></p>
+
     <div v-for="floor in floorNumbers" :key="floor" class="floor mb-3">
       <h5>{{t('roundTurnPlayer.playerMakeDelivery.floor', {floor})}}</h5>
       <div class="floor-windows">
@@ -40,7 +42,10 @@
       </template>
     </ModalDialog>
 
-    <button type="button" class="btn btn-secondary btn-sm mt-2" @click="$emit('cancel')">
+    <button v-if="deliveries.length > 0" type="button" class="btn btn-primary btn-lg me-2" @click="finish">
+      {{t('roundTurnPlayer.playerMakeDelivery.finishTurn')}}
+    </button>
+    <button type="button" class="btn btn-secondary" :class="deliveries.length > 0 ? 'btn-lg' : 'btn-sm mt-2'" @click="cancel">
       {{t('action.cancel')}}
     </button>
   </div>
@@ -49,7 +54,7 @@
 <script lang="ts">
 import { defineComponent, type PropType, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import WindowStates, { TOP_FLOOR } from '@/services/WindowStates'
+import WindowStates, { Delivery, TOP_FLOOR } from '@/services/WindowStates'
 import WindowSelection from '@/services/enum/WindowSelection'
 import Flower from '@/services/enum/Flower'
 import Player from '@/services/enum/Player'
@@ -59,6 +64,11 @@ import FlowerSelection from '@/components/structure/FlowerSelection.vue'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
 import showModal from '@brdgm/brdgm-commons/src/util/modal/showModal'
 
+/**
+ * Select the window(s) for the player's delivery. With more than 1 delivery per action (Bike Messenger),
+ * the player may finish the turn after the 1st delivery or make a 2nd one.
+ * The deliveries are only emitted, the windows are not changed by this component.
+ */
 export default defineComponent({
   name: 'PlayerMakeDelivery',
   components: {
@@ -68,13 +78,17 @@ export default defineComponent({
     ModalDialog
   },
   emits: {
-    deliver: (_floor: number) => true,
+    deliver: (_deliveries: Delivery[]) => true,
     cancel: () => true
   },
   props: {
     windowStates: {
       type: Object as PropType<WindowStates>,
       required: true
+    },
+    maxDeliveries: {
+      type: Number,
+      default: 1
     }
   },
   setup() {
@@ -84,6 +98,7 @@ export default defineComponent({
   },
   data() {
     return {
+      deliveries: [] as Delivery[],
       selectingFloor: undefined as number|undefined,
       selectingWindow: undefined as WindowSelection|undefined,
       selectedFlowers: [] as Flower[]
@@ -97,11 +112,18 @@ export default defineComponent({
       }
       return floors
     },
+    previewWindowStates() : WindowStates {
+      const preview = WindowStates.fromPersistence(this.windowStates.toPersistence())
+      for (const delivery of this.deliveries) {
+        preview.deliver(Player.PLAYER, delivery)
+      }
+      return preview
+    },
     isArrangementAvailable() : boolean {
       if (this.selectingFloor === undefined || this.selectedFlowers.length !== this.selectingFloor) {
         return true
       }
-      return this.windowStates.isArrangementAvailable(this.selectingFloor, this.selectedFlowers)
+      return this.previewWindowStates.isArrangementAvailable(this.selectingFloor, this.selectedFlowers)
     },
     isSelectionValid() : boolean {
       return this.selectedFlowers.length === this.selectingFloor && this.isArrangementAvailable
@@ -112,21 +134,20 @@ export default defineComponent({
       return WindowStates.getWindowSelections(floor)
     },
     getDisplayFlowers(floor: number, windowSelection: WindowSelection) : Flower[] {
-      return this.windowStates.getWindowState(floor, windowSelection)?.flowers ?? []
+      return this.previewWindowStates.getWindowState(floor, windowSelection)?.flowers ?? []
     },
     getDisplayDeliveries(floor: number, windowSelection: WindowSelection) : Player[] {
-      return this.windowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
+      return this.previewWindowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
     },
     getFreeSpaces(floor: number, windowSelection: WindowSelection) : number {
-      return this.windowStates.getFreeSpaces(floor, windowSelection)
+      return this.previewWindowStates.getFreeSpaces(floor, windowSelection)
     },
     canDeliver(floor: number, windowSelection: WindowSelection) : boolean {
       return this.getFreeSpaces(floor, windowSelection) > 0
     },
     deliverHere(floor: number, windowSelection: WindowSelection) : void {
-      if (this.windowStates.getWindowState(floor, windowSelection)) {
-        this.windowStates.addDelivery(floor, windowSelection, Player.PLAYER)
-        this.$emit('deliver', floor)
+      if (this.previewWindowStates.getWindowState(floor, windowSelection)) {
+        this.addDelivery({ floor, windowSelection })
       }
       else {
         this.selectingFloor = floor
@@ -139,8 +160,20 @@ export default defineComponent({
       if (this.selectingFloor === undefined || this.selectingWindow === undefined) {
         return
       }
-      this.windowStates.setWindowState(this.selectingFloor, this.selectingWindow, [...this.selectedFlowers], [Player.PLAYER])
-      this.$emit('deliver', this.selectingFloor)
+      this.addDelivery({ floor: this.selectingFloor, windowSelection: this.selectingWindow, flowers: [...this.selectedFlowers] })
+    },
+    addDelivery(delivery: Delivery) : void {
+      this.deliveries = [...this.deliveries, delivery]
+      if (this.deliveries.length >= this.maxDeliveries) {
+        this.finish()
+      }
+    },
+    finish() : void {
+      this.$emit('deliver', this.deliveries)
+    },
+    cancel() : void {
+      this.deliveries = []
+      this.$emit('cancel')
     }
   }
 })

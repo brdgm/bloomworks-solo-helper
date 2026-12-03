@@ -118,7 +118,9 @@
       "freeSpaces": "{count} free space | {count} free spaces",
       "selectFlowersTitle": "Select Flowers",
       "selectFlowers": "Select {count} flower for this window: | Select {count} flowers for this window:",
-      "arrangementNotAvailable": "The flower arrangement must be different from any other flower arrangement on the same floor."
+      "arrangementNotAvailable": "The flower arrangement must be different from any other flower arrangement on the same floor.",
+      "secondDelivery": "<b>Bike Messenger:</b> You may make a 2nd delivery in this action. Then group all flowers delivered into pairs ($1 each) and single flowers (1 VP each).",
+      "finishTurn": "Finish Turn"
     }
   },
   "roundTurnBotMilestone": {
@@ -297,10 +299,28 @@
   },
   "sideBar": {
     "year": "Y{year}",
+    "startPlayer": "First: {player}",
     "marketPrice": {
       "title": "Market Price",
+      "description": "Adjust the price if your own effects changed the flower market (e.g. adjust price, immediate sale).",
       "decrease": "Decrease",
       "increase": "Increase"
+    },
+    "bot": {
+      "vp": "{vp} VP",
+      "pass": "Pass",
+      "passTrack": "PASS cards drawn this season",
+      "passed": "passed",
+      "deck": "Deck",
+      "topDiscard": {
+        "title": "Discard Pile",
+        "description": "Top card of Lady Pei's discard pile. Its floor is used for <b>?</b> and <b>?+1</b> on her next card, and for her milestone when she runs out of cards."
+      },
+      "milestones": "Milestones: {floors}",
+      "extension": {
+        "large": "L",
+        "small": "S"
+      }
     }
   },
   "player": {

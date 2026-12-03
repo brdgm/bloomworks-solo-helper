@@ -45,16 +45,29 @@ test('smoke test', async ({ page }) => {
   const cardId = await page.locator('.actionBox .id').textContent()
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(page.locator('h1')).toHaveText('Player: 1')
-  await page.getByRole('button', { name: 'Other Action' }).click()
+
+  // buy flower
+  await page.getByRole('button', { name: 'Buy Flower' }).click()
+  await page.locator('#buyFlowerModal .flower-btn').first().click()
+  await expect(page.locator('#buyFlowerModal')).toContainText('Total Cost:$4')
+  await page.locator('#buyFlowerModal').getByRole('button', { name: 'OK' }).click()
   await expect(page.locator('h1')).toHaveText('Lady Pei: 1')
   await expect(page.locator('.actionBox .id')).toHaveText(cardId ?? '')
   await page.getByRole('button', { name: 'Next' }).click()
 
-  // pass, Lady Pei continues until she passes
+  // delivery to the 5th floor, Bike Messenger may make a 2nd delivery
   await expect(page.locator('h1')).toHaveText('Player: 2')
-  await page.getByRole('button', { name: 'Pass' }).click()
-  await expect(page.locator('#passModal')).toContainText('Passing Money:$2')
-  await page.locator('#passModal').getByRole('button', { name: 'Pass' }).click()
+  await page.getByRole('button', { name: 'Make Delivery' }).click()
+  await page.getByRole('button', { name: 'Deliver here' }).first().click()
+  await expect(page.locator('.alert-info')).toContainText('Bike Messenger')
+  await page.getByRole('button', { name: 'Finish Turn' }).click()
+  await finishLadyPeiTurns(page)
+
+  // pass, Lady Pei continues until she passes
+  await expect(page.locator('h1')).toHaveText('Player: 3')
+  await page.getByRole('button', { name: 'Pass', exact: true }).click()
+  await expect(page.locator('#passModal')).toContainText('Passing Money:$')
+  await page.locator('#passModal').getByRole('button', { name: 'Pass', exact: true }).click()
   await finishLadyPeiTurns(page)
 
   // round 2: Lady Pei starts

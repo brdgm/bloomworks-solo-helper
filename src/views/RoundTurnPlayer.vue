@@ -8,16 +8,16 @@
     <p class="mt-4" v-html="t('roundTurnPlayer.selectAction')"/>
 
     <div class="actions">
-      <button class="btn btn-primary btn-lg" @click="showDeliveryActions = true">
+      <button type="button" class="btn btn-primary btn-lg" @click="showDeliveryActions = true">
         {{t('roundTurnPlayer.makeDelivery')}}
       </button>
-      <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#buyFlowerModal">
+      <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#buyFlowerModal">
         {{t('roundTurnPlayer.buyFlower.title')}}
       </button>
-      <button class="btn btn-primary btn-lg" @click="next">
+      <button type="button" class="btn btn-primary btn-lg" @click="next">
         {{t('roundTurnPlayer.otherAction')}}
       </button>
-      <button class="btn btn-outline-danger btn-lg" data-bs-toggle="modal" data-bs-target="#passModal">
+      <button type="button" class="btn btn-outline-danger btn-lg" data-bs-toggle="modal" data-bs-target="#passModal">
         {{t('action.pass')}}
       </button>
     </div>
@@ -25,7 +25,8 @@
 
   <PlayerMakeDelivery v-if="showDeliveryActions"
       :windowStates="navigationState.botPersistence.windowStates"
-      @deliver="next"
+      :maxDeliveries="maxDeliveries"
+      @deliver="deliver"
       @cancel="showDeliveryActions = false"/>
 
   <PlayerBuyFlowerModal :marketPrices="navigationState.marketPrices" @next="next"/>
@@ -51,6 +52,8 @@ import PlayerMakeDelivery from '@/components/round/PlayerMakeDelivery.vue'
 import Player from '@/services/enum/Player'
 import RouteCalculator from '@/services/RouteCalculator'
 import getPassingMoney from '@/util/getPassingMoney'
+import getMaxPlayerDeliveries from '@/util/getMaxPlayerDeliveries'
+import { Delivery } from '@/services/WindowStates'
 
 export default defineComponent({
   name: 'RoundTurnPlayer',
@@ -84,10 +87,20 @@ export default defineComponent({
     },
     passingMoney() : number {
       return getPassingMoney(this.navigationState.botPassed)
+    },
+    maxDeliveries() : number {
+      return getMaxPlayerDeliveries(this.state.setup.job)
     }
   },
   methods: {
     next() : void {
+      this.storeTurn(false)
+    },
+    deliver(deliveries: Delivery[]) : void {
+      const windowStates = this.navigationState.botPersistence.windowStates
+      for (const delivery of deliveries) {
+        windowStates.deliver(Player.PLAYER, delivery)
+      }
       this.storeTurn(false)
     },
     pass() : void {

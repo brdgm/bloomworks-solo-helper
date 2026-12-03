@@ -57,6 +57,22 @@ export default class WindowStates {
   }
 
   /**
+   * Makes a delivery: to an arranged window, or to an empty window setting its flower arrangement.
+   */
+  public deliver(player: Player, delivery: Delivery) : void {
+    const { floor, windowSelection, flowers } = delivery
+    if (this.getWindowState(floor, windowSelection)) {
+      this.addDelivery(floor, windowSelection, player)
+    }
+    else if (flowers) {
+      this.setWindowState(floor, windowSelection, [...flowers], [player])
+    }
+    else {
+      throw new Error(`Flower arrangement missing for empty window on floor ${floor} and ${windowSelection}.`)
+    }
+  }
+
+  /**
    * Number of free delivery spaces of a window.
    */
   public getFreeSpaces(floor: number, windowSelection: WindowSelection) : number {
@@ -145,4 +161,13 @@ function isSameArrangement(a: Flower[], b: Flower[]) : boolean {
   const sortedA = a.toSorted((x, y) => x.localeCompare(y))
   const sortedB = b.toSorted((x, y) => x.localeCompare(y))
   return sortedA.every((f, i) => f === sortedB[i])
+}
+
+/**
+ * Delivery to a window. The flower arrangement is only needed for an empty window.
+ */
+export interface Delivery {
+  floor: number
+  windowSelection: WindowSelection
+  flowers?: Flower[]
 }
