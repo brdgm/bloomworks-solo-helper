@@ -12,9 +12,10 @@
               <PlayerColorIcon v-for="(player, i) in getDisplayDeliveries(floor, window)"
                   :key="'d'+i" :player="player" class="player-icon"/>
             </div>
+            <div class="small text-muted">{{t('roundTurnPlayer.playerMakeDelivery.freeSpaces', {count: getFreeSpaces(floor, window)})}}</div>
           </div>
           <div v-if="canDeliver(floor, window)" class="mt-2">
-            <button class="btn btn-outline-primary btn-sm" @click="deliverHere(floor, window)">
+            <button type="button" class="btn btn-outline-primary btn-sm" @click="deliverHere(floor, window)">
               {{t('roundTurnPlayer.playerMakeDelivery.deliverHere')}}
             </button>
           </div>
@@ -22,45 +23,41 @@
       </div>
     </div>
 
-    <ModalDialog id="deliveryModal" :title="t('roundTurnPlayer.playerMakeDelivery.selectFlowersTitle')">
+    <ModalDialog :id="modalId" :title="t('roundTurnPlayer.playerMakeDelivery.selectFlowersTitle')">
       <template #body>
         <p class="small mb-1" v-html="t('roundTurnPlayer.playerMakeDelivery.selectFlowers', {count: selectingFloor ?? 0})"/>
-        <FlowerSelection v-model="selectedFlowers" :marketPrices="marketPrices" :max="selectingFloor ?? 0"/>
+        <FlowerSelection v-model="selectedFlowers" :max="selectingFloor ?? 0"/>
+        <p v-if="!isArrangementAvailable" class="alert alert-warning mt-2 mb-0" v-html="t('roundTurnPlayer.playerMakeDelivery.arrangementNotAvailable')"/>
       </template>
       <template #footer>
-        <button :disabled="selectedFlowers.length !== selectingFloor"
+        <button type="button" :disabled="!isSelectionValid" data-bs-dismiss="modal"
             class="btn btn-primary" @click="confirmDelivery">
           {{t('action.ok')}}
         </button>
-        <button class="btn btn-secondary" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
           {{t('action.cancel')}}
         </button>
       </template>
     </ModalDialog>
 
-    <button class="btn btn-secondary btn-sm mt-2" @click="$emit('cancel')">
+    <button type="button" class="btn btn-secondary btn-sm mt-2" @click="$emit('cancel')">
       {{t('action.cancel')}}
     </button>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType, ref } from 'vue'
+import { defineComponent, type PropType, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import WindowStates from '@/services/WindowStates'
+import WindowStates, { TOP_FLOOR } from '@/services/WindowStates'
 import WindowSelection from '@/services/enum/WindowSelection'
 import Flower from '@/services/enum/Flower'
 import Player from '@/services/enum/Player'
-import MarketPrices from '@/services/MarketPrices'
 import FlowerIcon from '@/components/structure/FlowerIcon.vue'
 import PlayerColorIcon from '@/components/structure/PlayerColorIcon.vue'
 import FlowerSelection from '@/components/structure/FlowerSelection.vue'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
-import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 import showModal from '@brdgm/brdgm-commons/src/util/modal/showModal'
-import { Modal } from 'bootstrap'
-
-const FLOOR_NUMBERS = [5, 4, 3, 2, 1]
 
 export default defineComponent({
   name: 'PlayerMakeDelivery',
@@ -70,50 +67,64 @@ export default defineComponent({
     FlowerSelection,
     ModalDialog
   },
-  emits: ['deliver', 'cancel'],
+  emits: {
+    deliver: (_floor: number) => true,
+    cancel: () => true
+  },
   props: {
     windowStates: {
       type: Object as PropType<WindowStates>,
-      required: true
-    },
-    marketPrices: {
-      type: Object as PropType<MarketPrices>,
       required: true
     }
   },
   setup() {
     const { t } = useI18n()
-    const selectingFloor = ref<number|null>(null)
-    const selectingWindow = ref<WindowSelection|null>(null)
-    const selectedFlowers = ref<Flower[]>([])
-    return { t, selectingFloor, selectingWindow, selectedFlowers }
+    const modalId = `modal-${useId()}`
+    return { t, modalId }
+  },
+  data() {
+    return {
+      selectingFloor: undefined as number|undefined,
+      selectingWindow: undefined as WindowSelection|undefined,
+      selectedFlowers: [] as Flower[]
+    }
   },
   computed: {
     floorNumbers() : number[] {
-      return FLOOR_NUMBERS
+      const floors = []
+      for (let floor = TOP_FLOOR; floor >= 1; floor--) {
+        floors.push(floor)
+      }
+      return floors
+    },
+    isArrangementAvailable() : boolean {
+      if (this.selectingFloor === undefined || this.selectedFlowers.length !== this.selectingFloor) {
+        return true
+      }
+      return this.windowStates.isArrangementAvailable(this.selectingFloor, this.selectedFlowers)
+    },
+    isSelectionValid() : boolean {
+      return this.selectedFlowers.length === this.selectingFloor && this.isArrangementAvailable
     }
   },
   methods: {
     getWindowSelections(floor: number) : WindowSelection[] {
-      if (floor === 5) return [WindowSelection.LEFT]
-      return getAllEnumValues(WindowSelection)
+      return WindowStates.getWindowSelections(floor)
     },
     getDisplayFlowers(floor: number, windowSelection: WindowSelection) : Flower[] {
-      const state = this.windowStates.getWindowState(floor, windowSelection)
-      return state?.flowers ?? []
+      return this.windowStates.getWindowState(floor, windowSelection)?.flowers ?? []
     },
     getDisplayDeliveries(floor: number, windowSelection: WindowSelection) : Player[] {
-      const state = this.windowStates.getWindowState(floor, windowSelection)
-      return state?.deliveries ?? []
+      return this.windowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
+    },
+    getFreeSpaces(floor: number, windowSelection: WindowSelection) : number {
+      return this.windowStates.getFreeSpaces(floor, windowSelection)
     },
     canDeliver(floor: number, windowSelection: WindowSelection) : boolean {
-      const state = this.windowStates.getWindowState(floor, windowSelection)
-      if (!state) return true
-      return state.deliveries.length < 4
+      return this.getFreeSpaces(floor, windowSelection) > 0
     },
     deliverHere(floor: number, windowSelection: WindowSelection) : void {
-      const state = this.windowStates.getWindowState(floor, windowSelection)
-      if (state) {
+      if (this.windowStates.getWindowState(floor, windowSelection)) {
         this.windowStates.addDelivery(floor, windowSelection, Player.PLAYER)
         this.$emit('deliver', floor)
       }
@@ -121,20 +132,15 @@ export default defineComponent({
         this.selectingFloor = floor
         this.selectingWindow = windowSelection
         this.selectedFlowers = []
-        showModal('deliveryModal')
+        showModal(this.modalId)
       }
     },
     confirmDelivery() : void {
-      if (this.selectingFloor == null || this.selectingWindow == null) return
-      this.windowStates.setWindowState(this.selectingFloor, this.selectingWindow, [...this.selectedFlowers], [Player.PLAYER])
-      const floor = this.selectingFloor
-      this.selectingFloor = null
-      this.selectingWindow = null
-      const modalElement = document.querySelector('#deliveryModal')
-      if (modalElement) {
-        Modal.getInstance(modalElement)?.hide()
+      if (this.selectingFloor === undefined || this.selectingWindow === undefined) {
+        return
       }
-      this.$emit('deliver', floor)
+      this.windowStates.setWindowState(this.selectingFloor, this.selectingWindow, [...this.selectedFlowers], [Player.PLAYER])
+      this.$emit('deliver', this.selectingFloor)
     }
   }
 })
@@ -144,6 +150,7 @@ export default defineComponent({
 .floor-windows {
   display: flex;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 .window-box {
   display: flex;

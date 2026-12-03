@@ -25,7 +25,6 @@
 
   <PlayerMakeDelivery v-if="showDeliveryActions"
       :windowStates="navigationState.botPersistence.windowStates"
-      :marketPrices="navigationState.marketPrices"
       @deliver="next"
       @cancel="showDeliveryActions = false"/>
 
@@ -99,7 +98,7 @@ export default defineComponent({
         round: this.round,
         turn: this.turn,
         player: Player.PLAYER,
-        marketPrices: this.navigationState.marketPrices.toPersistence(),
+        market: this.navigationState.marketPrices.toPersistence(),
         botPersistence: this.navigationState.botPersistence.toPersistence()
       }
       if (pass) {

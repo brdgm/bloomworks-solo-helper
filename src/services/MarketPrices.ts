@@ -1,129 +1,132 @@
-import { cloneDeep, shuffle } from 'lodash'
-import { FlowerPrice } from '@/store/state'
+import { cloneDeep } from 'lodash'
+import { MarketColumn } from '@/store/state'
 import { ref } from 'vue'
 import Flower from './enum/Flower'
 import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
+import findMandatory from '@brdgm/brdgm-commons/src/util/array/findMandatory'
+import getMarketPrices, { MARKET_MAX_TOKENS, MARKET_STARTING_TOKENS } from '@/util/getMarketPrices'
 
 /**
- * Manages market prices (and color priority of Lady Pei).
+ * Manages the flower market: number of flower tokens per flower color column.
+ * Buying removes the bottommost token (price raises), selling adds a token to the highest empty space (price drops).
  */
 export default class MarketPrices {
 
-  static readonly MIN_PRICE = 1
-  static readonly MAX_PRICE = 12
-  static readonly STARTING_PRICE = 4
+  private readonly _columns
 
-  private readonly _prices
-
-  private constructor(prices : FlowerPrice[]) {
-    this._prices = ref(prices)
+  private constructor(columns : MarketColumn[]) {
+    this._columns = ref(columns)
   }
 
+  /**
+   * Buy and sell price per flower color (in order of the market board columns).
+   */
   public get prices() : readonly FlowerPriceInfo[] {
-    return this._prices.value.map(item => ({
-      flower: item.flower,
-      price: item.price,
-      priceSell: Math.max(MarketPrices.MIN_PRICE, item.price - 1),
-    }))
+    return this._columns.value.map(item => {
+      const { buy, sell } = getMarketPrices(item.tokens)
+      return { flower: item.flower, tokens: item.tokens, price: buy, priceSell: sell }
+    })
   }
 
-  public get flowerOrder() : Flower[] {
-    return this._prices.value.map(item => item.flower)
+  public getTokens(flower : Flower) : number {
+    return this.getColumn(flower).tokens
   }
 
+  /**
+   * Current (buy) price of the flower.
+   */
   public getPrice(flower : Flower) : number {
-    const price = this._prices.value.find(item => item.flower === flower)
-    return price?.price ?? MarketPrices.STARTING_PRICE
+    return getMarketPrices(this.getTokens(flower)).buy
   }
 
   /**
-   * Gets the most expensive flower, and if tied, the one that comes first in the current order.
-  * @returns Flower
+   * Price for selling the flower.
    */
-  public getMostExpensiveFlower() : Flower {
-    let mostExpensiveFlower = this._prices.value[0].flower
-    let highestPrice = this._prices.value[0].price
-    for (const item of this._prices.value) {
-      if (item.price > highestPrice) {
-        mostExpensiveFlower = item.flower
-        highestPrice = item.price
-      }
+  public getSellPrice(flower : Flower) : number {
+    return getMarketPrices(this.getTokens(flower)).sell
+  }
+
+  /**
+   * Sorts the given flowers by price, most expensive first. Ties are broken by the given priority.
+   * @param flowers Flowers
+   * @param priority Flower priority, highest first
+   */
+  public sortByPrice(flowers : readonly Flower[], priority : readonly Flower[]) : Flower[] {
+    return flowers.toSorted((a, b) => this.getPrice(b) - this.getPrice(a)
+        || priority.indexOf(a) - priority.indexOf(b))
+  }
+
+  /**
+   * Gets the most expensive flower in the market, ties are broken by the given priority.
+   * @param priority Flower priority, highest first
+   */
+  public getMostExpensiveFlower(priority : readonly Flower[]) : Flower {
+    return this.sortByPrice(getAllEnumValues(Flower), priority)[0]
+  }
+
+  /**
+   * Sets the number of tokens of a column (0-8).
+   */
+  public setTokens(flower : Flower, tokens : number) : void {
+    this.getColumn(flower).tokens = Math.min(MARKET_MAX_TOKENS, Math.max(0, tokens))
+  }
+
+  /**
+   * Lowers the price by one space: adds a token to the highest empty space of the column.
+   * @returns Price of the filled space, or undefined if the column was already full
+   */
+  public addToken(flower : Flower) : number|undefined {
+    const tokens = this.getTokens(flower)
+    if (tokens >= MARKET_MAX_TOKENS) {
+      return undefined
     }
-    return mostExpensiveFlower
+    const price = getMarketPrices(tokens).sell
+    this.setTokens(flower, tokens + 1)
+    return price
   }
 
   /**
-   * Gets the cheapest flower, and if tied, the one that comes first in the current order.
-   * @returns Flower
+   * Increases the price by one space: removes the bottommost token of the column.
+   * @returns true if a token was removed, false if the column was already empty
    */
-  public getCheapestFlower() : Flower {
-    let cheapestFlower = this._prices.value[0].flower
-    let lowestPrice = this._prices.value[0].price
-    for (const item of this._prices.value) {
-      if (item.price < lowestPrice) {
-        cheapestFlower = item.flower
-        lowestPrice = item.price
-      }
+  public removeToken(flower : Flower) : boolean {
+    const tokens = this.getTokens(flower)
+    if (tokens <= 0) {
+      return false
     }
-    return cheapestFlower
+    this.setTokens(flower, tokens - 1)
+    return true
   }
 
   /**
-   * Set price, clamped to min/max bounds.
-   */
-  public setPrice(flower : Flower, newPrice : number) : void {
-    const price = this._prices.value.find(item => item.flower === flower)
-    if (!price) {
-      throw new Error(`Flower ${flower} not found in market prices.`)
-    }
-    price.price = Math.min(MarketPrices.MAX_PRICE, Math.max(MarketPrices.MIN_PRICE, newPrice))
-  }
-
-  /**
-   * Increase price by 1, clamped to max bound.
-   */
-  public increase(flower : Flower) : void {
-    const price = this.getPrice(flower)
-    this.setPrice(flower, price + 1)
-  }
-
-  /**
-   * Decrease price by 1, clamped to min bound.
-   */
-  public decrease(flower : Flower) : void {
-    const price = this.getPrice(flower)
-    this.setPrice(flower, price - 1)
-  }
-
-  /**
-   * Gets total market price by summing prices of all flowers.
-   * @returns Total market price
+   * Gets total market price by summing the prices of all flowers.
    */
   public getTotalMarketPrice() : number {
-    return this._prices.value.reduce((total, item) => total + item.price, 0)
+    return this.prices.reduce((total, item) => total + item.price, 0)
   }
 
   /**
-   * Gets persistence view of market prices.
+   * Gets persistence view of the market.
    */
-  public toPersistence() : FlowerPrice[] {
-    return cloneDeep(this._prices.value)
+  public toPersistence() : MarketColumn[] {
+    return cloneDeep(this._columns.value)
+  }
+
+  private getColumn(flower : Flower) : MarketColumn {
+    return findMandatory(this._columns.value, item => item.flower == flower)
   }
 
   /**
-   * Initialize market prices with a random order of folders and starting price of 4 for each flower.
-   * @returns MarketPrices
+   * Initialize the market: each column filled from $10 to $4.
    */
   public static new() : MarketPrices {
-    const flowers = shuffle(getAllEnumValues(Flower))
-    const prices : FlowerPrice[] = flowers.map(flower => ({ flower, price: MarketPrices.STARTING_PRICE }))
-    return new MarketPrices(prices)
+    return new MarketPrices(getAllEnumValues(Flower).map(flower => ({ flower, tokens: MARKET_STARTING_TOKENS })))
   }
 
   /**
-   * Re-creates market prices from persistence.
+   * Re-creates the market from persistence.
    */
-  public static fromPersistence(persistence : FlowerPrice[]) : MarketPrices {
+  public static fromPersistence(persistence : MarketColumn[]) : MarketPrices {
     return new MarketPrices(cloneDeep(persistence))
   }
 
@@ -131,6 +134,7 @@ export default class MarketPrices {
 
 export interface FlowerPriceInfo {
   flower: Flower
+  tokens: number
   price: number
   priceSell: number
 }

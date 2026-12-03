@@ -9,8 +9,7 @@
           <FlowerIcon :flower="flower"/>
         </button>
       </div>
-      <div class="mt-3" v-html="t('setupBot.playerFlowerSelection.flowerPriorityNote')"></div>
-    </div>    
+    </div>
   </div>
 </template>
 
@@ -19,8 +18,7 @@ import { defineComponent, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Flower from '@/services/enum/Flower'
 import FlowerIcon from '@/components/structure/FlowerIcon.vue'
-import { useStateStore } from '@/store/state'
-import MarketPrices from '@/services/MarketPrices'
+import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 
 export default defineComponent({
   name: 'DistinctFlowerSelection',
@@ -33,18 +31,16 @@ export default defineComponent({
       required: true
     }
   },
-  emits: ['update:modelValue'],
+  emits: {
+    'update:modelValue': (_value: Flower[]) => true
+  },
   setup() {
     const { t } = useI18n()
-    const state = useStateStore()
-    return { t, state }
+    return { t }
   },
   computed: {
     allFlowers() : Flower[] {
-      const marketPrices = this.state.setup.initialMarketPrices
-        ? MarketPrices.fromPersistence(this.state.setup.initialMarketPrices)
-        : MarketPrices.new()
-      return marketPrices.flowerOrder
+      return getAllEnumValues(Flower)
     }
   },
   methods: {

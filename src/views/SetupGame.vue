@@ -22,7 +22,6 @@ import JobSelection from '@/components/setup/JobSelection.vue'
 import MilestoneSeasonOrder from '@/components/setup/MilestoneSeasonOrder.vue'
 import PlayerColorSetup from '@/components/setup/PlayerColorSetup.vue'
 import { useStateStore } from '@/store/state'
-import MarketPrices from '@/services/MarketPrices'
 
 export default defineComponent({
   name: 'SetupGame',
@@ -40,7 +39,6 @@ export default defineComponent({
   },
   methods: {
     setupBot() : void {
-      this.state.setup.initialMarketPrices = MarketPrices.new().toPersistence()
       void this.$router.push('/setupBot')
     }
   }

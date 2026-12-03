@@ -1,8 +1,7 @@
 import PlayerColor from '@/services/enum/PlayerColor'
 import DifficultyLevel from '@/services/enum/DifficultyLevel'
 import Job from '@/services/enum/Job'
-import { BotPersistence, FlowerPrice, Round, State } from '@/store/state'
-import mockMarketPrices from './mockMarketPrices'
+import { BotPersistence, Round, State } from '@/store/state'
 import mockBotPersistence from './mockBotPersistence'
 
 export default function mockState(params?: MockStateParams) : State {
@@ -14,7 +13,6 @@ export default function mockState(params?: MockStateParams) : State {
       job: params?.job,
       playerColor: params?.playerColor ?? PlayerColor.WHITE,
       botColor: params?.botColor ?? PlayerColor.DARK_BLUE,
-      initialMarketPrices: mockMarketPrices(params?.initialMarketPrices),
       initialBotPersistence: params?.initialBotPersistence ?? mockBotPersistence()
     },
     rounds: params?.rounds ?? []
@@ -26,7 +24,6 @@ export interface MockStateParams {
   job?: Job
   playerColor?: PlayerColor
   botColor?: PlayerColor
-  initialMarketPrices?: FlowerPrice[]
   initialBotPersistence?: BotPersistence
   rounds?: Round[]
 }

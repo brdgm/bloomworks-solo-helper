@@ -25,7 +25,6 @@ export const useStateStore = defineStore(`${name}.state`, {
     resetGame() {
       this.rounds = []
       this.setup.milestoneSeasonOrder = undefined
-      this.setup.initialMarketPrices = undefined
       this.setup.initialBotPersistence = undefined
       this.gameStatsSend = false
     },
@@ -43,11 +42,12 @@ export const useStateStore = defineStore(`${name}.state`, {
       round.turns.push(roundTurn)
     },
     /**
-     * Resets a running game that was persisted by an older app version with the obsolete solo mode.
+     * Resets a running game that was persisted by an older app version with the obsolete solo mode
+     * or the obsolete market model (prices instead of tokens per row).
      * @returns true if the state was reset
      */
     resetOutdatedState() : boolean {
-      if ('botMode' in this.setup) {
+      if ('botMode' in this.setup || 'initialMarketPrices' in this.setup) {
         this.resetGame()
         this.setup = {
           difficultyLevel: DifficultyLevel.LEVEL_0,
@@ -79,7 +79,6 @@ export interface Setup {
   playerColor: PlayerColor
   botColor: PlayerColor
   milestoneSeasonOrder?: Season[]
-  initialMarketPrices?: FlowerPrice[]
   initialBotPersistence?: BotPersistence
   debugMode?: boolean
 }
@@ -94,7 +93,7 @@ export interface RoundTurn {
   turn: number
   player: Player
   pass?: boolean
-  marketPrices: FlowerPrice[]
+  market: MarketColumn[]
   botPersistence: BotPersistence
   botMilestone?: BotMilestoneClaim
 }
@@ -105,15 +104,23 @@ export interface BotMilestoneClaim {
   afterAction: boolean
 }
 
-export interface FlowerPrice {
+/**
+ * Flower market column of one flower color.
+ */
+export interface MarketColumn {
   flower: Flower
-  price: number
+  /** Flower tokens in the column (0-8), filled from the top row ($10) downwards */
+  tokens: number
 }
 
 export interface BotPersistence {
   cardDeck: CardDeckPersistence
   /** PASS cards drawn this season (3 = Lady Pei passed) */
   passCardCount: number
+  /** Pei Priority: flower colors, highest first (tie breaks) */
+  priority: Flower[]
+  /** VP gained by Lady Pei's actions */
+  vp: number
   garden: GardenSeason[]
   /** Floors of the claimed milestones */
   claimedMilestones: number[]

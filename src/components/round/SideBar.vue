@@ -7,7 +7,7 @@
 
       <div v-for="price in marketPrices.prices" :key="price.flower" class="flowerPrice"
           :data-bs-toggle="readOnly ? '' : 'modal'" data-bs-target="#marketPriceModal" :role="readOnly ? '' : 'button'"
-          @click="openPriceEdit(price.flower, price.price)">
+          @click="openPriceEdit(price.flower, price.tokens)">
         <FlowerIcon :flower="price.flower" class="flowerIcon"/>
         <div class="price buy">$<span class="value">{{price.price}}</span></div>
         <div class="price sell">$<span class="value">{{price.priceSell}}</span></div>
@@ -33,16 +33,15 @@
     <template #body>
       <div v-if="selectedFlower" class="d-flex align-items-center gap-3">
         <FlowerIcon :flower="selectedFlower"/>
-        <div>
-        $&nbsp;<NumberInput v-model="editPrice" :min="1" :max="12" class="numberInput"/>
-        </div>
-        <button class="btn btn-sm btn-outline-success" @click="increasePrice">{{t('sideBar.marketPrice.increase')}}</button>
-        <button class="btn btn-sm btn-outline-danger" @click="decreasePrice">{{t('sideBar.marketPrice.decrease')}}</button>
+        <div class="price buy">$<span class="value">{{editPrices.buy}}</span></div>
+        <div class="price sell">$<span class="value">{{editPrices.sell}}</span></div>
+        <button type="button" class="btn btn-sm btn-outline-success" :disabled="editTokens <= 0" @click="increasePrice">{{t('sideBar.marketPrice.increase')}}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" :disabled="editTokens >= maxTokens" @click="decreasePrice">{{t('sideBar.marketPrice.decrease')}}</button>
       </div>
     </template>
     <template #footer>
-      <button class="btn btn-primary" data-bs-dismiss="modal" @click="applyPrice">{{t('action.ok')}}</button>
-      <button class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
+      <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="applyPrice">{{t('action.ok')}}</button>
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
     </template>
   </ModalDialog>
 </template>
@@ -59,15 +58,14 @@ import Flower from '@/services/enum/Flower'
 import FlowerIcon from '../structure/FlowerIcon.vue'
 import CardStackIcon from '../structure/CardStackIcon.vue'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
-import NumberInput from '@brdgm/brdgm-commons/src/components/form/NumberInput.vue'
+import getMarketPrices, { MARKET_MAX_TOKENS, MarketPrice } from '@/util/getMarketPrices'
 
 export default defineComponent({
   name: 'SideBar',
   components: {
     FlowerIcon,
     CardStackIcon,
-    ModalDialog,
-    NumberInput
+    ModalDialog
   },
   setup() {
     const { t } = useI18n()
@@ -77,7 +75,7 @@ export default defineComponent({
   data() {
     return {
       selectedFlower: undefined as Flower|undefined,
-      editPrice: 0
+      editTokens: 0
     }
   },
   props: {
@@ -108,32 +106,34 @@ export default defineComponent({
     },
     gardenSeasons() : readonly GardenSeason[] {
       return this.navigationState.botPersistence.garden.seasons
+    },
+    editPrices() : MarketPrice {
+      return getMarketPrices(this.editTokens)
+    },
+    maxTokens() : number {
+      return MARKET_MAX_TOKENS
     }
   },
   methods: {
     isActiveSeason(season: Season) : boolean {
       return season === this.season
     },
-    openPriceEdit(flower: Flower, price: number) {
+    openPriceEdit(flower: Flower, tokens: number) : void {
       if (this.readOnly) {
         return
       }
       this.selectedFlower = flower
-      this.editPrice = price
+      this.editTokens = tokens
     },
-    increasePrice() {
-      if (this.editPrice < 12) {
-        this.editPrice++
-      }
+    increasePrice() : void {
+      this.editTokens = Math.max(0, this.editTokens - 1)
     },
-    decreasePrice() {
-      if (this.editPrice > 1) {
-        this.editPrice--
-      }
+    decreasePrice() : void {
+      this.editTokens = Math.min(MARKET_MAX_TOKENS, this.editTokens + 1)
     },
-    applyPrice() {
+    applyPrice() : void {
       if (this.selectedFlower) {
-        this.marketPrices.setPrice(this.selectedFlower, this.editPrice)
+        this.marketPrices.setTokens(this.selectedFlower, this.editTokens)
       }
     }
   }
@@ -164,25 +164,22 @@ export default defineComponent({
   gap: 0.5rem;
   align-items: center;
   margin-bottom: 0.25rem;
-  .price {
-    &.buy {
-      color: darkred;
-    }
-    &.sell {
-      color: darkgreen;
-    }
-    .value {
-      font-weight: bold;
-    }
-  }
   @media (max-width: 600px) {
     .flowerIcon {
       width: 1.5rem;
     }
   }
 }
-.numberInput {
-  width: 4rem;
+.price {
+  &.buy {
+    color: darkred;
+  }
+  &.sell {
+    color: darkgreen;
+  }
+  .value {
+    font-weight: bold;
+  }
 }
 .gardenSeason {
   padding: 0.25rem;

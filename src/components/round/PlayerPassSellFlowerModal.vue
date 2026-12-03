@@ -5,7 +5,7 @@
       <div class="mt-3">
         <div class="fw-bold">{{t('roundTurnPlayer.sellFlower.title')}}</div>
         <div class="mt-2">
-          <FlowerSelection v-model="sellFlowers" :market-prices="marketPrices"/>
+          <FlowerSelection v-model="sellFlowers"/>
         </div>
       </div>
       <div class="mt-3">
@@ -24,8 +24,8 @@
       </div>
     </template>
     <template #footer>
-      <button class="btn btn-danger" @click="pass" data-bs-dismiss="modal">{{t('action.pass')}}</button>
-      <button class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
+      <button type="button" class="btn btn-danger" @click="pass" data-bs-dismiss="modal">{{t('action.pass')}}</button>
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
     </template>
   </ModalDialog>
 </template>
@@ -71,8 +71,7 @@ export default defineComponent({
     sellFlowerTotalRevenue() : number {
       let total = 0
       for (const [flower, count] of this.countByFlower) {
-        const price = this.marketPrices.getPrice(flower)
-        total += getSellFlowerRevenue(price, count)
+        total += getSellFlowerRevenue(this.marketPrices.getTokens(flower), count)
       }
       return total
     },
@@ -90,8 +89,7 @@ export default defineComponent({
   methods: {
     pass() : void {
       for (const [flower, count] of this.countByFlower) {
-        const currentPrice = this.marketPrices.getPrice(flower)
-        this.marketPrices.setPrice(flower, currentPrice - count)
+        this.marketPrices.setTokens(flower, this.marketPrices.getTokens(flower) + count)
       }
       this.$emit('pass')
     }

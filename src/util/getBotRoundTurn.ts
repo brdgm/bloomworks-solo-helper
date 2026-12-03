@@ -11,7 +11,7 @@ export default function getBotRoundTurn(navigationState: NavigationState) : Roun
     round,
     turn,
     player: Player.BOT,
-    marketPrices: navigationState.marketPrices.toPersistence(),
+    market: navigationState.marketPrices.toPersistence(),
     botPersistence: navigationState.botPersistence.toPersistence()
   }
   if (botPass) {

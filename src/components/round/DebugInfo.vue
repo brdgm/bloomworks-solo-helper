@@ -8,12 +8,14 @@
       <b>Active Side</b>: {{navigationState.botCardSide ?? '-'}}<br/>
       <b>Action Floor</b>: {{navigationState.botActionFloor ?? '-'}}, <b>botPass</b>: {{navigationState.botPass}},
         <b>Milestone Claim</b>: {{navigationState.botMilestone ?? '-'}}<br/>
+      <b>Bot Action</b>: {{navigationState.botAction ?? '-'}}<br/>
+      <b>Pei Priority</b>: {{botPersistence.priority}}, <b>VP</b>: {{botPersistence.vp}}<br/>
       <b>Card Deck</b>: {{botPersistence.cardDeck}}<br/>
       <b>Pass Card Count</b>: {{botPersistence.passCardCount}}, <b>Claimed Milestones</b>: {{botPersistence.claimedMilestones}}<br/>
       <b>Bot Garden</b>: {{botPersistence.garden}}<br/>
       <b>Window States</b>: {{botPersistence.windowStates}}<br/>
       <b>Billboard Markers</b>: {{botPersistence.billboardMarkers}}<br/>
-      <b>Market Prices</b>: {{navigationState.marketPrices.toPersistence()}}
+      <b>Market</b>: {{navigationState.marketPrices.toPersistence()}}
     </p>
   </div>
 </template>

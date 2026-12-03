@@ -2,13 +2,9 @@
   <SideBar :navigationState="navigationState"/>
   <h1>{{t('player.bot')}}: {{navigationState.playerTurnNumber}}</h1>
 
-  <div class="mt-4" v-if="botCard">
-    <PeiCard :deckCard="botCard"/>
-  </div>
+  <BotAction v-if="botCard" :deckCard="botCard" :action="navigationState.botAction"/>
 
-  <p v-if="navigationState.botPass" class="alert alert-secondary mt-3 notice" v-html="t('roundTurnBot.botPasses')"></p>
-
-  <button class="btn btn-primary btn-lg mt-4 d-block" @click="next">
+  <button type="button" class="btn btn-primary btn-lg mt-4 d-block" @click="next">
     {{t('action.next')}}
   </button>
 
@@ -26,7 +22,7 @@ import FooterButtons from '@/components/structure/FooterButtons.vue'
 import { useStateStore } from '@/store/state'
 import SideBar from '@/components/round/SideBar.vue'
 import DebugInfo from '@/components/round/DebugInfo.vue'
-import PeiCard from '@/components/round/PeiCard.vue'
+import BotAction from '@/components/round/BotAction.vue'
 import { DeckCard } from '@/services/Card'
 import RouteCalculator from '@/services/RouteCalculator'
 import getBotRoundTurn from '@/util/getBotRoundTurn'
@@ -36,7 +32,7 @@ export default defineComponent({
   components: {
     FooterButtons,
     SideBar,
-    PeiCard,
+    BotAction,
     DebugInfo
   },
   setup() {
@@ -74,9 +70,3 @@ export default defineComponent({
   }
 })
 </script>
-
-<style lang="scss" scoped>
-.notice {
-  max-width: 30rem;
-}
-</style>

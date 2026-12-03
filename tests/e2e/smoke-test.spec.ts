@@ -42,12 +42,12 @@ test('smoke test', async ({ page }) => {
 
   // Lady Pei draws a card - "Back" and repeating the turn shows the same card
   await expect(page.locator('h1')).toHaveText('Lady Pei: 1')
-  const cardId = await page.locator('.peiCard .id').textContent()
+  const cardId = await page.locator('.actionBox .id').textContent()
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(page.locator('h1')).toHaveText('Player: 1')
   await page.getByRole('button', { name: 'Other Action' }).click()
   await expect(page.locator('h1')).toHaveText('Lady Pei: 1')
-  await expect(page.locator('.peiCard .id')).toHaveText(cardId ?? '')
+  await expect(page.locator('.actionBox .id')).toHaveText(cardId ?? '')
   await page.getByRole('button', { name: 'Next' }).click()
 
   // pass, Lady Pei continues until she passes

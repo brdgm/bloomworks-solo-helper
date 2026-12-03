@@ -3,13 +3,13 @@
     <span class="banner upright" :class="{pass: card.upright.pass}">{{card.upright.pass ? t('peiCard.pass') : ''}}</span>
     <span class="side">
       <span class="text">
-        <span v-for="line in getTextLines(card.upright)" :key="line" class="line">{{line}}</span>
+        <CardSideText :side="card.upright"/>
       </span>
       <span class="floor">{{getFloorText(card.upright)}}</span>
     </span>
     <span class="side upsideDown">
       <span class="text">
-        <span v-for="line in getTextLines(card.rotated)" :key="line" class="line">{{line}}</span>
+        <CardSideText :side="card.rotated"/>
       </span>
       <span class="floor">{{getFloorText(card.rotated)}}</span>
     </span>
@@ -22,8 +22,8 @@
 import { defineComponent, PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Card, { CardSide, DeckCard } from '@/services/Card'
-import Action from '@/services/enum/Action'
 import DifficultyLevel from '@/services/enum/DifficultyLevel'
+import CardSideText from './CardSideText.vue'
 
 /**
  * Lady Pei card as on the print-and-play cards: upright side at the top, rotated side upside-down at the bottom.
@@ -31,6 +31,9 @@ import DifficultyLevel from '@/services/enum/DifficultyLevel'
  */
 export default defineComponent({
   name: 'PeiCard',
+  components: {
+    CardSideText
+  },
   setup() {
     const { t } = useI18n()
     return { t }
@@ -50,28 +53,6 @@ export default defineComponent({
     }
   },
   methods: {
-    getTextLines(side: CardSide) : string[] {
-      const lines = [this.getActionText(side)]
-      if (side.floorSelection) {
-        let selectionText = this.t(`peiCard.floorSelection.${side.floorSelection}`)
-        if (side.windowSelection) {
-          const windowSelectionText = this.t(`peiCard.windowSelection.${side.windowSelection}`)
-          selectionText += ` ${windowSelectionText}`
-        }
-        lines.push(selectionText)
-      }
-      return lines
-    },
-    getActionText(side: CardSide) : string {
-      let text = side.action == Action.PLANT && side.plantCount && side.plantCount > 1
-        ? this.t('peiCard.action.plantCount', {count: side.plantCount})
-        : this.t(`peiCard.action.${side.action}`)
-      if (side.temporary) {
-        // text variation selector: show the arrow as text glyph, not as emoji
-        text += ' ↪\uFE0E'
-      }
-      return text
-    },
     getFloorText(side: CardSide) : string {
       return side.floor ? this.t('peiCard.floor', {floor: side.floor}) : ''
     }

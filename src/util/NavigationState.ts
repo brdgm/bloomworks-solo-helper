@@ -13,6 +13,7 @@ import getMilestoneClaimFloor from './getMilestoneClaimFloor'
 import getRoundSeason from './getRoundSeason'
 import getStartPlayer from './getStartPlayer'
 import getTurnStartPersistence from './getTurnStartPersistence'
+import BotActions, { BotActionResult } from '@/services/BotActions'
 
 const BOT_ROUTE_NAMES = new Set(['RoundTurnBot', 'RoundTurnBotMilestone'])
 const END_OF_GAME_ROUTE_NAMES = new Set(['EndOfGameAmounts', 'EndOfGame'])
@@ -49,6 +50,8 @@ export default class NavigationState {
   readonly botPass : boolean = false
   /** Milestone claimed by Lady Pei in this turn because she ran out of cards */
   readonly botMilestone? : BotMilestoneClaim
+  /** Lady Pei's resolved action in this turn (undefined if she passes) */
+  readonly botAction? : BotActionResult
 
   constructor(route: RouteLocation, state: State) {
     this.round = getIntRouteParam(route, 'round')
@@ -71,9 +74,9 @@ export default class NavigationState {
     this.playerTurnNumber = previousTurns.filter(item => item.player == this.player).length + 1
 
     const persistenceTurn = END_OF_GAME_ROUTE_NAMES.has(routeName) ? Infinity : this.turn
-    const { marketPrices, botPersistence } = getTurnStartPersistence(state, this.round, persistenceTurn)
-    this.marketPrices = MarketPrices.fromPersistence(marketPrices)
-    this.botPersistence = BotPersistenceWrapper.fromPersistence(botPersistence, this.marketPrices.flowerOrder)
+    const { market, botPersistence } = getTurnStartPersistence(state, this.round, persistenceTurn)
+    this.marketPrices = MarketPrices.fromPersistence(market)
+    this.botPersistence = BotPersistenceWrapper.fromPersistence(botPersistence)
 
     if (this.player == Player.BOT && !this.botPassed) {
       const botTurn = this.executeBotTurn()
@@ -81,6 +84,7 @@ export default class NavigationState {
       this.botActionFloor = botTurn.actionFloor
       this.botPass = botTurn.pass
       this.botMilestone = botTurn.milestone
+      this.botAction = botTurn.action
     }
   }
 
@@ -93,7 +97,7 @@ export default class NavigationState {
 
   /**
    * Lady Pei's turn: draw a card (running out of cards: claim milestone), move the pass marker for a PASS banner
-   * and pass on the third one, otherwise resolve the deck part of the action (Tempus Fugit) and discard the card.
+   * and pass on the third one, otherwise resolve the action (incl. Tempus Fugit discards) and discard the card.
    */
   private executeBotTurn() : BotTurnResult {
     const cardDeck = this.botPersistence.cardDeck
@@ -114,6 +118,7 @@ export default class NavigationState {
       return { card, pass: true, milestone }
     }
 
+    const discardFloor = cardDeck.getFloorFromDiscard(false)
     let actionFloor : number|undefined
     if (side.floorSelection == FloorSelection.DISCARD || side.floorSelection == FloorSelection.DISCARD_PLUS_1) {
       actionFloor = cardDeck.getFloorFromDiscard(side.floorSelection == FloorSelection.DISCARD_PLUS_1)
@@ -125,7 +130,9 @@ export default class NavigationState {
       }
     }
     cardDeck.discardActiveCard(side.temporary ?? false)
-    return { card, actionFloor, pass: false, milestone }
+    const action = new BotActions(this.botPersistence, this.marketPrices, this.season)
+        .execute(side, { discardFloor, actionFloor })
+    return { card, actionFloor, pass: false, milestone, action }
   }
 
   private claimMilestone(floor: number, afterAction: boolean) : BotMilestoneClaim|undefined {
@@ -152,4 +159,5 @@ interface BotTurnResult {
   actionFloor?: number
   pass: boolean
   milestone?: BotMilestoneClaim
+  action?: BotActionResult
 }

@@ -7,10 +7,25 @@ import mockBotGarden from '../helper/mockBotGarden'
 import mockCardDeck from '../helper/mockCardDeck'
 import mockBotPersistence from '../helper/mockBotPersistence'
 
+const PRIORITY = [Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.PURPLE, Flower.RED]
+
+function newWrapper(params: { passCardCount?: number, claimedMilestones?: number[] }) : BotPersistenceWrapper {
+  return new BotPersistenceWrapper({
+    cardDeck: mockCardDeck(),
+    passCardCount: params.passCardCount ?? 0,
+    priority: PRIORITY,
+    vp: 0,
+    garden: mockBotGarden(),
+    claimedMilestones: params.claimedMilestones ?? [],
+    windowStates: WindowStates.new(),
+    billboardMarkers: BillboardMarkers.new()
+  })
+}
+
 describe('services/BotPersistenceWrapper', () => {
 
   it('addPassCard', () => {
-    const wrapper = new BotPersistenceWrapper(mockCardDeck(), 1, mockBotGarden(), [], WindowStates.new(), BillboardMarkers.new())
+    const wrapper = newWrapper({ passCardCount: 1 })
 
     expect(wrapper.addPassCard()).to.be.false
     expect(wrapper.passCardCount).to.eq(2)
@@ -19,32 +34,44 @@ describe('services/BotPersistenceWrapper', () => {
   })
 
   it('addClaimedMilestone', () => {
-    const wrapper = new BotPersistenceWrapper(mockCardDeck(), 0, mockBotGarden(), [2], WindowStates.new(), BillboardMarkers.new())
+    const wrapper = newWrapper({ claimedMilestones: [2] })
 
     wrapper.addClaimedMilestone(5)
 
     expect(wrapper.claimedMilestones).to.eql([2, 5])
   })
 
+  it('addVP', () => {
+    const wrapper = newWrapper({})
+
+    wrapper.addVP(10)
+    wrapper.addVP(5)
+
+    expect(wrapper.vp).to.eq(15)
+  })
+
   it('persistence', () => {
     const persistence = mockBotPersistence({
       cardDeck: mockCardDeck({ pile: ['AS01'], discard: [{ id: 'AS02', rotated: true }] }),
       passCardCount: 2,
+      priority: PRIORITY,
+      vp: 12,
       claimedMilestones: [3]
     })
-    const flowerOrder = [Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.PURPLE, Flower.RED]
 
-    const wrapper = BotPersistenceWrapper.fromPersistence(persistence, flowerOrder)
+    const wrapper = BotPersistenceWrapper.fromPersistence(persistence)
 
     expect(wrapper.toPersistence()).to.eql(persistence)
   })
 
   it('toPersistence returns deep clone', () => {
-    const wrapper = new BotPersistenceWrapper(mockCardDeck(), 0, mockBotGarden(), [1], WindowStates.new(), BillboardMarkers.new())
+    const wrapper = newWrapper({ claimedMilestones: [1] })
 
     const persistence = wrapper.toPersistence()
     persistence.claimedMilestones.push(2)
+    persistence.priority.push(Flower.RED)
 
     expect(wrapper.claimedMilestones).to.eql([1])
+    expect(wrapper.priority).to.eql(PRIORITY)
   })
 })

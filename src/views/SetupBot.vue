@@ -42,7 +42,6 @@ import { defineComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FooterButtons from '@/components/structure/FooterButtons.vue'
 import { useStateStore } from '@/store/state'
-import MarketPrices from '@/services/MarketPrices'
 import Flower from '@/services/enum/Flower'
 import Job from '@/services/enum/Job'
 import Jobs from '@/services/Jobs'
@@ -52,6 +51,8 @@ import CardDeck from '@/services/CardDeck'
 import BotPersistenceWrapper from '@/services/BotPersistenceWrapper'
 import WindowStates from '@/services/WindowStates'
 import BillboardMarkers from '@/services/BillboardMarkers'
+import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
+import { shuffle } from 'lodash'
 
 export default defineComponent({
   name: 'SetupBot',
@@ -81,22 +82,21 @@ export default defineComponent({
     },
     hasJobSetupEffect() : boolean {
       return Jobs.get(this.job)?.setupEffect ?? false
-    },
-    flowerOrder() : Flower[] {
-      const marketPrices = this.state.setup.initialMarketPrices ? MarketPrices.fromPersistence(this.state.setup.initialMarketPrices) : MarketPrices.new()
-      return marketPrices.flowerOrder
     }
   },
   methods: {
     startGame() : void {
-      this.state.setup.initialBotPersistence = new BotPersistenceWrapper(
-        CardDeck.new(this.state.setup.difficultyLevel),
-        0,
-        BotGarden.new(this.playerFlowers, this.flowerOrder),
-        [],
-        WindowStates.new(),
-        BillboardMarkers.new()
-      ).toPersistence()
+      const priority = shuffle(getAllEnumValues(Flower))
+      this.state.setup.initialBotPersistence = new BotPersistenceWrapper({
+        cardDeck: CardDeck.new(this.state.setup.difficultyLevel),
+        passCardCount: 0,
+        priority,
+        vp: 0,
+        garden: BotGarden.new(this.playerFlowers, priority),
+        claimedMilestones: [],
+        windowStates: WindowStates.new(),
+        billboardMarkers: BillboardMarkers.new()
+      }).toPersistence()
       this.state.rounds = []
       void this.$router.push('/round/1/start')
     }

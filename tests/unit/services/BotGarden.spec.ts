@@ -1,6 +1,7 @@
 import BotGarden from '@/services/BotGarden'
 import Flower from '@/services/enum/Flower'
 import Season from '@/services/enum/Season'
+import GardenExtension from '@/services/enum/GardenExtension'
 import { GardenSeason } from '@/store/state'
 import { expect } from 'chai'
 import mockBotGarden from '../helper/mockBotGarden'
@@ -235,7 +236,7 @@ describe('services/BotGarden', () => {
       expect(findSeason(garden, Season.SUMMER).flowers).to.have.length(6)
     })
 
-    it('returns false when no space available at all', () => {
+    it('returns undefined when no space available at all', () => {
       // Max capacity: 4 seasons * 9 = 36 flowers
       // But only 3 big ext and 3 small ext available
       // Max = 3 seasons * (2+3+4) + 1 season * 2 = 3*9 + 2 = 29
@@ -246,7 +247,22 @@ describe('services/BotGarden', () => {
         { season: Season.WINTER, flowers: [Flower.RED, Flower.RED] },
       ] })
 
-      expect(garden.plant(Flower.YELLOW, Season.SPRING)).to.eq(false)
+      expect(garden.canPlant(Season.SPRING)).to.be.false
+      expect(garden.plant(Flower.YELLOW, Season.SPRING)).to.be.undefined
+    })
+
+    it('returns season and extension', () => {
+      const garden = mockBotGarden({ seasons: [
+        { season: Season.SPRING, flowers: [Flower.RED, Flower.BLUE] },
+        { season: Season.SUMMER, flowers: [Flower.RED] },
+        { season: Season.AUTUMN, flowers: [Flower.RED, Flower.BLUE] },
+        { season: Season.WINTER, flowers: [Flower.RED, Flower.BLUE] }
+      ] })
+
+      expect(garden.canPlant(Season.WINTER)).to.be.true
+      expect(garden.plant(Flower.YELLOW, Season.WINTER)).to.eql({ season: Season.SUMMER })
+      expect(garden.plant(Flower.YELLOW, Season.WINTER)).to.eql({ season: Season.SPRING, extension: GardenExtension.LARGE })
+      expect(garden.getFlowers(Season.SPRING)).to.have.lengthOf(3)
     })
   })
 })

@@ -78,7 +78,6 @@
     },
     "playerFlowerSelection": {
       "description": "Select the 3 or 4 <b>flower colors</b> you planted in your garden. Lady Pei's starting garden is set up by the app.",
-      "flowerPriorityNote": "The order of flowers reflects Lady Pei's flower priority.",
       "validationHint": "Please select the flower colors you planted in your garden."
     },
     "soloModeRules": {
@@ -116,12 +115,11 @@
     "playerMakeDelivery": {
       "floor": "Floor {floor}",
       "deliverHere": "Deliver here",
+      "freeSpaces": "{count} free space | {count} free spaces",
       "selectFlowersTitle": "Select Flowers",
-      "selectFlowers": "Select {count} flower for this window: | Select {count} flowers for this window:"
+      "selectFlowers": "Select {count} flower for this window: | Select {count} flowers for this window:",
+      "arrangementNotAvailable": "The flower arrangement must be different from any other flower arrangement on the same floor."
     }
-  },
-  "roundTurnBot": {
-    "botPasses": "Lady Pei passes."
   },
   "roundTurnBotMilestone": {
     "title": "Milestone",
@@ -150,6 +148,113 @@
       "l": "L",
       "m": "M",
       "r": "R"
+    }
+  },
+  "botAction": {
+    "managedByApp": "Managed by the app",
+    "vp": "+{vp} VP",
+    "noAction": "No action",
+    "pass": "Lady Pei passes.",
+    "window": {
+      "floorWindow": "Floor {floor}, {window} window",
+      "topFloor": "Floor {floor}",
+      "l": "left",
+      "m": "middle",
+      "r": "right"
+    },
+    "plant": {
+      "planted": "planted in {season}",
+      "noSpace": "No space left in Lady Pei's garden - no action.",
+      "extension": {
+        "large": "Lady Pei adds a <b>large garden extension</b> to {season}.",
+        "small": "Lady Pei adds a <b>small garden extension</b> to {season}."
+      }
+    },
+    "window-box": {
+      "instructionTopLeft": "Place these flowers from the supply in the window box, and one of Lady Pei's player tokens in the <b>top left</b> space of the window.",
+      "instructionTopRight": "Place these flowers from the supply in the window box, and one of Lady Pei's player tokens in the <b>top right</b> space of the window.",
+      "fallback": "There is no open window for a delivery - Lady Pei makes a Window Box instead."
+    },
+    "delivery": {
+      "instruction": "Place one of Lady Pei's player tokens on a free pane of the window.",
+      "matches": "{count} matching flowers | {count} matching flower | {count} matching flowers",
+      "billboard": "5th floor delivery: Place one of Lady Pei's player tokens on the <b>billboard of floor {floor}</b>.",
+      "fallback": "Lady Pei is unable to make a Window Box - she makes a <i>Delivery ?</i> instead."
+    },
+    "sale": {
+      "marketFull": "The market was already full: 1 VP."
+    },
+    "price-hike": {
+      "pricesIncreased": "Prices increased:",
+      "noWindowBox": "No window box found - Lady Pei does nothing with this action."
+    },
+    "no-action": {
+      "notPossible": "Lady Pei can make neither a Window Box nor a Delivery - no action."
+    },
+    "tempus-fugit": {
+      "discarded": "The next three cards of Lady Pei's deck are discarded."
+    }
+  },
+  "rules": {
+    "general": {
+      "tieBreak": "<b>Note:</b> Any time Lady Pei needs to choose between multiple tied flowers, she breaks ties using her preferences top-to-bottom on the Pei Priority column (managed by the app).",
+      "floors": "<b>Floors:</b> Whenever a card has a <b>?</b> symbol, use the Floor number of the card on top of the discard pile. When the card has <b>?+1</b>, use that Floor number +1 (Max 5). If there are no cards in her discard she chooses Floor 1.",
+      "marketManagedByApp": "The flower market is managed by the app."
+    },
+    "action": {
+      "plant": {
+        "title": "A. Plant X",
+        "mostExpensive": "Lady Pei always chooses the most expensive flower in the market. <b>Lower its price by one space</b> (i.e. add a flower token to the market from the supply) then place a like-colored flower token from the supply into her garden.",
+        "gardenSpace": "Lady Pei chooses a space in her garden according to the following priority:",
+        "gardenSpaceNextSeason": "The first empty space in her garden beginning with <b><i>next</i></b> season and continuing clockwise.",
+        "gardenSpaceExtension": "If every garden space is full, Lady Pei adds an extension to the <b><i>next</i></b> season that has room for an extension, and places the flower there.",
+        "plant2": "If the card says Plant 2, repeat these steps one more time.",
+        "noSpace": "<i>In the rare case that Lady Pei has no extensions left and no remaining space in her garden, she takes no action.</i>",
+        "managedByApp": "Lady Pei's garden and the flower market are managed by the app."
+      },
+      "window-box": {
+        "title": "B. Window Box",
+        "mostExpensive": "Lady Pei creates the most expensive legal Window Box that could be made from the flowers in her garden in the current season. If multiple windows would allow for the Window Box, she chooses windows left-to-right, top-to-bottom.",
+        "notPossible": "<b>Note:</b> If Lady Pei is unable to make a Window Box, she instead takes the <i>Delivery ?</i> action.",
+        "marker": "Lady Pei places a Player Marker in the top left space above the Window Box and earns VP according to the chart below. <b>She does not claim any additional VP, XP, or bonuses from the Window.</b>",
+        "markerTwoPlayerBoard": "On the 2-player apartment board, the top left space of the right windows is boarded up - Lady Pei uses the top right space there.",
+        "vp": "<b>VP:</b> 1 flower: 5 VP, 2 flowers: 10 VP, 3 flowers: 15 VP, 4 flowers: 20 VP."
+      },
+      "delivery": {
+        "title": "C. Delivery",
+        "note": "<b>Note:</b> Lady Pei can always deliver to every Window regardless of what's in her garden. However, her score is determined by the number of matching flowers between the target Delivery and her Garden for the current Season.",
+        "vp": "<b>VP:</b> 1 matching flower: 5 VP, 2: 10 VP, 3: 15 VP, 4: 20 VP, 5: 25 VP. Lady Pei does not receive any additional VP, XP, or bonuses from the window.",
+        "openWindow": "Lady Pei identifies an open Window for delivery (a window with a Window Box and at least 1 free space). If there is no open window, she takes the Window Box action instead.",
+        "floorSelection": "<b>Deliver ? / ?+1:</b> Use the Floor number from the previous card in the discard pile. If no windows are available on the Floor, proceed upward, wrapping around to Floor 1, until a Floor with an open Window is available. Select the window with the most matching flowers to Pei's garden for the current season. If there is still a tie, she chooses left-to-right.",
+        "maxVP": "<b>Deliver Max VP:</b> Select the window with the most matching flowers to Pei's garden for the current season, regardless of floor. If there is a tie, choose the lowest floor from the tied windows. If there is still a tie, she chooses left-to-right.",
+        "marker": "Lady Pei places her Player Marker on a pane in the Window and scores points according to her delivery chart.",
+        "billboard": "If Lady Pei delivers to the 5th floor, also place one of her Player Tokens on the Billboard for the floor where she has the fewest player markers (deliveries + markers on billboards). In the case of a tie, choose the higher floor."
+      },
+      "sale": {
+        "title": "D. Sale",
+        "text": "Identify the most expensive flower in Lady Pei's garden this season. Decrease this price by one space in the market (by adding a flower to the market), then award Lady Pei VP equal to the market price which was just filled. If the market was already full, award Lady Pei 1VP."
+      },
+      "price-hike": {
+        "title": "E. Price Hike",
+        "floor": "Lady Pei identifies a floor using the previously discarded card, and the Left, Middle, or Right window.",
+        "windowBox": "<b>If the window has a Window Box:</b> For each flower in the chosen box, increase that flower's price once in the Market (by removing a flower). It is possible for one color to increase in price multiple times as a result.",
+        "noWindowBox": "<b>If the window doesn't have a Window Box:</b> Proceed to the next window, left-to-right, top-to-bottom, until a windowbox is found (no wrapping around after Floor 1). If no Window Boxes exist, Lady Pei does nothing with this action."
+      },
+      "no-action": {
+        "title": "F. No Action",
+        "text": "Lady Pei puts her feet up and enjoys some spare time. No action occurs.",
+        "notPossible": "Lady Pei can make neither a Window Box (no space for a new window box) nor a Delivery (no open window), so she takes no action."
+      },
+      "tempus-fugit": {
+        "title": "G. Tempus Fugit",
+        "text": "Discard the next three cards from the Lady Pei deck immediately.",
+        "managedByApp": "Managed by the app: the discarded cards keep their orientation and are not played. If the deck runs out while discarding, Lady Pei claims a milestone, the deck is reshuffled and discarding continues."
+      }
+    },
+    "pass": {
+      "title": "Passing",
+      "text": "When Lady Pei draws a card with a PASS banner, move her player marker one space to the right on her board. If this moves the marker to the \"Lady Pei Passes\" space, Lady Pei <b>does not take an action</b>. Instead, place the drawn card into the discard, then move her turn order token to the highest space on the Turn Order track. Lady Pei does not collect money for passing.",
+      "managedByApp": "Lady Pei's pass track, her deck and the passing track are managed by the app."
     }
   },
   "endOfGameAmounts": {

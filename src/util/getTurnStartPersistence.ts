@@ -1,12 +1,14 @@
-import { BotPersistence, FlowerPrice, RoundTurn, State } from '@/store/state'
+import { BotPersistence, MarketColumn, RoundTurn, State } from '@/store/state'
 import MarketPrices from '@/services/MarketPrices'
 import CardDeck from '@/services/CardDeck'
 import BotGarden from '@/services/BotGarden'
 import WindowStates from '@/services/WindowStates'
 import BillboardMarkers from '@/services/BillboardMarkers'
+import Flower from '@/services/enum/Flower'
+import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 
 /**
- * Gets market prices and bot persistence at the start of the given turn: from the latest stored turn before it
+ * Gets market and bot persistence at the start of the given turn: from the latest stored turn before it
  * in the same round, otherwise from the last turn of the previous round (with Lady Pei's pass marker back on the
  * start space), otherwise from the initial setup.
  * @param state State
@@ -17,24 +19,26 @@ export default function getTurnStartPersistence(state: State, round: number, tur
   const previousTurn = getPreviousTurn(state, round, turn)
   if (previousTurn) {
     return {
-      marketPrices: previousTurn.marketPrices,
+      market: previousTurn.market,
       botPersistence: previousTurn.botPersistence
     }
   }
   const lastTurnPreviousRound = getPreviousRoundLastTurn(state, round)
   if (lastTurnPreviousRound) {
     return {
-      marketPrices: lastTurnPreviousRound.marketPrices,
+      market: lastTurnPreviousRound.market,
       botPersistence: { ...lastTurnPreviousRound.botPersistence, passCardCount: 0 }
     }
   }
-  const marketPrices = state.setup.initialMarketPrices ?? MarketPrices.new().toPersistence()
+  const priority = getAllEnumValues(Flower)
   return {
-    marketPrices,
+    market: MarketPrices.new().toPersistence(),
     botPersistence: state.setup.initialBotPersistence ?? {
       cardDeck: CardDeck.new(state.setup.difficultyLevel).toPersistence(),
       passCardCount: 0,
-      garden: BotGarden.new([], marketPrices.map(item => item.flower)).toPersistence(),
+      priority,
+      vp: 0,
+      garden: BotGarden.new([], priority).toPersistence(),
       claimedMilestones: [],
       windowStates: WindowStates.new().toPersistence(),
       billboardMarkers: BillboardMarkers.new().toPersistence()
@@ -59,6 +63,6 @@ function getPreviousRoundLastTurn(state: State, round: number) : RoundTurn|undef
 }
 
 export interface TurnStartPersistence {
-  marketPrices: FlowerPrice[]
+  market: MarketColumn[]
   botPersistence: BotPersistence
 }

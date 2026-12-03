@@ -1,6 +1,6 @@
 import Player from '@/services/enum/Player'
-import { BotMilestoneClaim, BotPersistence, FlowerPrice, RoundTurn } from '@/store/state'
-import mockMarketPrices from './mockMarketPrices'
+import { BotMilestoneClaim, BotPersistence, RoundTurn } from '@/store/state'
+import mockMarket, { MockMarketParams } from './mockMarket'
 import mockBotPersistence from './mockBotPersistence'
 
 export default function mockRoundTurn(params?: MockRoundTurnParams) : RoundTurn {
@@ -9,7 +9,7 @@ export default function mockRoundTurn(params?: MockRoundTurnParams) : RoundTurn 
     turn: params?.turn ?? 1,
     player: params?.player ?? Player.PLAYER,
     pass: params?.pass,
-    marketPrices: mockMarketPrices(params?.marketPrices),
+    market: mockMarket(params?.market),
     botPersistence: params?.botPersistence ?? mockBotPersistence(),
     botMilestone: params?.botMilestone
   }
@@ -20,7 +20,7 @@ export interface MockRoundTurnParams {
   turn?: number
   player?: Player
   pass?: boolean
-  marketPrices?: FlowerPrice[]
+  market?: MockMarketParams
   botPersistence?: BotPersistence
   botMilestone?: BotMilestoneClaim
 }
