@@ -7,6 +7,7 @@ import mockRoundTurn from '../helper/mockRoundTurn'
 import mockBotPersistence from '../helper/mockBotPersistence'
 import mockCardDeck from '../helper/mockCardDeck'
 import { RoundTurn } from '@/store/state'
+import mockFilledWindowStates from '../helper/mockFilledWindowStates'
 
 const deckWithCards = mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['AS01'] }) })
 const emptyDeck = mockBotPersistence({ cardDeck: mockCardDeck({ discard: ['AS01'] }) })
@@ -77,6 +78,13 @@ describe('services/RouteCalculator', () => {
     it('game end after round 12', () => {
       const state = stateWithTurns(12, [turn(12, 1, Player.BOT, true), turn(12, 2, Player.PLAYER, true)])
       expect(new RouteCalculator({round: 12, turn: 2}).getNextRouteTo(state)).to.eq('/round/12/gameEnd/amounts')
+    })
+
+    it('early game end when all windowpanes are filled', () => {
+      const filled = mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['AS01'] }), windowStates: mockFilledWindowStates() })
+      const state = stateWithTurns(5, [turn(5, 1, Player.PLAYER, true),
+          mockRoundTurn({ round: 5, turn: 2, player: Player.BOT, pass: true, botPersistence: filled })])
+      expect(new RouteCalculator({round: 5, turn: 2}).getNextRouteTo(state)).to.eq('/round/5/gameEnd/amounts')
     })
 
     it('current turn not stored', () => {

@@ -105,10 +105,33 @@ export default class WindowStates {
   }
 
   /**
+   * Checks if all windowpanes are filled (all windows have a flower arrangement and no free delivery space),
+   * so no further deliveries are possible.
+   */
+  public isAllWindowpanesFilled() : boolean {
+    for (let floor = TOP_FLOOR; floor >= 1; floor--) {
+      for (const windowSelection of WindowStates.getWindowSelections(floor)) {
+        if (!this.getWindowState(floor, windowSelection) || this.getFreeSpaces(floor, windowSelection) > 0) {
+          return false
+        }
+      }
+    }
+    return true
+  }
+
+  /**
    * Gets the total number of deliveries made by the specified player.
    */
   public getTotalDeliveriesByPlayer(player: Player) : number {
     return this._windowStates.value.reduce((sum, w) => sum + w.deliveries.filter(p => p === player).length, 0)
+  }
+
+  /**
+   * Gets the number of player tokens of the specified player in the windows of the floor.
+   */
+  public getDeliveriesByPlayer(player: Player, floor: number) : number {
+    return this._windowStates.value.filter(w => w.floor === floor)
+        .reduce((sum, w) => sum + w.deliveries.filter(p => p === player).length, 0)
   }
 
   /**

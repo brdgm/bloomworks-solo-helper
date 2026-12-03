@@ -15,6 +15,54 @@ async function finishLadyPeiTurns(page: Page) : Promise<void> {
   }
 }
 
+/**
+ * Plays until the end of game amounts screen: the player always passes immediately, "Next" on all other screens.
+ */
+async function playToGameEnd(page: Page) : Promise<void> {
+  for (let i = 0; i < 1000; i++) {
+    const heading = await page.locator('h1').textContent()
+    if (heading == 'End of Game Amounts') {
+      return
+    }
+    const url = page.url()
+    if (heading?.startsWith('Player')) {
+      await page.getByRole('button', { name: 'Pass', exact: true }).click()
+      await page.locator('#passModal').getByRole('button', { name: 'Pass', exact: true }).click()
+    }
+    else {
+      await page.getByRole('button', { name: 'Next' }).click()
+    }
+    await page.waitForURL(newUrl => newUrl.toString() != url)
+  }
+}
+
+test('full game', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Play Game' }).click()
+  await page.getByRole('button', { name: 'Game Setup' }).click()
+  const flowerButtons = page.locator('.flower-btn')
+  await flowerButtons.nth(0).click()
+  await flowerButtons.nth(1).click()
+  await flowerButtons.nth(2).click()
+  await page.getByRole('button', { name: 'Start Game' }).click()
+
+  // 12 seasons
+  await playToGameEnd(page)
+  await expect(page).toHaveURL(/\/round\/12\/gameEnd\/amounts$/)
+
+  // end of game scoring
+  await page.getByLabel('Score Track VP: Player').fill('50')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('h1')).toHaveText('End of Game')
+  await expect(page.locator('tfoot td').first()).toHaveText('50')
+
+  // end game
+  await page.getByRole('button', { name: 'End Game' }).click()
+  await page.locator('#endGameModal').getByRole('button', { name: 'End Game' }).click()
+  await expect(page.locator('h1')).toHaveText('Bloomworks Solo Helper')
+})
+
 test('smoke test', async ({ page }) => {
   await page.goto('/')
 

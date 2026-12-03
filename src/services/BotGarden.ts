@@ -118,11 +118,17 @@ export default class BotGarden {
     return gs
   }
 
-  private get totalBigExtensions() : number {
+  /**
+   * Number of large garden extensions in play.
+   */
+  public get totalBigExtensions() : number {
     return this._seasons.value.reduce((sum, s) => sum + s.bigExtension, 0)
   }
 
-  private get totalSmallExtensions() : number {
+  /**
+   * Number of small garden extensions in play.
+   */
+  public get totalSmallExtensions() : number {
     return this._seasons.value.reduce((sum, s) => sum + s.smallExtensions, 0)
   }
 

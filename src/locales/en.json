@@ -261,26 +261,30 @@
   },
   "endOfGameAmounts": {
     "title": "End of Game Amounts",
+    "windowpanesFilled": "All windowpanes on the apartment board are filled - the game ends.",
     "vp": {
       "title": "VP",
       "scoreTrack": "Score Track VP",
-      "milestones": "Milestones VP"
+      "milestones": "Milestones VP",
+      "botMilestoneFloors": "Floors: {floors}"
     },
     "floricultureSteps": {
       "title": "Floriculture Steps"
     },
     "billboards": {
-      "title": "Billboards",
-      "scoreInstructions": "For each billboard, enter the VP of the player, even if won by Lady Pei. Lady Pei will score the player's VP in that case.",
-      "score": "Floor {floor} VP",
-      "wonBy": "Won by:",
-      "tied": "Tied"
+      "title": "Reputation Awards",
+      "instructions": "Enter the VP of your reputation award for each floor (max. 18). The player with the most player tokens on the floor's windows and reputation award wins it - the app counts the tokens in the windows, adjust the selection if you have additional tokens on a reputation award. Lady Pei scores <b>12 VP</b> for each reputation award she wins. If you are tied, neither player scores.",
+      "floor": "Floor {floor}",
+      "playerVP": "Your VP",
+      "tokens": "Tokens (You : Lady Pei)",
+      "majority": "Most Tokens",
+      "tied": "Tied / Nobody"
     },
     "playerStatus": {
       "title": "Player Status",
       "gardenExtensionsSmall": "Number of Small Extensions",
       "gardenExtensionsLarge": "Number of Large Extensions",
-      "sprays": "Number of Sprays",
+      "boosts": "Number of Boosts",
       "leftoverMoney": "Leftover Money ($)"
     }
   },
@@ -290,12 +294,14 @@
       "title": "VP",
       "scoreTrack": "Score Track",
       "milestones": "Milestones",
-      "billboards": "Billboards",
+      "billboards": "Reputation Awards",
       "floriculture": "Floriculture",
-      "extensions": "Extensions",
+      "extensions": "Garden Extensions",
       "leftoverResources": "Leftover Resources",
       "total": "Total"
-    }
+    },
+    "tie": "Tie: The player who does not hold the first player tile wins - <b>{player}</b>.",
+    "difficultyLevel": "Difficulty Level: {level}"
   },
   "sideBar": {
     "year": "Y{year}",

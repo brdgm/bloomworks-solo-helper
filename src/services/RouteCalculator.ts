@@ -2,6 +2,7 @@ import { RoundTurn, State } from '@/store/state'
 import Player from './enum/Player'
 import getStartPlayer from '@/util/getStartPlayer'
 import getTurnStartPersistence from '@/util/getTurnStartPersistence'
+import WindowStates from './WindowStates'
 
 export const MAX_ROUND = 12
 const MILESTONE_COUNT = 5
@@ -33,7 +34,8 @@ export default class RouteCalculator {
 
   /**
    * Route to the next turn after the current turn (which needs to be stored already),
-   * or to the next round/end of game if both have passed.
+   * or to the next round/end of game if both have passed. The game ends after the 12th season,
+   * or at the end of a season if all windowpanes are filled.
    */
   public getNextRouteTo(state: State) : string {
     const turns = getTurns(state, this.round).filter(item => item.turn <= this.turn)
@@ -52,7 +54,7 @@ export default class RouteCalculator {
     if (!currentPassed) {
       return RouteCalculator.turnEntryRouteTo(state, this.round, this.turn + 1, currentTurn.player)
     }
-    if (this.round >= MAX_ROUND) {
+    if (this.round >= MAX_ROUND || WindowStates.fromPersistence(currentTurn.botPersistence.windowStates).isAllWindowpanesFilled()) {
       return `/round/${this.round}/gameEnd/amounts`
     }
     return `/round/${this.round + 1}/start`

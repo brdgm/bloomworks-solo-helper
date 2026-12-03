@@ -26,6 +26,7 @@ export const useStateStore = defineStore(`${name}.state`, {
       this.rounds = []
       this.setup.milestoneSeasonOrder = undefined
       this.setup.initialBotPersistence = undefined
+      this.finalScoringAmount = undefined
       this.gameStatsSend = false
     },
     /**
@@ -57,6 +58,10 @@ export const useStateStore = defineStore(`${name}.state`, {
         }
         this.finalScoringAmount = undefined
         return true
+      }
+      if (this.finalScoringAmount && 'scoreTrackVP' in this.finalScoringAmount) {
+        // end of game amounts of an older app version: only re-enter the amounts
+        this.finalScoringAmount = undefined
       }
       return false
     }
@@ -160,13 +165,16 @@ export interface BillboardMarker {
 }
 
 export interface FinalScoringAmount {
-  scoreTrackVP: number[]
-  milestonesVP: number[]
-  playerBillboardVP: number[]
+  playerScoreTrackVP?: number
+  /** Milestone VP of player and Lady Pei */
+  milestonesVP: (number|undefined)[]
+  /** Player's VP of the reputation award per floor 1-4 */
+  playerBillboardVP: (number|undefined)[]
+  /** Player with the majority of tokens per floor 1-4 (undefined = tie or nobody) */
   billboardsWon: (Player|undefined)[]
-  floricultureSteps: Record<Flower, number[]>
+  playerFloricultureSteps: Partial<Record<Flower, number>>
   playerGardenExtensionsSmall?: number
   playerGardenExtensionsLarge?: number
-  playerSprays?: number
+  playerBoosts?: number
   playerLeftoverMoney?: number
 }

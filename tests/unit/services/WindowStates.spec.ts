@@ -3,6 +3,7 @@ import Flower from '@/services/enum/Flower'
 import Player from '@/services/enum/Player'
 import WindowSelection from '@/services/enum/WindowSelection'
 import { expect } from 'chai'
+import mockFilledWindowStates from '../helper/mockFilledWindowStates'
 
 const INITIAL_WINDOW_5 = { floor: 5, windowSelection: WindowSelection.LEFT, flowers: [Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.PURPLE, Flower.RED], deliveries: [] }
 
@@ -215,6 +216,19 @@ describe('services/WindowStates', () => {
         flowers: [Flower.RED, Flower.RED, Flower.YELLOW], deliveries: [Player.PLAYER] })
     expect(() => dw.deliver(Player.PLAYER, { floor: 1, windowSelection: WindowSelection.RIGHT }))
         .to.throw('Flower arrangement missing for empty window on floor 1 and r.')
+  })
+
+  it('isAllWindowpanesFilled', () => {
+    const windows = mockFilledWindowStates()
+    expect(WindowStates.fromPersistence(windows).isAllWindowpanesFilled()).to.be.true
+
+    const notArranged = WindowStates.fromPersistence(windows)
+    notArranged.removeWindowState(2, WindowSelection.MIDDLE)
+    expect(notArranged.isAllWindowpanesFilled()).to.be.false
+
+    const freeSpace = WindowStates.fromPersistence(windows.map(w => w.floor == 5 ? { ...w, deliveries: [Player.BOT] } : w))
+    expect(freeSpace.isAllWindowpanesFilled()).to.be.false
+    expect(WindowStates.new().isAllWindowpanesFilled()).to.be.false
   })
 
   it('getTotalDeliveriesByPlayer', () => {

@@ -1,7 +1,7 @@
 <template>
   <h1>{{t('endOfGameAmounts.title')}}</h1>
 
-  <FinalAmounts @next="next"/>
+  <FinalAmounts :navigationState="navigationState" @next="next"/>
 
   <FooterButtons :backButtonRouteTo="backButtonRouteTo" endGameButtonType="abortGame"/>
 </template>

@@ -24,7 +24,7 @@ export default class BillboardMarkers {
     }
   }
 
-/**
+  /**
    * Adds a billboard marker to the floor (1-4) with the fewest total markers.
    * Total markers per floor = bot deliveries across all windows on that floor + billboard markers.
    * Ties are broken by choosing the highest floor.
@@ -34,10 +34,7 @@ export default class BillboardMarkers {
     let bestFloor = 4
     let bestCount = Infinity
     for (let floor = 1; floor <= 4; floor++) {
-      const botDeliveries = windowStates.windowStates
-        .filter(w => w.floor === floor)
-        .reduce((sum, w) => sum + w.deliveries.filter(d => d === Player.BOT).length, 0)
-      const total = botDeliveries + this.getMarkerCount(floor)
+      const total = this.getBotTokenCount(windowStates, floor)
       if (total <= bestCount) {
         bestCount = total
         bestFloor = floor
@@ -45,6 +42,13 @@ export default class BillboardMarkers {
     }
     this.addMarker(bestFloor)
     return bestFloor
+  }
+
+  /**
+   * Lady Pei's player tokens on a floor (1-4): her markers in the windows and on the billboard of that floor.
+   */
+  public getBotTokenCount(windowStates: WindowStates, floor: number) : number {
+    return windowStates.getDeliveriesByPlayer(Player.BOT, floor) + this.getMarkerCount(floor)
   }
 
   public getMarkerCount(floor: number) : number {
