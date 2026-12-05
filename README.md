@@ -34,12 +34,14 @@ npm run build
 npm run test:unit
 ```
 
-### Run your smoke tests
+### Run the end-to-end tests
 ```
 npm run test:e2e
 ```
 
-Shared test setup intercepts Google Forms requests for every smoke test, so no live game statistics are submitted. Service workers are blocked to prevent them from bypassing interception. The full-game test verifies that its statistics submission receives the intercepted response.
+The smoke test and focused integration tests use the fake statistics configuration in `.env.e2e`. Shared setup intercepts Google Forms requests in every test, and service workers are blocked; the scoring test verifies the intercepted submission.
+
+To run against a production build, build with `npm run build -- --mode e2e`, then run Playwright with `CI=1` (PowerShell: `$env:CI='1'; npm run test:e2e`).
 
 ### Lints and fixes files
 ```

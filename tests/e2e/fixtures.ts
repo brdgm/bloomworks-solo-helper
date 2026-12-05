@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test'
+import { test as base } from '@playwright/test'
 
 export const test = base.extend<{ blockStatistics: void }>({
   blockStatistics: [async ({ context }, use) => {
@@ -10,4 +10,4 @@ export const test = base.extend<{ blockStatistics: void }>({
   }, { auto: true }]
 })
 
-export { expect }
+export { expect } from '@playwright/test'

@@ -33,14 +33,14 @@ test('reputation award winners determine visible VP and final scoring', async ({
     headers: { 'content-type': statsRequest.headers()['content-type'] }
   }).formData()
   for (const [field, value] of [
-    ['entry.201292014', 'none'],
-    ['entry.1318739641', '7'],
-    ['entry.1349006741', '12'],
-    ['entry.1128643750', '1'],
-    ['entry.1229474373', '1'],
-    ['entry.576715559', '0'],
-    ['entry.689694239', '0'],
-    ['entry.1729333413', '0']
+    ['entry.1', 'none'],
+    ['entry.2', '7'],
+    ['entry.3', '12'],
+    ['entry.4', '1'],
+    ['entry.5', '1'],
+    ['entry.6', '0'],
+    ['entry.7', '0'],
+    ['entry.8', '0']
   ]) {
     expect(statsForm.get(field), field).toBe(value)
   }

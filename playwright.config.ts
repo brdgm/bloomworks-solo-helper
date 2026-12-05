@@ -27,7 +27,7 @@ export default defineConfig({
     /* Keep statistics requests interceptable even when testing the PWA build. */
     serviceWorkers: 'block',
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.CI ? 'http://localhost:8081' : 'http://localhost:8080',
+    baseURL: process.env.CI ? 'http://localhost:8081' : 'http://localhost:8082',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -49,12 +49,12 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: {
     /**
-     * Use the dev server by default for faster feedback loop.
+     * Use the dev server with test statistics configuration for faster feedback.
      * Use the preview server on CI for more realistic testing.
-     * Playwright will re-use the local server if there is already a dev-server running.
+     * The preview build must also use the test statistics configuration.
      */
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
-    port: process.env.CI ? 8081 : 8080,
-    reuseExistingServer: !process.env.CI,
+    command: process.env.CI ? 'npm run preview' : 'npm run dev -- --mode e2e --port 8082 --strictPort',
+    port: process.env.CI ? 8081 : 8082,
+    reuseExistingServer: false,
   },
 })

@@ -39,7 +39,7 @@ export async function showBotTurn(page: Page, {
     bot.cardDeck = {
       pile: [
         { id: setup.id, rotated: setup.rotated },
-        ...['A105', 'A106', 'A107', 'A108'].map(id => ({ id, rotated: false }))
+        ...['A105', 'A106', 'A107', 'A108'].map(cardId => ({ id: cardId, rotated: false }))
       ],
       discard: [{ id: 'A114', rotated: true }],
       seed: 42
@@ -81,8 +81,8 @@ export async function finishLadyPeiTurns(page: Page) : Promise<void> {
       return
     }
     const url = page.url()
-    await page.getByRole('button', { name: 'Next' }).click()
-    await page.waitForURL(newUrl => newUrl.toString() != url)
+    await page.getByRole('button', { name: 'Next' }).click() // NOSONAR: Turns must be completed sequentially.
+    await page.waitForURL(newUrl => newUrl.toString() != url) // NOSONAR: Wait for each turn's navigation.
   }
   throw new Error('Lady Pei did not finish her turns')
 }
