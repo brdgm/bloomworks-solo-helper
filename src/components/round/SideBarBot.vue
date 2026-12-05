@@ -15,8 +15,6 @@
       <CardStackIcon :count="cardDeck.pile.length"/>
       <span class="small">{{t('sideBar.bot.deck')}}</span>
     </span>
-    <PeiCardCompact :deckCard="topDiscardCard" :title="t('sideBar.bot.topDiscard.title')"
-        :description="t('sideBar.bot.topDiscard.description')"/>
   </div>
 
   <div v-if="claimedMilestones.length > 0" class="small">
@@ -41,21 +39,18 @@ import { useI18n } from 'vue-i18n'
 import { GardenSeason } from '@/store/state'
 import BotPersistenceWrapper, { PASS_CARD_LIMIT } from '@/services/BotPersistenceWrapper'
 import CardDeck from '@/services/CardDeck'
-import { DeckCard } from '@/services/Card'
 import Season from '@/services/enum/Season'
 import FlowerIcon from '../structure/FlowerIcon.vue'
 import CardStackIcon from '../structure/CardStackIcon.vue'
-import PeiCardCompact from './PeiCardCompact.vue'
 
 /**
- * Lady Pei's status: VP, pass track, deck, top card of the discard pile, claimed milestones and garden.
+ * Lady Pei's status: VP, pass track, deck count, claimed milestones and garden.
  */
 export default defineComponent({
   name: 'SideBarBot',
   components: {
     FlowerIcon,
-    CardStackIcon,
-    PeiCardCompact
+    CardStackIcon
   },
   setup() {
     const { t } = useI18n()
@@ -74,9 +69,6 @@ export default defineComponent({
   computed: {
     cardDeck() : CardDeck {
       return this.botPersistence.cardDeck
-    },
-    topDiscardCard() : DeckCard|undefined {
-      return this.cardDeck.discard[0]
     },
     passCardCount() : number {
       return this.botPersistence.passCardCount

@@ -4,24 +4,17 @@
     <span class="flowers">
       <FlowerIcon v-for="(flower, index) in action.flowers" :key="index" :flower="flower" class="flowerIcon"/>
     </span>
-    <span class="instruction" v-html="t('botAction.delivery.instruction')"></span>
     <span>{{t('botAction.delivery.matches', {count: action.matchCount})}}</span>
     <span class="vp">{{t('botAction.vp', {vp: action.vp})}}</span>
+    <span v-if="action.billboardFloor" class="fw-bold">{{t('botAction.delivery.billboardTarget', {floor: action.billboardFloor})}}</span>
     <template #instruction>
-      <p v-html="t('rules.action.delivery.note')"></p>
-      <p v-html="t('rules.action.delivery.vp')"></p>
-      <p v-html="t('rules.action.delivery.openWindow')"></p>
-      <ul>
-        <li v-html="t('rules.action.delivery.floorSelection')"></li>
-        <li v-html="t('rules.action.delivery.maxVP')"></li>
-      </ul>
-      <p v-html="t('rules.action.delivery.marker')"></p>
-      <p v-html="t('rules.action.delivery.billboard')"></p>
-      <p v-html="t('rules.general.floors')"></p>
+      <WindowLocation :floor="action.floor" :windowSelection="action.windowSelection"/>
+      <p class="mt-3" v-html="t('botAction.delivery.instruction')"></p>
+      <p v-if="action.billboardFloor" v-html="t('botAction.delivery.billboard', {floor: action.billboardFloor})"></p>
+      <p v-html="t('rules.action.delivery.noFlowers')"></p>
+      <p v-html="t('rules.general.scoringManagedByApp')"></p>
     </template>
   </ActionBox>
-  <p v-if="action.billboardFloor" class="alert alert-warning mt-3" v-html="t('botAction.delivery.billboard', {floor: action.billboardFloor})"></p>
-  <p v-if="action.fallbackFrom" class="alert alert-warning mt-3" v-html="t('botAction.delivery.fallback')"></p>
 </template>
 
 <script lang="ts">

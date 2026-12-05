@@ -1,4 +1,7 @@
 import { test, expect, Page } from '@playwright/test'
+import type { State } from '../../src/store/state'
+import Player from '../../src/services/enum/Player'
+import WindowSelection from '../../src/services/enum/WindowSelection'
 
 /**
  * Clicks "Next" on Lady Pei's screens (incl. milestone screens) until another screen is shown.
@@ -129,4 +132,106 @@ test('smoke test', async ({ page }) => {
 
   // app home
   await expect(page.locator('h1')).toHaveText('Bloomworks Solo Helper')
+})
+
+test('resolved bot actions show compact results and execution-only help', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Play Game' }).click()
+  await page.getByRole('button', { name: 'Game Setup' }).click()
+  await page.locator('.flower-btn').first().click()
+  await page.locator('.flower-btn').nth(1).click()
+  await page.locator('.flower-btn').nth(2).click()
+  await page.getByRole('button', { name: 'Start Game' }).click()
+
+  const scenarios = [
+    {
+      id: 'AS01', rotated: false, rightWindow: false, passCardCount: 0, title: 'Window Box',
+      cardText: ['Token: top left'],
+      helpText: ['Place these flowers from the supply', 'top left'],
+      hiddenHelp: ['most expensive']
+    },
+    {
+      id: 'AS01', rotated: false, rightWindow: true, passCardCount: 0, title: 'Window Box',
+      cardText: ['Token: top right'],
+      helpText: ['Place these flowers from the supply', 'top right'],
+      hiddenHelp: ['most expensive']
+    },
+    {
+      id: 'A401', rotated: true, rightWindow: false, passCardCount: 0, title: 'Delivery',
+      cardText: ['Billboard: floor 4'],
+      helpText: ['Place one of Lady Pei', 'billboard of floor 4', 'Do not add or remove any flower tokens'],
+      hiddenHelp: ['fewest player markers', 'Select the window']
+    },
+    ...[
+      { id: 'AS05', title: 'Plant', passCardCount: 0 },
+      { id: 'AS09', title: 'Sale', passCardCount: 0 },
+      { id: 'AS10', title: 'Price Hike', passCardCount: 0 },
+      { id: 'AS14', title: 'No Action', passCardCount: 0 },
+      { id: 'A301', title: 'Tempus Fugit', passCardCount: 0 },
+      { id: 'AS01', title: 'Passing', passCardCount: 2 }
+    ].map(scenario => ({
+      ...scenario, rotated: false, rightWindow: false, cardText: [],
+      helpText: ['You do not need to move any flowers or player tokens'],
+      hiddenHelp: ['most expensive', 'previously discarded']
+    }))
+  ]
+  for (const scenario of scenarios) {
+    await page.evaluate(({ scenario, player, left, middle }) => {
+      const key = '@brdgm/bloomworks-solo-helper.state'
+      const persisted = localStorage.getItem(key)
+      if (!persisted) {
+        throw new Error('Missing persisted game state')
+      }
+      const state: State = JSON.parse(persisted)
+      const bot = state.setup.initialBotPersistence
+      if (!bot) {
+        throw new Error('Missing initial bot state')
+      }
+      bot.cardDeck = {
+        pile: [
+          { id: scenario.id, rotated: scenario.rotated },
+          ...['AS05', 'AS06', 'AS07', 'AS08'].map(id => ({ id, rotated: false }))
+        ],
+        discard: [{ id: 'AS14', rotated: true }],
+        seed: 42
+      }
+      bot.passCardCount = scenario.passCardCount
+      bot.garden[0].flowers = [bot.priority[2]]
+      bot.windowStates = bot.windowStates.filter(window => window.floor == 5)
+      bot.windowStates[0].deliveries = []
+      if (scenario.rightWindow) {
+        bot.windowStates.push(
+          { floor: 1, windowSelection: left, flowers: [bot.priority[0]], deliveries: [player] },
+          { floor: 1, windowSelection: middle, flowers: [bot.priority[1]], deliveries: [player] }
+        )
+      }
+      bot.billboardMarkers = []
+      state.rounds = []
+      localStorage.setItem(key, JSON.stringify(state))
+    }, { scenario, player: Player.PLAYER, left: WindowSelection.LEFT, middle: WindowSelection.MIDDLE })
+    await page.goto('/#/round/1/turn/2/bot')
+    await page.reload()
+    const card = page.locator('.actionBox')
+    await expect(card.locator('.cardText')).toHaveText(scenario.title)
+    await expect(card.locator('.banner')).toHaveCount(0)
+    await expect(page.locator('.sidebar .passTrack')).toContainText('Pass')
+    await expect(page.locator('.sidebar .peiCardCompact')).toHaveCount(0)
+    await expect(page.locator('.sidebar')).not.toContainText('Discard Pile')
+    await expect(card).not.toContainText('Place these flowers')
+    await expect(card).not.toContainText('Place one of')
+    await card.click()
+    const dialog = page.locator('.modal.show')
+    for (const text of scenario.cardText) {
+      await expect(card).toContainText(text)
+    }
+    for (const text of scenario.helpText) {
+      await expect(dialog).toContainText(text)
+    }
+    for (const text of scenario.hiddenHelp) {
+      await expect(dialog).not.toContainText(text)
+    }
+    await dialog.locator('.modal-footer').getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+  }
 })

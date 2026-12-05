@@ -2,8 +2,8 @@
   <ActionBox :deckCard="deckCard" :instructionTitle="t('rules.action.tempus-fugit.title')" :automated="true">
     <span>{{t('botAction.tempus-fugit.discarded')}}</span>
     <template #instruction>
-      <p v-html="t('rules.action.tempus-fugit.text')"></p>
       <p v-html="t('rules.action.tempus-fugit.managedByApp')"></p>
+      <p v-html="t('rules.general.noBoardAction')"></p>
     </template>
   </ActionBox>
 </template>

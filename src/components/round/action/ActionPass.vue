@@ -2,8 +2,8 @@
   <ActionBox :deckCard="deckCard" :instructionTitle="t('rules.pass.title')" :automated="true">
     <span class="pass">{{t('botAction.pass')}}</span>
     <template #instruction>
-      <p v-html="t('rules.pass.text')"></p>
       <p v-html="t('rules.pass.managedByApp')"></p>
+      <p v-html="t('rules.general.noBoardAction')"></p>
     </template>
   </ActionBox>
 </template>

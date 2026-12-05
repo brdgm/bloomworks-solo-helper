@@ -4,22 +4,14 @@
       <FlowerIcon :flower="item.flower" class="flowerIcon"/>
       <span>{{t('botAction.plant.planted', {season: t(`season.${item.season}`)})}}</span>
     </span>
-    <span v-if="action.planted.length == 0" v-html="t('botAction.plant.noSpace')"></span>
+    <span v-if="action.planted.length == 0">{{t('botAction.noAction')}}</span>
     <template #instruction>
-      <p v-html="t('rules.action.plant.mostExpensive')"></p>
-      <p v-html="t('rules.action.plant.gardenSpace')"></p>
-      <ol>
-        <li v-html="t('rules.action.plant.gardenSpaceNextSeason')"></li>
-        <li v-html="t('rules.action.plant.gardenSpaceExtension')"></li>
-      </ol>
-      <p v-html="t('rules.action.plant.plant2')"></p>
-      <p v-html="t('rules.action.plant.noSpace')"></p>
-      <p v-html="t('rules.general.tieBreak')"></p>
       <p v-html="t('rules.action.plant.managedByApp')"></p>
+      <p v-for="(item, index) in extensions" :key="index"
+          v-html="t(`botAction.plant.extension.${item.extension}`, {season: t(`season.${item.season}`)})"></p>
+      <p v-html="t('rules.general.noBoardAction')"></p>
     </template>
   </ActionBox>
-  <p v-for="(item, index) in extensions" :key="index" class="alert alert-info mt-3"
-      v-html="t(`botAction.plant.extension.${item.extension}`, {season: t(`season.${item.season}`)})"></p>
 </template>
 
 <script lang="ts">

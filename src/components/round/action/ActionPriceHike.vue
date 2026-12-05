@@ -9,14 +9,11 @@
     </template>
     <span v-else>{{t('botAction.noAction')}}</span>
     <template #instruction>
-      <p v-html="t('rules.action.price-hike.floor')"></p>
-      <p v-html="t('rules.action.price-hike.windowBox')"></p>
-      <p v-html="t('rules.action.price-hike.noWindowBox')"></p>
-      <p v-html="t('rules.general.floors')"></p>
+      <p v-if="!action.floor" v-html="t('botAction.price-hike.noWindowBox')"></p>
       <p v-html="t('rules.general.marketManagedByApp')"></p>
+      <p v-html="t('rules.general.noBoardAction')"></p>
     </template>
   </ActionBox>
-  <p v-if="!action.floor" class="alert alert-warning mt-3" v-html="t('botAction.price-hike.noWindowBox')"></p>
 </template>
 
 <script lang="ts">

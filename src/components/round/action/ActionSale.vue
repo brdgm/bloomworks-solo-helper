@@ -4,11 +4,9 @@
       <FlowerIcon :flower="action.flower" class="flowerIcon"/>
       <span class="vp">{{t('botAction.vp', {vp: action.vp})}}</span>
     </span>
-    <span v-if="action.marketFull" v-html="t('botAction.sale.marketFull')"></span>
     <template #instruction>
-      <p v-html="t('rules.action.sale.text')"></p>
-      <p v-html="t('rules.general.tieBreak')"></p>
-      <p v-html="t('rules.general.marketManagedByApp')"></p>
+      <p v-html="t('rules.action.sale.managedByApp')"></p>
+      <p v-html="t('rules.general.noBoardAction')"></p>
     </template>
   </ActionBox>
 </template>

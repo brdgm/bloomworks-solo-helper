@@ -3,13 +3,9 @@
     <span>{{t('botAction.noAction')}}</span>
     <template #instruction>
       <p v-html="t('rules.action.no-action.text')"></p>
-      <template v-if="action.fallbackFrom">
-        <hr/>
-        <p v-html="t('rules.action.no-action.notPossible')"></p>
-      </template>
+      <p v-html="t('rules.general.noBoardAction')"></p>
     </template>
   </ActionBox>
-  <p v-if="action.fallbackFrom" class="alert alert-warning mt-3" v-html="t('botAction.no-action.notPossible')"></p>
 </template>
 
 <script lang="ts">

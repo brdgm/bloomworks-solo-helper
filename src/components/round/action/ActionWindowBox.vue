@@ -4,18 +4,17 @@
     <span class="flowers">
       <FlowerIcon v-for="(flower, index) in action.flowers" :key="index" :flower="flower" class="flowerIcon"/>
     </span>
-    <span class="instruction" v-html="t(markerSpaceKey)"></span>
+    <span>{{t(markerSpaceKey)}}</span>
     <span class="vp">{{t('botAction.vp', {vp: action.vp})}}</span>
     <template #instruction>
-      <p v-html="t('rules.action.window-box.mostExpensive')"></p>
-      <p v-html="t('rules.action.window-box.notPossible')"></p>
-      <p v-html="t('rules.action.window-box.marker')"></p>
-      <p v-html="t('rules.action.window-box.markerTwoPlayerBoard')"></p>
-      <p v-html="t('rules.action.window-box.vp')"></p>
-      <p v-html="t('rules.general.tieBreak')"></p>
+      <WindowLocation :floor="action.floor" :windowSelection="action.windowSelection"/>
+      <div class="flowers mt-3">
+        <FlowerIcon v-for="(flower, index) in action.flowers" :key="index" :flower="flower" class="flowerIcon"/>
+      </div>
+      <p class="mt-3" v-html="t(markerInstructionKey)"></p>
+      <p v-html="t('rules.general.scoringManagedByApp')"></p>
     </template>
   </ActionBox>
-  <p v-if="action.fallbackFrom" class="alert alert-warning mt-3" v-html="t('botAction.window-box.fallback')"></p>
 </template>
 
 <script lang="ts">
@@ -52,6 +51,11 @@ export default defineComponent({
   computed: {
     markerSpaceKey() : string {
       // top-left space of the right window is boarded up on the 2-player apartment board
+      return this.action.windowSelection == WindowSelection.RIGHT
+        ? 'botAction.window-box.markerTopRight'
+        : 'botAction.window-box.markerTopLeft'
+    },
+    markerInstructionKey() : string {
       return this.action.windowSelection == WindowSelection.RIGHT
         ? 'botAction.window-box.instructionTopRight'
         : 'botAction.window-box.instructionTopLeft'
