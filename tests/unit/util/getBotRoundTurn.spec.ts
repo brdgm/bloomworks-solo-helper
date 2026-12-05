@@ -22,6 +22,7 @@ describe('util/getBotRoundTurn', () => {
     expect(roundTurn.pass).to.be.true
     expect(roundTurn.botMilestone).to.eql({ floor: 5, afterAction: false })
     expect(roundTurn.botPersistence.passCardCount).to.eq(3)
+    expect(roundTurn.botAction).to.be.undefined
   })
 
   it('no pass and milestone', () => {
@@ -33,5 +34,7 @@ describe('util/getBotRoundTurn', () => {
 
     expect(roundTurn.pass).to.be.undefined
     expect(roundTurn.botMilestone).to.be.undefined
+    expect(navigationState.botAction).not.to.be.undefined
+    expect(roundTurn.botAction).to.eql({ action: navigationState.botAction?.action, vp: navigationState.botAction?.vp })
   })
 })

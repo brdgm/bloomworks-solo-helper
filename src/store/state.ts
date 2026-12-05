@@ -7,6 +7,7 @@ import Season from '@/services/enum/Season'
 import WindowSelection from '@/services/enum/WindowSelection'
 import DifficultyLevel from '@/services/enum/DifficultyLevel'
 import Job from '@/services/enum/Job'
+import Action from '@/services/enum/Action'
 
 export const useStateStore = defineStore(`${name}.state`, {
   state: () => {
@@ -101,6 +102,13 @@ export interface RoundTurn {
   market: MarketColumn[]
   botPersistence: BotPersistence
   botMilestone?: BotMilestoneClaim
+  /** Lady Pei's resolved action and the VP gained (statistics) */
+  botAction?: BotActionVP
+}
+
+export interface BotActionVP {
+  action: Action
+  vp: number
 }
 
 export interface BotMilestoneClaim {

@@ -38,7 +38,11 @@ import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValue
 import { version } from '@/../package.json'
 import Player from '@/services/enum/Player'
 import Flower from '@/services/enum/Flower'
+import Action from '@/services/enum/Action'
+import WindowStates, { TOP_FLOOR } from '@/services/WindowStates'
+import { MAX_ROUND } from '@/services/RouteCalculator'
 import NavigationState from '@/util/NavigationState'
+import getWindowPaneVP from '@/util/getWindowPaneVP'
 import getFinalScore, { FinalScore, FinalScoreResult } from '@/util/getFinalScore'
 
 type ScoreCategory = Exclude<keyof FinalScore, 'total'>
@@ -46,8 +50,28 @@ type ScoreCategory = Exclude<keyof FinalScore, 'total'>
 const CATEGORIES : ScoreCategory[] = ['scoreTrack', 'milestones', 'billboards', 'floriculture', 'extensions', 'leftoverResources']
 const BOT_NOT_SCORED = new Set<ScoreCategory>(['floriculture', 'leftoverResources'])
 
-function getPlayerTurns(turns: RoundTurn[], round: number) : number {
-  return turns.filter(t => t.round == round && t.player == Player.PLAYER && !t.pass).length
+function getTurns(turns: RoundTurn[], player: Player, round?: number) : number {
+  return turns.filter(t => (round === undefined || t.round == round) && t.player == player && !t.pass).length
+}
+
+function getBotActionVP(turns: RoundTurn[], action: Action) : number {
+  return turns.reduce((sum, t) => sum + (t.botAction?.action == action ? t.botAction.vp : 0), 0)
+}
+
+function getTurnsPerRound(turns: RoundTurn[], player: Player, fieldPrefix: string) : Record<string, number> {
+  const result : Record<string, number> = {}
+  for (let round = 1; round <= MAX_ROUND; round++) {
+    result[`${fieldPrefix}${round}`] = getTurns(turns, player, round)
+  }
+  return result
+}
+
+function getDeliveriesPerFloor(windowStates: WindowStates, player: Player, fieldPrefix: string) : Record<string, number> {
+  const result : Record<string, number> = {}
+  for (let floor = 1; floor <= TOP_FLOOR; floor++) {
+    result[`${fieldPrefix}${floor}`] = windowStates.getDeliveriesByPlayer(player, floor)
+  }
+  return result
 }
 
 export default defineComponent({
@@ -109,39 +133,28 @@ export default defineComponent({
         playerFloricultureVP: player.floriculture,
         playerExtensionsVP: player.extensions,
         playerLeftoverResourcesVP: player.leftoverResources,
+        playerWindowPaneVP: getWindowPaneVP(windowStates.windowStates, Player.PLAYER),
         botTotalVP: bot.total,
         botScoreTrackVP: bot.scoreTrack,
         botMilestonesVP: bot.milestones,
         botBillboardsVP: bot.billboards,
-        botFloricultureVP: 0,
+        // Lady Pei does not gain the printed windowpane VP - for comparison with the player only
+        botWindowPaneVP: getWindowPaneVP(windowStates.windowStates, Player.BOT),
+        botDeliveryVP: getBotActionVP(allTurns, Action.DELIVERY),
         playerBillboardsWon: this.amount.billboardsWon.filter(p => p == Player.PLAYER).length,
         botBillboardsWon: this.amount.billboardsWon.filter(p => p == Player.BOT).length,
         playerFloricultureSteps: getAllEnumValues(Flower).reduce((sum, flower) => sum + toNumber(this.amount.playerFloricultureSteps[flower]), 0),
-        botFloricultureSteps: 0,
         playerExtensionSmall: toNumber(this.amount.playerGardenExtensionsSmall),
         playerExtensionLarge: toNumber(this.amount.playerGardenExtensionsLarge),
-        playerTurnsRound1: getPlayerTurns(allTurns, 1),
-        playerTurnsRound2: getPlayerTurns(allTurns, 2),
-        playerTurnsRound3: getPlayerTurns(allTurns, 3),
-        playerTurnsRound4: getPlayerTurns(allTurns, 4),
-        playerTurnsRound5: getPlayerTurns(allTurns, 5),
-        playerTurnsRound6: getPlayerTurns(allTurns, 6),
-        playerTurnsRound7: getPlayerTurns(allTurns, 7),
-        playerTurnsRound8: getPlayerTurns(allTurns, 8),
-        playerTurnsRound9: getPlayerTurns(allTurns, 9),
-        playerTurnsRound10: getPlayerTurns(allTurns, 10),
-        playerTurnsRound11: getPlayerTurns(allTurns, 11),
-        playerTurnsRound12: getPlayerTurns(allTurns, 12),
-        playerTurnsTotal: allTurns.filter(t => t.player == Player.PLAYER && !t.pass).length,
-        botTurnsTotal: allTurns.filter(t => t.player == Player.BOT && !t.pass).length,
+        ...getTurnsPerRound(allTurns, Player.PLAYER, 'playerTurnsRound'),
+        playerTurnsTotal: getTurns(allTurns, Player.PLAYER),
+        ...getTurnsPerRound(allTurns, Player.BOT, 'botTurnsRound'),
+        botTurnsTotal: getTurns(allTurns, Player.BOT),
+        ...getDeliveriesPerFloor(windowStates, Player.PLAYER, 'playerDeliveriesFloor'),
         playerDeliveryCount: windowStates.getTotalDeliveriesByPlayer(Player.PLAYER),
+        ...getDeliveriesPerFloor(windowStates, Player.BOT, 'botDeliveriesFloor'),
         botDeliveryCount: windowStates.getTotalDeliveriesByPlayer(Player.BOT),
-        marketTotalPrice: this.navigationState.marketPrices.getTotalMarketPrice(),
-        // obsolete fields of the old solo mode, new statistics fields will be defined later
-        botPaidCardVP: 0,
-        botSoloBoardVP: 0,
-        botDeliveryVP: 0,
-        botFloricultureStarsVP: 0
+        marketTotalPrice: this.navigationState.marketPrices.getTotalMarketPrice()
       }
       postGameStats(stats,
         import.meta.env.VITE_STATS_FORM_URL,

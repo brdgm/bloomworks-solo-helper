@@ -6,7 +6,7 @@ import NavigationState from './NavigationState'
  * Builds the round turn data to store after Lady Pei's turn.
  */
 export default function getBotRoundTurn(navigationState: NavigationState) : RoundTurn {
-  const { round, turn, botPass, botMilestone } = navigationState
+  const { round, turn, botPass, botMilestone, botAction } = navigationState
   const roundTurn : RoundTurn = {
     round,
     turn,
@@ -19,6 +19,9 @@ export default function getBotRoundTurn(navigationState: NavigationState) : Roun
   }
   if (botMilestone) {
     roundTurn.botMilestone = botMilestone
+  }
+  if (botAction) {
+    roundTurn.botAction = { action: botAction.action, vp: botAction.vp }
   }
   return roundTurn
 }
