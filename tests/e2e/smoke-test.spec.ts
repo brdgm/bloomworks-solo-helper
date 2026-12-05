@@ -2,6 +2,7 @@ import { test, expect, Page } from '@playwright/test'
 import type { State } from '../../src/store/state'
 import Player from '../../src/services/enum/Player'
 import WindowSelection from '../../src/services/enum/WindowSelection'
+import Job from '../../src/services/enum/Job'
 
 interface BotTurnSetup {
   id?: string
@@ -208,6 +209,83 @@ test('smoke test', async ({ page }) => {
 
   // app home
   await expect(page.locator('h1')).toHaveText('Bloomworks Solo Helper')
+})
+
+test('delivery windows show blocked panes and pending markers', async ({ page }) => {
+  await startBotGame(page)
+  await page.evaluate(({ player, botPlayer, left, middle, right, job }) => {
+    const key = '@brdgm/bloomworks-solo-helper.state'
+    const persisted = localStorage.getItem(key)
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    const bot = state.setup.initialBotPersistence
+    if (!bot) {
+      throw new Error('Missing initial bot state')
+    }
+    state.setup.job = job
+    bot.windowStates[0].deliveries = [botPlayer, player]
+    bot.windowStates.push(
+      { floor: 1, windowSelection: left, flowers: [bot.priority[0]], deliveries: [player, botPlayer] },
+      { floor: 1, windowSelection: middle, flowers: [bot.priority[1]], deliveries: [botPlayer] },
+      { floor: 1, windowSelection: right, flowers: [bot.priority[2]], deliveries: [player] }
+    )
+    localStorage.setItem(key, JSON.stringify(state))
+  }, { player: Player.PLAYER, botPlayer: Player.BOT, left: WindowSelection.LEFT,
+    middle: WindowSelection.MIDDLE, right: WindowSelection.RIGHT, job: Job.BIKE_MESSENGER })
+  await page.goto('/#/round/1/turn/1/player')
+  await page.reload()
+  await page.getByRole('button', { name: 'Make Delivery' }).click()
+
+  const top = page.locator('.floor').first().locator('.window-box')
+  const windows = page.locator('.floor').last().locator('.window-box')
+  const labels = (index: number) => windows.nth(index).locator('.window-pane')
+  await expect(top.locator('.window-pane.blocked')).toHaveCount(0)
+  await expect(top.locator('.window-pane')).toHaveCount(4)
+  for (const [index, label] of ['Lady Pei', 'Player', 'Empty', 'Empty'].entries()) {
+    await expect(top.locator('.window-pane').nth(index)).toHaveAttribute('aria-label', label)
+  }
+  for (const [index, expected] of [
+    [0, ['Player', 'Lady Pei', 'Blocked', 'Blocked']],
+    [1, ['Lady Pei', 'Blocked', 'Empty', 'Empty']],
+    [2, ['Blocked', 'Player', 'Empty', 'Empty']]
+  ] as const) {
+    await expect(labels(index)).toHaveCount(4)
+    for (let pane = 0; pane < 4; pane++) {
+      await expect(labels(index).nth(pane)).toHaveAttribute('aria-label', expected[pane])
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 800 })
+  const paneBounds = await top.locator('.window-pane').evaluateAll(elements => elements.map(element => {
+    const { x, y, width, height } = element.getBoundingClientRect()
+    return { x, y, width, height }
+  }))
+  expect(paneBounds[0].width).toBe(paneBounds[0].height)
+  expect(paneBounds[0].y).toBe(paneBounds[1].y)
+  expect(paneBounds[2].y).toBe(paneBounds[3].y)
+  expect(paneBounds[0].x).toBe(paneBounds[2].x)
+  expect(paneBounds[1].x).toBe(paneBounds[3].x)
+  expect(paneBounds[1].x).toBeGreaterThan(paneBounds[0].x)
+  expect(paneBounds[2].y).toBeGreaterThan(paneBounds[0].y)
+  await expect(windows.first().getByRole('button', { name: 'Deliver here' })).toHaveCount(0)
+  await windows.nth(1).getByRole('button', { name: 'Deliver here' }).click()
+  await expect(labels(1).nth(2)).toHaveAttribute('aria-label', 'Player')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.getByRole('button', { name: 'Make Delivery' }).click()
+  await expect(labels(1).nth(2)).toHaveAttribute('aria-label', 'Empty')
+  await windows.nth(1).getByRole('button', { name: 'Deliver here' }).click()
+  await page.getByRole('button', { name: 'Finish Turn' }).click()
+  const deliveries = await page.evaluate(middle => {
+    const persisted = localStorage.getItem('@brdgm/bloomworks-solo-helper.state')
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    return state.rounds[0].turns[0].botPersistence.windowStates
+        .find(window => window.floor === 1 && window.windowSelection === middle)?.deliveries
+  }, WindowSelection.MIDDLE)
+  expect(deliveries).toEqual([Player.BOT, Player.PLAYER])
 })
 
 test('resolved bot actions show compact results and execution-only help', async ({ page }) => {

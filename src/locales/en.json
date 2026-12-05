@@ -115,7 +115,9 @@
     "playerMakeDelivery": {
       "floor": "Floor {floor}",
       "deliverHere": "Deliver here",
-      "freeSpaces": "{count} free space | {count} free spaces",
+      "markerPositions": "Markers are shown in delivery order; their positions may differ from the board.",
+      "blocked": "Blocked",
+      "empty": "Empty",
       "selectFlowersTitle": "Select Flowers",
       "selectFlowers": "Select {count} flower for this window: | Select {count} flowers for this window:",
       "arrangementNotAvailable": "The flower arrangement must be different from any other flower arrangement on the same floor.",

@@ -1,20 +1,24 @@
 <template>
   <div class="mt-4">
     <p v-if="deliveries.length > 0" class="alert alert-info" v-html="t('roundTurnPlayer.playerMakeDelivery.secondDelivery')"></p>
+    <p class="small text-muted mb-2" v-html="t('roundTurnPlayer.playerMakeDelivery.markerPositions')"/>
 
     <div v-for="floor in floorNumbers" :key="floor" class="floor mb-3">
       <h5>{{t('roundTurnPlayer.playerMakeDelivery.floor', {floor})}}</h5>
       <div class="floor-windows">
         <div v-for="window in getWindowSelections(floor)" :key="window" class="window-box border rounded p-2">
           <div class="flex-grow-1">
+            <div class="window-panes">
+              <div v-for="(pane, i) in getWindowPanes(floor, window)" :key="i"
+                  class="window-pane" :class="{ blocked: pane.blocked }"
+                  :aria-label="pane.blocked ? t('roundTurnPlayer.playerMakeDelivery.blocked') : pane.player
+                    ? t(`player.${pane.player}`) : t('roundTurnPlayer.playerMakeDelivery.empty')">
+                <PlayerColorIcon v-if="pane.player" :player="pane.player" class="player-icon" aria-hidden="true"/>
+              </div>
+            </div>
             <div v-if="getDisplayFlowers(floor, window).length > 0" class="icon-row flowers">
               <FlowerIcon v-for="(flower, i) in getDisplayFlowers(floor, window)" :key="'f'+i" :flower="flower" class="flower-icon"/>
             </div>
-            <div v-if="getDisplayDeliveries(floor, window).length > 0" class="icon-row players">
-              <PlayerColorIcon v-for="(player, i) in getDisplayDeliveries(floor, window)"
-                  :key="'d'+i" :player="player" class="player-icon"/>
-            </div>
-            <div class="small text-muted">{{t('roundTurnPlayer.playerMakeDelivery.freeSpaces', {count: getFreeSpaces(floor, window)})}}</div>
           </div>
           <div v-if="canDeliver(floor, window)" class="mt-2">
             <button type="button" class="btn btn-outline-primary btn-sm" @click="deliverHere(floor, window)">
@@ -136,8 +140,17 @@ export default defineComponent({
     getDisplayFlowers(floor: number, windowSelection: WindowSelection) : Flower[] {
       return this.previewWindowStates.getWindowState(floor, windowSelection)?.flowers ?? []
     },
-    getDisplayDeliveries(floor: number, windowSelection: WindowSelection) : Player[] {
-      return this.previewWindowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
+    getWindowPanes(floor: number, windowSelection: WindowSelection) : { blocked: boolean, player?: Player }[] {
+      const deliveries = this.previewWindowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
+      let deliveryIndex = 0
+      return [0, 1, 2, 3].map(index => {
+        const blocked = floor < TOP_FLOOR && (
+          (windowSelection === WindowSelection.LEFT && index >= 2)
+          || (windowSelection === WindowSelection.MIDDLE && index === 1)
+          || (windowSelection === WindowSelection.RIGHT && index === 0)
+        )
+        return { blocked, player: blocked ? undefined : deliveries[deliveryIndex++] }
+      })
     },
     getFreeSpaces(floor: number, windowSelection: WindowSelection) : number {
       return this.previewWindowStates.getFreeSpaces(floor, windowSelection)
@@ -188,7 +201,25 @@ export default defineComponent({
 .window-box {
   display: flex;
   flex-direction: column;
-  width: 8rem;
+  width: 7rem;
+}
+.window-panes {
+  display: grid;
+  grid-template-columns: repeat(2, 1.65rem);
+  gap: 0.1rem;
+  margin-bottom: 0.3rem;
+}
+.window-pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1px solid #888;
+  background: #f8f9fa;
+}
+.window-pane.blocked {
+  background: repeating-linear-gradient(45deg, #adb5bd, #adb5bd 3px, #e9ecef 3px, #e9ecef 6px);
 }
 .icon-row {
   display: flex;
@@ -197,9 +228,6 @@ export default defineComponent({
 }
 .flowers {
   gap: 0.1rem;
-}
-.players {
-  gap: 0.2rem;
 }
 .flower-icon {
   width: 1.25rem;
