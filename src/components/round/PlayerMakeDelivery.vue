@@ -65,6 +65,7 @@ import PlayerColorIcon from '@/components/structure/PlayerColorIcon.vue'
 import FlowerSelection from '@/components/structure/FlowerSelection.vue'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
 import showModal from '@brdgm/brdgm-commons/src/util/modal/showModal'
+import getWindowPanes, { type WindowPane } from '@/util/getWindowPanes'
 
 /**
  * Select the window(s) for the player's delivery. With more than 1 delivery per action (Bike Messenger),
@@ -138,17 +139,9 @@ export default defineComponent({
     getDisplayFlowers(floor: number, windowSelection: WindowSelection) : Flower[] {
       return this.previewWindowStates.getWindowState(floor, windowSelection)?.flowers ?? []
     },
-    getWindowPanes(floor: number, windowSelection: WindowSelection) : { blocked: boolean, player?: Player }[] {
+    getWindowPanes(floor: number, windowSelection: WindowSelection) : WindowPane[] {
       const deliveries = this.previewWindowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
-      let deliveryIndex = 0
-      return [0, 1, 2, 3].map(index => {
-        const blocked = floor < TOP_FLOOR && (
-          (windowSelection === WindowSelection.LEFT && index >= 2)
-          || (windowSelection === WindowSelection.MIDDLE && index === 1)
-          || (windowSelection === WindowSelection.RIGHT && index === 0)
-        )
-        return { blocked, player: blocked ? undefined : deliveries[deliveryIndex++] }
-      })
+      return getWindowPanes(floor, windowSelection, deliveries)
     },
     getFreeSpaces(floor: number, windowSelection: WindowSelection) : number {
       return this.previewWindowStates.getFreeSpaces(floor, windowSelection)

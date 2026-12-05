@@ -172,14 +172,11 @@
       }
     },
     "window-box": {
-      "markerTopLeft": "Token: top left",
-      "markerTopRight": "Token: top right",
       "instructionTopLeft": "Place these flowers from the supply in the window box, and one of Lady Pei's player tokens in the <b>top left</b> space of the window.",
       "instructionTopRight": "Place these flowers from the supply in the window box, and one of Lady Pei's player tokens in the <b>top right</b> space of the window."
     },
     "delivery": {
-      "instruction": "Place one of Lady Pei's player tokens on a free pane of the window.",
-      "matches": "{count} matching flowers | {count} matching flower | {count} matching flowers",
+      "instruction": "Place one of Lady Pei's player tokens on the highlighted pane of the window.",
       "billboard": "Also place one of Lady Pei's player tokens on the <b>billboard of floor {floor}</b>.",
       "billboardTarget": "Billboard: floor {floor}"
     },
@@ -190,6 +187,10 @@
     "tempus-fugit": {
       "discarded": "3 cards discarded"
     }
+  },
+  "botWindowPlacement": {
+    "marker": "Place Lady Pei's player token here",
+    "flowers": "Place these flowers from the supply in the window box"
   },
   "rules": {
     "general": {

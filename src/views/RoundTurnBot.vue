@@ -2,7 +2,8 @@
   <SideBar :navigationState="navigationState"/>
   <h1>{{t('player.bot')}}: {{navigationState.playerTurnNumber}}</h1>
 
-  <BotAction v-if="botCard" :deckCard="botCard" :action="navigationState.botAction"/>
+  <BotAction v-if="botCard" :deckCard="botCard" :action="navigationState.botAction"
+      :windowStates="navigationState.botPersistence.windowStates"/>
 
   <button type="button" class="btn btn-primary btn-lg mt-4 d-block" @click="next">
     {{t('action.next')}}

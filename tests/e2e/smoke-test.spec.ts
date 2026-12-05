@@ -9,6 +9,7 @@ interface BotTurnSetup {
   rotated?: boolean
   rightWindow?: boolean
   passCardCount?: number
+  deliveryWindow?: WindowSelection
 }
 
 async function startBotGame(page: Page) : Promise<void> {
@@ -22,7 +23,7 @@ async function startBotGame(page: Page) : Promise<void> {
 }
 
 async function showBotTurn(page: Page, {
-  id = 'AS01', rotated = false, rightWindow = false, passCardCount = 0
+  id = 'AS01', rotated = false, rightWindow = false, passCardCount = 0, deliveryWindow
 }: BotTurnSetup = {}) : Promise<void> {
   await page.evaluate(({ setup, player, left, middle }) => {
     const key = '@brdgm/bloomworks-solo-helper.state'
@@ -53,10 +54,15 @@ async function showBotTurn(page: Page, {
         { floor: 1, windowSelection: middle, flowers: [bot.priority[1]], deliveries: [player] }
       )
     }
+    if (setup.deliveryWindow) {
+      bot.windowStates.push({
+        floor: 1, windowSelection: setup.deliveryWindow, flowers: [bot.priority[2]], deliveries: [player]
+      })
+    }
     bot.billboardMarkers = []
     state.rounds = []
     localStorage.setItem(key, JSON.stringify(state))
-  }, { setup: { id, rotated, rightWindow, passCardCount },
+  }, { setup: { id, rotated, rightWindow, passCardCount, deliveryWindow },
     player: Player.PLAYER, left: WindowSelection.LEFT, middle: WindowSelection.MIDDLE })
   await page.goto('/#/round/1/turn/2/bot')
   await page.reload()
@@ -326,13 +332,13 @@ test('resolved bot actions show compact results and execution-only help', async 
   const scenarios = [
     {
       id: 'AS01', rotated: false, rightWindow: false, passCardCount: 0, title: 'Window Box',
-      cardText: ['Token: top left'],
+      cardText: ['Floor 1'],
       helpText: ['Place these flowers from the supply', 'top left'],
       hiddenHelp: ['most expensive']
     },
     {
       id: 'AS01', rotated: false, rightWindow: true, passCardCount: 0, title: 'Window Box',
-      cardText: ['Token: top right'],
+      cardText: ['Floor 1'],
       helpText: ['Place these flowers from the supply', 'top right'],
       hiddenHelp: ['most expensive']
     },
@@ -374,6 +380,37 @@ test('resolved bot actions show compact results and execution-only help', async 
     }
     await dialog.locator('.modal-footer').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(dialog).toHaveCount(0)
+  }
+})
+
+test('bot window diagrams identify the marker and distinguish flower placement from delivery', async ({ page }) => {
+  await startBotGame(page)
+  const scenarios = [
+    { id: 'AS01', rotated: false, rightWindow: false, windowCount: 3, selectedWindow: 0, targetPane: 0, placeFlowers: true },
+    { id: 'AS01', rotated: false, rightWindow: true, windowCount: 3, selectedWindow: 2, targetPane: 1, placeFlowers: true },
+    ...[WindowSelection.LEFT, WindowSelection.MIDDLE, WindowSelection.RIGHT].map((deliveryWindow, index) => ({
+      id: 'AS04', rotated: true, deliveryWindow, windowCount: 3, selectedWindow: index,
+      targetPane: index === 0 ? 1 : 2, placeFlowers: false
+    })),
+    { id: 'A401', rotated: true, windowCount: 1, selectedWindow: 0, targetPane: 0, placeFlowers: false }
+  ]
+  for (const scenario of scenarios) {
+    await showBotTurn(page, scenario)
+    const card = page.locator('.actionBox')
+    const windows = card.locator('.window')
+    await expect(windows).toHaveCount(scenario.windowCount)
+    await expect(card.locator('.window.inactive')).toHaveCount(scenario.windowCount - 1)
+    const selected = windows.nth(scenario.selectedWindow)
+    await expect(selected).not.toHaveClass(/inactive/)
+    await expect(selected.locator('.window-pane')).toHaveCount(4)
+    await expect(selected.locator('.window-pane.target')).toHaveCount(1)
+    await expect(selected.locator('.window-pane').nth(scenario.targetPane))
+        .toHaveAttribute('aria-label', 'Place Lady Pei\'s player token here')
+    await expect(selected.locator('.window-pane.target .player-icon')).toHaveCount(1)
+    await expect(selected.locator('.flower-box.target')).toHaveCount(scenario.placeFlowers ? 1 : 0)
+    await expect(selected.locator('.flower-pane img')).toHaveCount(scenario.windowCount === 1 ? 5 : 1)
+    await expect(card.locator('.result')).not.toContainText('window')
+    await expect(card.locator('.result')).not.toContainText('VP')
   }
 })
 
