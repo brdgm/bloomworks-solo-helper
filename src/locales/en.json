@@ -3,7 +3,7 @@
   "home": {
     "title": "Bloomworks Solo Helper",
     "play1": "Play <a href='https://boardgamegeek.com/boardgame/462920/bloomworks' target='_blank' rel='noopener'><b>Bloomworks</b></a> against Lady Pei, the solo opponent.",
-    "play2": "This application replaces Lady Pei's deck and board, manages the flower market, the passing track and Lady Pei's garden, and guides you through the game flow.",
+    "play2": "This application replaces Lady Pei's deck and board, resolves her actions, tracks her garden, the flower market and windows, and guides you through the game and final scoring.",
     "feedback": "Discussion and Feedback:"
   },
   "setup": {
