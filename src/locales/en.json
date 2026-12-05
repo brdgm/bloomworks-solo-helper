@@ -288,13 +288,9 @@
       "vp": "{vp} VP",
       "pass": "Pass",
       "passTrack": "PASS cards drawn this season",
+      "passProgress": "PASS cards drawn: {count} of {limit}",
       "passed": "passed",
-      "deck": "Deck",
-      "milestones": "Milestones: {floors}",
-      "extension": {
-        "large": "L",
-        "small": "S"
-      }
+      "cardsRemaining": "Cards remaining: {count}"
     }
   },
   "player": {

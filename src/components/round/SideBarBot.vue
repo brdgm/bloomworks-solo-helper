@@ -4,28 +4,21 @@
     <span class="vp">{{t('sideBar.bot.vp', {vp: botPersistence.vp})}}</span>
   </div>
 
-  <div class="passTrack" :title="t('sideBar.bot.passTrack')">
-    <span class="small">{{t('sideBar.bot.pass')}}</span>
-    <span v-for="index in passCardLimit" :key="index" class="passSpace" :class="{filled: index <= passCardCount}"></span>
-    <span v-if="passed" class="small fw-bold">{{t('sideBar.bot.passed')}}</span>
-  </div>
-
-  <div class="deck">
-    <span class="deckCount">
-      <CardStackIcon :count="cardDeck.pile.length"/>
-      <span class="small">{{t('sideBar.bot.deck')}}</span>
+  <div class="cardStatus">
+    <span class="passTrack" :title="t('sideBar.bot.passTrack')">
+      <span class="visually-hidden">{{t('sideBar.bot.passProgress', {count: passCardCount, limit: passCardLimit})}}</span>
+      <span class="small" :class="{'fw-bold': passed}" aria-hidden="true">{{t(passed ? 'sideBar.bot.passed' : 'sideBar.bot.pass')}}</span>
+      <span v-for="index in passCardLimit" :key="index" class="passSpace"
+          :class="{filled: index <= passCardCount}" aria-hidden="true"></span>
     </span>
-  </div>
-
-  <div v-if="claimedMilestones.length > 0" class="small">
-    {{t('sideBar.bot.milestones', {floors: claimedMilestones.join(', ')})}}
+    <CardStackIcon :count="cardDeck.pile.length"
+        :aria-label="t('sideBar.bot.cardsRemaining', {count: cardDeck.pile.length})"
+        :title="t('sideBar.bot.cardsRemaining', {count: cardDeck.pile.length})"/>
   </div>
 
   <div v-for="gardenSeason in gardenSeasons" :key="gardenSeason.season" class="gardenSeason" :class="{active: gardenSeason.season == season}">
     <div class="title small">
       {{t(`season.${gardenSeason.season}`)}}
-      <span v-if="gardenSeason.bigExtension > 0" class="extension">{{t('sideBar.bot.extension.large')}}</span>
-      <span v-for="index in gardenSeason.smallExtensions" :key="index" class="extension">{{t('sideBar.bot.extension.small')}}</span>
     </div>
     <div class="flowers">
       <FlowerIcon v-for="(flower, index) in gardenSeason.flowers" :key="index" :flower="flower" class="flowerIcon"/>
@@ -44,7 +37,7 @@ import FlowerIcon from '../structure/FlowerIcon.vue'
 import CardStackIcon from '../structure/CardStackIcon.vue'
 
 /**
- * Lady Pei's status: VP, pass track, deck count, claimed milestones and garden.
+ * Lady Pei's status: VP, pass track, deck count and garden.
  */
 export default defineComponent({
   name: 'SideBarBot',
@@ -79,9 +72,6 @@ export default defineComponent({
     passed() : boolean {
       return this.passCardCount >= PASS_CARD_LIMIT
     },
-    claimedMilestones() : readonly number[] {
-      return this.botPersistence.claimedMilestones
-    },
     gardenSeasons() : readonly GardenSeason[] {
       return this.botPersistence.garden.seasons
     }
@@ -98,32 +88,36 @@ export default defineComponent({
     font-weight: bold;
   }
 }
+.cardStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.3rem;
+  white-space: nowrap;
+  svg {
+    flex-shrink: 0;
+  }
+}
 .passTrack {
   display: flex;
   align-items: center;
   gap: 0.2rem;
-  margin-top: 0.25rem;
+  flex-shrink: 0;
   .passSpace {
-    display: inline-block;
-    width: 0.8rem;
-    height: 0.8rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    flex-shrink: 0;
     border: 1px solid #333;
     border-radius: 50%;
     &.filled {
       background-color: #1f4e79;
     }
-  }
-}
-.deck {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
-  margin-bottom: 0.3rem;
-  .deckCount {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    @media (max-width: 600px) {
+      width: 0.4rem;
+      height: 0.4rem;
+    }
   }
 }
 .gardenSeason {
@@ -132,13 +126,6 @@ export default defineComponent({
   &.active {
     background-color: #bbb;
     border-radius: 4px;
-  }
-  .extension {
-    font-size: 0.7rem;
-    font-weight: bold;
-    padding: 0 0.2rem;
-    border: 1px solid #666;
-    border-radius: 3px;
   }
   .flowers {
     display: flex;

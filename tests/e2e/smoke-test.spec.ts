@@ -215,7 +215,21 @@ test('resolved bot actions show compact results and execution-only help', async 
     const card = page.locator('.actionBox')
     await expect(card.locator('.cardText')).toHaveText(scenario.title)
     await expect(card.locator('.banner')).toHaveCount(0)
-    await expect(page.locator('.sidebar .passTrack')).toContainText('Pass')
+    await expect(page.locator('.sidebar .passSpace')).toHaveCount(3)
+    await page.setViewportSize({ width: 375, height: 800 })
+    const statusFits = await page.locator('.sidebar .cardStatus').evaluate(element => {
+      const track = element.querySelector('.passTrack')
+      const deck = element.querySelector('svg')
+      if (!track || !deck) {
+        return false
+      }
+      const bounds = element.getBoundingClientRect()
+      const trackBounds = track.getBoundingClientRect()
+      const deckBounds = deck.getBoundingClientRect()
+      return trackBounds.right <= deckBounds.left && deckBounds.right <= bounds.right
+    })
+    expect(statusFits).toBe(true)
+    await page.setViewportSize({ width: 1280, height: 720 })
     await expect(page.locator('.sidebar .peiCardCompact')).toHaveCount(0)
     await expect(page.locator('.sidebar')).not.toContainText('Discard Pile')
     await expect(card).not.toContainText('Place these flowers')

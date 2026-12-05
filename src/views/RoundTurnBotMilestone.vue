@@ -4,7 +4,7 @@
 
   <div class="mt-4 milestone" v-if="floor">
     <p v-html="t('roundTurnBotMilestone.runningOutOfCards')"></p>
-    <p class="fw-bold" v-html="t('roundTurnBotMilestone.claimMilestone', {floor})"></p>
+    <p class="alert alert-info" v-html="t('roundTurnBotMilestone.claimMilestone', {floor})"></p>
   </div>
 
   <button class="btn btn-primary btn-lg mt-4" @click="next">
