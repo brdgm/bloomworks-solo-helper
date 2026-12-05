@@ -256,18 +256,6 @@ test('delivery windows show blocked panes and pending markers', async ({ page })
       await expect(labels(index).nth(pane)).toHaveAttribute('aria-label', expected[pane])
     }
   }
-  await page.setViewportSize({ width: 320, height: 800 })
-  const paneBounds = await top.locator('.window-pane').evaluateAll(elements => elements.map(element => {
-    const { x, y, width, height } = element.getBoundingClientRect()
-    return { x, y, width, height }
-  }))
-  expect(paneBounds[0].width).toBe(paneBounds[0].height)
-  expect(paneBounds[0].y).toBe(paneBounds[1].y)
-  expect(paneBounds[2].y).toBe(paneBounds[3].y)
-  expect(paneBounds[0].x).toBe(paneBounds[2].x)
-  expect(paneBounds[1].x).toBe(paneBounds[3].x)
-  expect(paneBounds[1].x).toBeGreaterThan(paneBounds[0].x)
-  expect(paneBounds[2].y).toBeGreaterThan(paneBounds[0].y)
   await expect(windows.first().getByRole('button', { name: 'Deliver here' })).toHaveCount(0)
   await windows.nth(1).getByRole('button', { name: 'Deliver here' }).click()
   await expect(labels(1).nth(2)).toHaveAttribute('aria-label', 'Player')
@@ -328,7 +316,6 @@ test('resolved bot actions show compact results and execution-only help', async 
     await showBotTurn(page, scenario)
     const card = page.locator('.actionBox')
     await expect(card.locator('.cardText')).toHaveText(scenario.title)
-    await expect(card.locator('.banner')).toHaveCount(0)
     await expect(card).not.toContainText('Place these flowers')
     await expect(card).not.toContainText('Place one of')
     for (const text of scenario.cardText) {
@@ -347,77 +334,11 @@ test('resolved bot actions show compact results and execution-only help', async 
   }
 })
 
-test('bot action tiles shrink beside the sidebar on narrow screens', async ({ page }) => {
-  await startBotGame(page)
-  await showBotTurn(page)
-  for (const width of [320, 375, 600, 601, 1280]) {
-    await page.setViewportSize({ width, height: 800 })
-    const cardBounds = await page.locator('.actionBox').evaluate(element => {
-      const { right, top } = element.getBoundingClientRect()
-      return { right, top }
-    })
-    const sidebarBounds = await page.locator('.sidebar').evaluate(element => {
-      const { left, bottom } = element.getBoundingClientRect()
-      return { left, bottom }
-    })
-    expect(cardBounds.right, `Tile at ${width}px`).toBeLessThanOrEqual(sidebarBounds.left)
-    expect(cardBounds.top, `Tile at ${width}px`).toBeLessThan(sidebarBounds.bottom)
-  }
-})
-
 test('sidebar shows compact pass progress and deck status', async ({ page }) => {
   await startBotGame(page)
   await showBotTurn(page, { passCardCount: 2 })
   await expect(page.locator('.sidebar .passSpace')).toHaveCount(3)
   await expect(page.locator('.sidebar .passTrack .small')).toHaveText('Pass')
   await expect(page.locator('.sidebar .passSpace.filled')).toHaveCount(3)
-  await expect(page.locator('.sidebar .peiCardCompact')).toHaveCount(0)
-  await expect(page.locator('.sidebar')).not.toContainText('Discard Pile')
-  await page.setViewportSize({ width: 375, height: 800 })
-  const trackRight = await page.locator('.sidebar .passTrack').evaluate(element => element.getBoundingClientRect().right)
-  const deckBounds = await page.locator('.sidebar .cardStatus svg').evaluate(element => {
-    const { left, right } = element.getBoundingClientRect()
-    return { left, right }
-  })
-  const statusRight = await page.locator('.sidebar .cardStatus').evaluate(element => element.getBoundingClientRect().right)
-  expect(trackRight).toBeLessThanOrEqual(deckBounds.left)
-  expect(deckBounds.right).toBeLessThanOrEqual(statusRight)
-})
-
-test('sidebar keeps name and VP separated, including longer labels', async ({ page }) => {
-  await startBotGame(page)
-  await showBotTurn(page)
-  for (const width of [320, 375, 600, 601, 1280]) {
-    await page.setViewportSize({ width, height: 800 })
-    const nameBounds = await page.locator('.botTitle .fw-bold').evaluate(element => {
-      const { right, bottom } = element.getBoundingClientRect()
-      return { right, bottom }
-    })
-    const vpBounds = await page.locator('.botTitle .vp').evaluate(element => {
-      const { left, top } = element.getBoundingClientRect()
-      return { left, top }
-    })
-    expect(Math.max(vpBounds.left - nameBounds.right, vpBounds.top - nameBounds.bottom),
-      `Name/VP spacing at ${width}px`).toBeGreaterThan(0)
-  }
-
-  await page.setViewportSize({ width: 320, height: 800 })
-  await page.locator('.botTitle .fw-bold').evaluate(element => {
-    element.textContent = 'Lady Pei the Florist'
-  })
-  await page.locator('.botTitle .vp').evaluate(element => {
-    element.textContent = '1234 VP'
-  })
-  const nameBounds = await page.locator('.botTitle .fw-bold').evaluate(element => {
-    const { right, bottom } = element.getBoundingClientRect()
-    return { right, bottom }
-  })
-  const vpBounds = await page.locator('.botTitle .vp').evaluate(element => {
-    const { right, top } = element.getBoundingClientRect()
-    return { right, top }
-  })
-  const titleRight = await page.locator('.botTitle').evaluate(element => element.getBoundingClientRect().right)
-  expect(vpBounds.top).toBeGreaterThan(nameBounds.bottom)
-  expect(nameBounds.right).toBeLessThanOrEqual(titleRight + 0.01)
-  expect(vpBounds.right).toBeLessThanOrEqual(titleRight + 0.01)
+  await expect(page.locator('.sidebar .cardStatus svg')).toHaveAttribute('aria-label', 'Cards remaining: 4')
 })

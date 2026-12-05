@@ -201,7 +201,7 @@ export default defineComponent({
 .window-box {
   display: flex;
   flex-direction: column;
-  width: 7rem;
+  width: 8rem;
 }
 .window-panes {
   display: grid;
