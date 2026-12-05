@@ -24,11 +24,13 @@ export default class BotGarden {
   static readonly MAX_TOTAL_SMALL_EXTENSIONS = 3
 
   private readonly _seasons
-  private readonly _flowerOrder: Flower[]
+  private readonly _flowerOrder = getAllEnumValues(Flower)
 
-  private constructor(seasons : GardenSeason[], flowerOrder: Flower[]) {
+  private constructor(seasons : GardenSeason[]) {
     this._seasons = ref(seasons)
-    this._flowerOrder = flowerOrder
+    for (const gardenSeason of this._seasons.value) {
+      this.sortFlowers(gardenSeason)
+    }
   }
 
   public get seasons() : readonly GardenSeason[] {
@@ -159,10 +161,9 @@ export default class BotGarden {
    * Take two flowers from each family not in the player's garden, one from each family that is.
    * Randomly assign one flower per season.
    * @param playerFlowers Flowers the player has in their garden
-   * @param flowerOrder Pei Priority (used to sort the flowers of a garden season)
    * @returns BotGarden
    */
-  public static new(playerFlowers : Flower[], flowerOrder: Flower[]) : BotGarden {
+  public static new(playerFlowers : Flower[]) : BotGarden {
     const allFlowers = getAllEnumValues(Flower)
     const pool : Flower[] = []
     for (const flower of allFlowers) {
@@ -181,15 +182,14 @@ export default class BotGarden {
       bigExtension: 0,
       smallExtensions: 0
     }))
-    return new BotGarden(seasons, flowerOrder)
+    return new BotGarden(seasons)
   }
 
   /**
    * Re-creates garden seasons from persistence.
-   * @param flowerOrder Pei Priority (used to sort the flowers of a garden season)
    */
-  public static fromPersistence(persistence : GardenSeason[], flowerOrder: Flower[]) : BotGarden {
-    return new BotGarden(cloneDeep(persistence), flowerOrder)
+  public static fromPersistence(persistence : GardenSeason[]) : BotGarden {
+    return new BotGarden(cloneDeep(persistence))
   }
 
 }

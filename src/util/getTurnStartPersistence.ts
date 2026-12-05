@@ -38,7 +38,7 @@ export default function getTurnStartPersistence(state: State, round: number, tur
       passCardCount: 0,
       priority,
       vp: 0,
-      garden: BotGarden.new([], priority).toPersistence(),
+      garden: BotGarden.new([]).toPersistence(),
       claimedMilestones: [],
       windowStates: WindowStates.new().toPersistence(),
       billboardMarkers: BillboardMarkers.new().toPersistence()

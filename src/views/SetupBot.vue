@@ -92,7 +92,7 @@ export default defineComponent({
         passCardCount: 0,
         priority,
         vp: 0,
-        garden: BotGarden.new(this.playerFlowers, priority),
+        garden: BotGarden.new(this.playerFlowers),
         claimedMilestones: [],
         windowStates: WindowStates.new(),
         billboardMarkers: BillboardMarkers.new()

@@ -123,7 +123,7 @@ export default class BotPersistenceWrapper {
       passCardCount: persistence.passCardCount,
       priority: [...persistence.priority],
       vp: persistence.vp,
-      garden: BotGarden.fromPersistence(persistence.garden, persistence.priority),
+      garden: BotGarden.fromPersistence(persistence.garden),
       claimedMilestones: cloneDeep(persistence.claimedMilestones),
       windowStates: WindowStates.fromPersistence(persistence.windowStates),
       billboardMarkers: BillboardMarkers.fromPersistence(persistence.billboardMarkers)
