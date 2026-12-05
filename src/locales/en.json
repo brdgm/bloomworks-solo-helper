@@ -284,10 +284,15 @@
     "year": "Y{year}",
     "startPlayer": "First: {player}",
     "marketPrice": {
-      "title": "Market Price",
-      "description": "Adjust the price if your own effects changed the flower market (e.g. adjust price, immediate sale).",
-      "decrease": "Decrease",
-      "increase": "Increase"
+      "title": "Flower Market",
+      "adjust": "Adjust",
+      "description": "Apply bonuses that affect the flower market. Changes take effect immediately.",
+      "buyPrice": "Buy",
+      "sellPrice": "Sell",
+      "increase": "Increase price",
+      "decrease": "Decrease price",
+      "buy": "Buy",
+      "sell": "Sell"
     },
     "bot": {
       "vp": "{vp} VP",
