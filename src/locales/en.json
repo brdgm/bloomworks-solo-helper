@@ -246,10 +246,9 @@
     },
     "billboards": {
       "title": "Reputation Awards",
-      "instructions": "Enter the VP of your reputation award for each floor (max. 18). The player with the most player tokens on the floor's windows and reputation award wins it - the app counts the tokens in the windows, adjust the selection if you have additional tokens on a reputation award. Lady Pei scores <b>12 VP</b> for each reputation award she wins. If you are tied, neither player scores.",
       "floor": "Floor {floor}",
       "playerVP": "Your VP",
-      "tokens": "Tokens (You : Lady Pei)",
+      "botVP": "Lady Pei VP",
       "majority": "Most Tokens",
       "tied": "Tied / Nobody"
     },

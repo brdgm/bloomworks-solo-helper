@@ -25,7 +25,7 @@
 
   <p v-if="isTie" class="alert alert-info mt-3 tie" v-html="t('endOfGame.tie', {player: t(`player.${tieWinner}`)})"></p>
 
-  <p class="mt-3" v-html="t('endOfGame.difficultyLevel', {level: t(`difficultyLevel.${state.setup.difficultyLevel}`)})"></p>
+  <p class="mt-3" v-html="t('endOfGame.difficultyLevel', {level: state.setup.difficultyLevel})"></p>
 </template>
 
 <script lang="ts">

@@ -125,8 +125,13 @@ test('full game', async ({ page }) => {
 
   // end of game scoring
   await page.getByLabel('Score Track VP: Player').fill('50')
+  for (const floor of [1, 2, 3, 4]) {
+    const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: `Floor ${floor}`, exact: true }) })
+    await row.getByLabel('Tied / Nobody').check()
+  }
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.locator('h1')).toHaveText('End of Game')
+  await expect(page.getByText('Difficulty Level: 0', { exact: true })).toBeVisible()
   await expect(page.locator('tfoot td').first()).toHaveText('50')
 
   // end game
@@ -141,6 +146,44 @@ test('full game', async ({ page }) => {
     return (JSON.parse(persisted) as State).gameStartedAt
   })
   expect(persistedAfterReset).toBeUndefined()
+})
+
+test('reputation award winners determine visible VP and final scoring', async ({ page }) => {
+  await page.route('https://docs.google.com/forms/**/formResponse', route => route.fulfill({ status: 200 }))
+  await startBotGame(page)
+  await page.goto('/#/round/1/gameEnd/amounts')
+  await page.reload()
+  const floor = (number: number) => page.getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: `Floor ${number}`, exact: true }) })
+  const next = page.getByRole('button', { name: 'Next' })
+
+  await expect(next).toBeDisabled()
+  await expect(page.locator('input[name^="billboardWonFloor"]:checked')).toHaveCount(0)
+  await expect(page.getByLabel('Floor 4: Your VP')).toBeHidden()
+  await floor(4).getByLabel('Player', { exact: true }).check()
+  await page.getByLabel('Floor 4: Your VP').fill('7')
+  await floor(4).getByLabel('Lady Pei', { exact: true }).check()
+  await expect(page.getByLabel('Floor 4: Your VP')).toBeHidden()
+  await expect(floor(4).locator('td').last()).toHaveText('12')
+  await floor(4).getByLabel('Player', { exact: true }).check()
+  await expect(page.getByLabel('Floor 4: Your VP')).toHaveValue('7')
+  await floor(3).getByLabel('Lady Pei', { exact: true }).check()
+  await floor(2).getByLabel('Tied / Nobody').check()
+  await expect(next).toBeDisabled()
+  await floor(1).getByLabel('Tied / Nobody').check()
+  await expect(next).toBeEnabled()
+  await next.click()
+
+  const awardScore = page.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: 'Reputation Awards', exact: true })
+  })
+  await expect(awardScore.locator('td')).toHaveText(['7', '12'])
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(floor(4).getByLabel('Player', { exact: true })).toBeChecked()
+  await expect(page.getByLabel('Floor 4: Your VP')).toHaveValue('7')
+  await expect(floor(3).getByLabel('Lady Pei', { exact: true })).toBeChecked()
+  await expect(floor(2).getByLabel('Tied / Nobody')).toBeChecked()
+  await expect(next).toBeEnabled()
 })
 
 test('smoke test', async ({ page }) => {

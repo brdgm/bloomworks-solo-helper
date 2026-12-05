@@ -19,7 +19,7 @@
       </tr>
       <tr>
         <th scope="row">{{t('endOfGameAmounts.vp.milestones')}}</th>
-        <td v-for="index in playerCount" :key="index">
+        <td v-for="index in playerCount" :key="index" class="align-top">
           <NumberInput v-model="amount.milestonesVP[index-1]" :aria-label="`${t('endOfGameAmounts.vp.milestones')}: ${t(index == 1 ? 'player.player' : 'player.bot')}`"/>
           <div v-if="index == 2 && botMilestones.length > 0" class="small text-muted">
             {{t('endOfGameAmounts.vp.botMilestoneFloors', {floors: botMilestones.join(', ')})}}
@@ -30,32 +30,32 @@
   </table>
 
   <h5 class="mt-4">{{t('endOfGameAmounts.billboards.title')}}</h5>
-  <p class="instructions" v-html="t('endOfGameAmounts.billboards.instructions')"></p>
   <table>
     <thead>
       <tr>
         <th scope="col"></th>
-        <th scope="col">{{t('endOfGameAmounts.billboards.playerVP')}}</th>
-        <th scope="col">{{t('endOfGameAmounts.billboards.tokens')}}</th>
         <th scope="col">{{t('endOfGameAmounts.billboards.majority')}}</th>
+        <th scope="col">{{t('endOfGameAmounts.billboards.playerVP')}}</th>
+        <th scope="col">{{t('endOfGameAmounts.billboards.botVP')}}</th>
       </tr>
     </thead>
     <tbody>
       <tr v-for="floor of floors" :key="floor">
         <th scope="row">{{t('endOfGameAmounts.billboards.floor', {floor})}}</th>
-        <td>
-          <NumberInput v-model="amount.playerBillboardVP[floor-1]" :max="maxBillboardVP"
-              :aria-label="`${t('endOfGameAmounts.billboards.floor', {floor})}: ${t('endOfGameAmounts.billboards.playerVP')}`"/>
-        </td>
-        <td class="text-nowrap">{{floorTokens[floor-1].player}} : {{floorTokens[floor-1].bot}}</td>
         <td class="wonBy">
-          <div class="form-check" v-for="player in billboardWonSelection" :key="player ?? 'none'">
+          <div class="form-check" v-for="player in billboardWonSelection" :key="player">
             <label class="form-check-label">
-              <input class="form-check-input" type="radio" :name="`billboardWonFloor${floor}`" v-model="amount.billboardsWon[floor-1]" :value="player">
-              <span class="text-nowrap">{{t(player ? `player.${player}` : 'endOfGameAmounts.billboards.tied')}}</span>
+              <input class="form-check-input" type="radio" :name="`billboardWonFloor${floor}`" v-model="billboardWinners[floor-1]" :value="player">
+              <span class="text-nowrap">{{t(player == 'none' ? 'endOfGameAmounts.billboards.tied' : `player.${player}`)}}</span>
             </label>
           </div>
         </td>
+        <td>
+          <NumberInput v-model="amount.playerBillboardVP[floor-1]" :max="maxBillboardVP"
+              :class="{invisible: billboardWinners[floor-1] != Player.PLAYER}"
+              :aria-label="`${t('endOfGameAmounts.billboards.floor', {floor})}: ${t('endOfGameAmounts.billboards.playerVP')}`"/>
+        </td>
+        <td>{{billboardWinners[floor-1] == Player.BOT ? botBillboardVP : ''}}</td>
       </tr>
     </tbody>
   </table>
@@ -115,7 +115,7 @@
     </tbody>
   </table>
 
-  <button type="button" class="btn btn-primary btn-lg mt-4" @click="next()">
+  <button type="button" class="btn btn-primary btn-lg mt-4" :disabled="!allBillboardsSelected" @click="next()">
     {{t('action.next')}}
   </button>
 </template>
@@ -133,8 +133,7 @@ import Player from '@/services/enum/Player'
 import NavigationState from '@/util/NavigationState'
 import getFloricultureTrack from '@/util/getFloricultureTracks'
 import getEmptyFinalScoringAmount from '@/util/getEmptyFinalScoringAmount'
-import { MAX_BILLBOARD_VP } from '@/util/getFinalScore'
-import getBillboardMajority from '@/util/getBillboardMajority'
+import { BOT_BILLBOARD_VP, MAX_BILLBOARD_VP } from '@/util/getFinalScore'
 
 export default defineComponent({
   name: 'FinalAmounts',
@@ -151,34 +150,38 @@ export default defineComponent({
       required: true
     }
   },
-  setup(props) {
+  setup() {
     const { t } = useI18n()
     const state = useStateStore()
     const playerCount = 2
 
-    const { billboardMarkers, windowStates } = props.navigationState.botPersistence
-    const floorTokens = [1, 2, 3, 4].map(floor => ({
-      player: windowStates.getDeliveriesByPlayer(Player.PLAYER, floor),
-      bot: billboardMarkers.getBotTokenCount(windowStates, floor)
-    }))
-    const initialAmount = getEmptyFinalScoringAmount()
-    initialAmount.billboardsWon = floorTokens.map(tokens => getBillboardMajority(tokens.player, tokens.bot))
-    const amount = ref(cloneDeep(state.finalScoringAmount) ?? initialAmount)
+    const amount = ref(cloneDeep(state.finalScoringAmount) ?? getEmptyFinalScoringAmount())
+    const billboardWinners = ref<(Player|'none'|undefined)[]>(
+      state.finalScoringAmount
+        ? [1, 2, 3, 4].map(floor => state.finalScoringAmount?.billboardsWon[floor-1] ?? 'none')
+        : []
+    )
 
-    return { t, state, amount, playerCount, floorTokens }
+    return { t, state, amount, playerCount, billboardWinners, Player }
   },
   computed: {
     flowers() : Flower[] {
       return getAllEnumValues(Flower)
     },
-    billboardWonSelection() : (Player|undefined)[] {
-      return [...getAllEnumValues(Player), undefined]
+    billboardWonSelection() : (Player|'none')[] {
+      return [...getAllEnumValues(Player), 'none']
     },
     floors() : number[] {
       return [4, 3, 2, 1]
     },
     maxBillboardVP() : number {
       return MAX_BILLBOARD_VP
+    },
+    botBillboardVP() : number {
+      return BOT_BILLBOARD_VP
+    },
+    allBillboardsSelected() : boolean {
+      return this.floors.every(floor => this.billboardWinners[floor-1] !== undefined)
     },
     botScoreTrackVP() : number {
       return this.navigationState.botPersistence.vp
@@ -192,6 +195,10 @@ export default defineComponent({
   },
   methods: {
     next() : void {
+      this.amount.billboardsWon = [1, 2, 3, 4].map(floor => {
+        const winner = this.billboardWinners[floor-1]
+        return winner == 'none' ? undefined : winner
+      })
       this.state.finalScoringAmount = cloneDeep(this.amount)
       this.$emit('next')
     },
@@ -218,9 +225,6 @@ th {
 }
 input[type=text] {
   width: 5rem;
-}
-.instructions {
-  max-width: 40rem;
 }
 td.wonBy {
   display: flex;
