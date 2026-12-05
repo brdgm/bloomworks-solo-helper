@@ -2,6 +2,7 @@
   <ActionBox :deckCard="deckCard" :instructionTitle="t('rules.action.window-box.title')">
     <BotWindowPlacement :floor="action.floor" :windowSelection="action.windowSelection"
         :windowStates="windowStates" placeFlowers/>
+    <span class="fw-bold">{{t('botAction.vp', {vp: action.vp})}}</span>
     <template #instruction>
       <BotWindowPlacement :floor="action.floor" :windowSelection="action.windowSelection"
           :windowStates="windowStates" placeFlowers/>

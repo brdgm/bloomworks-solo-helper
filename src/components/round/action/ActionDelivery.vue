@@ -1,6 +1,7 @@
 <template>
   <ActionBox :deckCard="deckCard" :instructionTitle="t('rules.action.delivery.title')">
     <BotWindowPlacement :floor="action.floor" :windowSelection="action.windowSelection" :windowStates="windowStates"/>
+    <span class="fw-bold">{{t('botAction.vp', {vp: action.vp})}}</span>
     <span v-if="action.billboardFloor" class="fw-bold">{{t('botAction.delivery.billboardTarget', {floor: action.billboardFloor})}}</span>
     <template #instruction>
       <BotWindowPlacement :floor="action.floor" :windowSelection="action.windowSelection" :windowStates="windowStates"/>

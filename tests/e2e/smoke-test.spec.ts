@@ -410,7 +410,7 @@ test('bot window diagrams identify the marker and distinguish flower placement f
     await expect(selected.locator('.flower-box.target')).toHaveCount(scenario.placeFlowers ? 1 : 0)
     await expect(selected.locator('.flower-pane img')).toHaveCount(scenario.windowCount === 1 ? 5 : 1)
     await expect(card.locator('.result')).not.toContainText('window')
-    await expect(card.locator('.result')).not.toContainText('VP')
+    await expect(card.locator('.result')).toContainText('+5 VP')
   }
 })
 
