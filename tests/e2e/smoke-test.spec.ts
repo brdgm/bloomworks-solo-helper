@@ -4,6 +4,13 @@ import Player from '../../src/services/enum/Player'
 import WindowSelection from '../../src/services/enum/WindowSelection'
 import Job from '../../src/services/enum/Job'
 
+test.beforeEach(async ({ context }) => {
+  await context.route('https://docs.google.com/forms/**', route => route.fulfill({
+    status: 200,
+    headers: { 'x-smoke-test-stats': 'blocked' }
+  }))
+})
+
 interface BotTurnSetup {
   id?: string
   rotated?: boolean
@@ -107,7 +114,6 @@ async function playToGameEnd(page: Page) : Promise<void> {
 
 test('full game', async ({ page }) => {
   test.setTimeout(180_000)
-  await page.route('https://docs.google.com/forms/**/formResponse', route => route.fulfill({ status: 200 }))
   await page.goto('/')
   await page.getByRole('link', { name: 'Play Game' }).click()
   await page.getByRole('button', { name: 'Game Setup' }).click()
@@ -135,7 +141,10 @@ test('full game', async ({ page }) => {
     const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: `Floor ${floor}`, exact: true }) })
     await row.getByLabel('Tied / Nobody').check()
   }
+  const statsResponsePromise = page.waitForResponse('https://docs.google.com/forms/**/formResponse')
   await page.getByRole('button', { name: 'Next' }).click()
+  const statsResponse = await statsResponsePromise
+  expect(await statsResponse.headerValue('x-smoke-test-stats')).toBe('blocked')
   await expect(page.locator('h1')).toHaveText('End of Game')
   await expect(page.getByText('Difficulty Level: 1', { exact: true })).toBeVisible()
   await expect(page.locator('tfoot td').first()).toHaveText('50')
@@ -155,7 +164,6 @@ test('full game', async ({ page }) => {
 })
 
 test('reputation award winners determine visible VP and final scoring', async ({ page }) => {
-  await page.route('https://docs.google.com/forms/**/formResponse', route => route.fulfill({ status: 200 }))
   await startBotGame(page)
   await page.goto('/#/round/1/gameEnd/amounts')
   await page.reload()

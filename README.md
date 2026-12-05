@@ -34,6 +34,13 @@ npm run build
 npm run test:unit
 ```
 
+### Run your smoke tests
+```
+npm run test:e2e
+```
+
+Shared test setup intercepts Google Forms requests for every smoke test, so no live game statistics are submitted. Service workers are blocked to prevent them from bypassing interception. The full-game test verifies that its statistics submission receives the intercepted response.
+
 ### Lints and fixes files
 ```
 npm run lint
