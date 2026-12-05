@@ -1,9 +1,9 @@
 import Player from '@/services/enum/Player'
 import { WindowState } from '@/store/state'
+import getWindowPanes from '@/util/getWindowPanes'
 
 /**
- * VP printed on the delivery spaces of a window per floor 1-5, in fill order of the window's usable spaces
- * (same for all windows of a floor).
+ * VP printed on each physical pane, in reading order, per floor 1-5.
  */
 const PANE_VP : Record<number, number[]> = {
   1: [1, 0, 0, 0],
@@ -14,13 +14,14 @@ const PANE_VP : Record<number, number[]> = {
 }
 
 /**
- * Gets the VP printed on the windowpane delivery spaces occupied by the player's tokens (used for statistics only).
- * The spaces of a window are filled in a fixed order, so the n-th token in a window gets the n-th VP value of the floor.
+ * Gets the VP printed on the windowpane delivery spaces occupied by the player's tokens.
+ * Blocked panes are skipped when mapping deliveries to physical spaces.
  * @param windowStates Windows with their deliveries
  * @param player Player
  */
 export default function getWindowPaneVP(windowStates: readonly WindowState[], player: Player) : number {
-  return windowStates.reduce((sum, window) => sum + window.deliveries
-      .reduce((windowSum, deliveryPlayer, index) =>
-          windowSum + (deliveryPlayer === player ? (PANE_VP[window.floor]?.[index] ?? 0) : 0), 0), 0)
+  return windowStates.reduce((sum, window) => sum
+      + getWindowPanes(window.floor, window.windowSelection, window.deliveries)
+          .reduce((windowSum, pane, index) =>
+              windowSum + (pane.player === player ? (PANE_VP[window.floor]?.[index] ?? 0) : 0), 0), 0)
 }

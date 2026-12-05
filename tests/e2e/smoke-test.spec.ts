@@ -382,6 +382,44 @@ test('delivery rewards are shown before each Bike Messenger delivery is finalize
   expect(deliveries).toEqual([Player.PLAYER, Player.PLAYER])
 })
 
+test('delivery rewards use the actual unblocked windowpane', async ({ page }) => {
+  await startBotGame(page)
+  await page.evaluate(({ middle, right, botPlayer, job }) => {
+    const key = '@brdgm/bloomworks-solo-helper.state'
+    const persisted = localStorage.getItem(key)
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    const bot = state.setup.initialBotPersistence
+    if (!bot) {
+      throw new Error('Missing initial bot state')
+    }
+    state.setup.job = job
+    const flowers = Array.from({ length: 4 }, () => bot.priority[0])
+    bot.windowStates.push(
+      { floor: 4, windowSelection: middle, flowers, deliveries: [botPlayer] },
+      { floor: 4, windowSelection: right, flowers, deliveries: [] }
+    )
+    localStorage.setItem(key, JSON.stringify(state))
+  }, { middle: WindowSelection.MIDDLE, right: WindowSelection.RIGHT, botPlayer: Player.BOT, job: Job.BIKE_MESSENGER })
+  await page.goto('/#/round/1/turn/1/player')
+  await page.reload()
+  await page.getByRole('button', { name: 'Make Delivery' }).click()
+  const floor = page.locator('.floor').filter({ has: page.getByRole('heading', { name: 'Floor 4' }) })
+  const windows = floor.locator('.window-box')
+  await windows.nth(1).getByRole('button', { name: 'Deliver here' }).click()
+  const dialog = page.locator('.modal.show')
+  await expect(dialog).toContainText('Score 17 VP (flowers and windowpane).')
+  await expect(windows.nth(1).locator('.window-pane').nth(2)).toHaveAttribute('aria-label', 'Player')
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await windows.nth(2).getByRole('button', { name: 'Deliver here' }).click()
+  await expect(dialog).toContainText('Score 18 VP (flowers and windowpane).')
+  await expect(windows.nth(2).locator('.window-pane').nth(1)).toHaveAttribute('aria-label', 'Player')
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(page.locator('h1')).toContainText('Lady Pei')
+})
+
 test('a single delivery can be canceled before confirmation and undone with Back', async ({ page }) => {
   await startBotGame(page)
   await page.goto('/#/round/1/turn/1/player')

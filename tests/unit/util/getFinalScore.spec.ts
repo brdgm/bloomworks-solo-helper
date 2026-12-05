@@ -6,7 +6,7 @@ import { expect } from 'chai'
 describe('util/getFinalScore', () => {
   it('empty amounts', () => {
     const result = getFinalScore({ milestonesVP: [], playerBillboardVP: [], billboardsWon: [], playerFloricultureSteps: {} },
-        { scoreTrackVP: 0, largeExtensions: 0, smallExtensions: 0 })
+        { scoreTrackVP: 0 })
 
     const empty = { scoreTrack: 0, milestones: 0, billboards: 0, floriculture: 0, extensions: 0, leftoverResources: 0, total: 0 }
     expect(result).to.eql({ player: empty, bot: empty })
@@ -23,7 +23,7 @@ describe('util/getFinalScore', () => {
       playerGardenExtensionsSmall: 1,
       playerBoosts: 3,
       playerLeftoverMoney: 14
-    }, { scoreTrackVP: 95, largeExtensions: 3, smallExtensions: 2 })
+    }, { scoreTrackVP: 95 })
 
     expect(result.player).to.eql({
       scoreTrack: 80,
@@ -42,9 +42,9 @@ describe('util/getFinalScore', () => {
       milestones: 9,
       billboards: 12,
       floriculture: 0,
-      extensions: 3 * 2 + 2,
+      extensions: 0,
       leftoverResources: 0,
-      total: 95 + 9 + 12 + 8
+      total: 95 + 9 + 12
     })
   })
 })

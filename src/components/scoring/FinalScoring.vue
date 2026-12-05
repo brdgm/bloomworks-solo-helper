@@ -47,7 +47,7 @@ import getAdditionalGameStats from '@/util/getAdditionalGameStats'
 type ScoreCategory = Exclude<keyof FinalScore, 'total'>
 
 const CATEGORIES : ScoreCategory[] = ['scoreTrack', 'milestones', 'billboards', 'floriculture', 'extensions', 'leftoverResources']
-const BOT_NOT_SCORED = new Set<ScoreCategory>(['floriculture', 'leftoverResources'])
+const BOT_NOT_SCORED = new Set<ScoreCategory>(['floriculture', 'extensions', 'leftoverResources'])
 
 function getTurns(turns: RoundTurn[], player: Player, round?: number) : number {
   return turns.filter(t => (round === undefined || t.round == round) && t.player == player && !t.pass).length
@@ -95,11 +95,9 @@ export default defineComponent({
       return CATEGORIES
     },
     score() : FinalScoreResult {
-      const { vp, garden } = this.navigationState.botPersistence
+      const { vp } = this.navigationState.botPersistence
       return getFinalScore(this.amount, {
-        scoreTrackVP: vp,
-        largeExtensions: garden.totalBigExtensions,
-        smallExtensions: garden.totalSmallExtensions
+        scoreTrackVP: vp
       })
     },
     isTie() : boolean {

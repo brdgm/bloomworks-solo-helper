@@ -84,7 +84,8 @@
       "turnStructure": "Each time you complete your turn, Lady Pei takes a turn by drawing a card - until she has passed.",
       "passing": "Lady Pei passes when she draws her third card with a PASS banner in a season.",
       "milestones": "When Lady Pei runs out of cards, she claims a milestone - the app tells you which one.",
-      "noBonuses": "Lady Pei does not receive any additional VP, XP, or bonuses from the windows."
+      "noBonuses": "Lady Pei does not receive any additional VP, XP, or bonuses from the windows.",
+      "noScoring": "Lady Pei scores no VP from floriculture tracks, garden extensions, boosts or money."
     }
   },
   "roundStart": {

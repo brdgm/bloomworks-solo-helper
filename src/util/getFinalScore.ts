@@ -14,7 +14,7 @@ const FLOORS = 4
 /**
  * Calculates the end of game scoring of the player and Lady Pei.
  * Lady Pei scores her VP from actions (score track), entered milestone VP, 12 VP per reputation award she wins
- * and her garden extensions - no floriculture VP and no leftover resources.
+ * - no floriculture VP, garden extension VP or leftover resources.
  * A reputation award with tied majority is scored by neither player.
  * @param amount Entered amounts
  * @param bot Lady Pei's values tracked by the app
@@ -33,7 +33,7 @@ export default function getFinalScore(amount: FinalScoringAmount, bot: BotScorin
     milestones: toNumber(amount.milestonesVP[1]),
     billboards: getBillboardVP(amount, Player.BOT),
     floriculture: 0,
-    extensions: getExtensionsVP(bot.largeExtensions, bot.smallExtensions),
+    extensions: 0,
     leftoverResources: 0
   })
   return { player, bot: botScore }
@@ -72,8 +72,6 @@ function toFinalScore(categories: Omit<FinalScore, 'total'>) : FinalScore {
 export interface BotScoringData {
   /** VP from Lady Pei's actions */
   scoreTrackVP: number
-  largeExtensions: number
-  smallExtensions: number
 }
 
 export interface FinalScore {

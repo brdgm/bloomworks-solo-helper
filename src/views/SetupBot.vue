@@ -25,6 +25,7 @@
       <li v-html="t('setupBot.soloModeRules.passing')"/>
       <li v-html="t('setupBot.soloModeRules.milestones')"/>
       <li v-html="t('setupBot.soloModeRules.noBonuses')"/>
+      <li v-html="t('setupBot.soloModeRules.noScoring')"/>
     </ul>
   </div>
 
