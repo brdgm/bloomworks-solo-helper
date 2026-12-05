@@ -2,21 +2,27 @@
   <div class="mt-4" v-if="state.setup.debugMode">
     <hr/>
     <p class="debug">
-      <b>Current Card</b>: {{navigationState.botPersistence.cardDeck.currentCard}}<br/>
-      <b>Card Deck</b>: {{ navigationState.botPersistence.cardDeck.toPersistence() }}<br/>
-      <b>Bot Garden</b>: {{ navigationState.botPersistence.garden.toPersistence() }}<br/>
-      <b>Window States</b>: {{ navigationState.botPersistence.windowStates.toPersistence() }}<br/>
-      <b>Billboard Markers</b>: {{ navigationState.botPersistence.billboardMarkers.toPersistence() }}<br/>
-      <b>Player Turn:</b> {{ navigationState.playerTurn}}/{{ navigationState.playerTurns }}, <b>Delivery Floor:</b> {{ navigationState.playerDeliveryFloor }}<br/>
-      <b>Bot Turn:</b> {{ navigationState.botTurn}}/{{ navigationState.botTurns }}, <b>Claimed Milestones:</b> {{navigationState.botPersistence.claimedMilestones}}<br/>
-      <b>Solo Board Pass Action</b>: {{ navigationState.soloBoardPassAction }}
+      <b>Round/Turn</b>: {{navigationState.round}}/{{navigationState.turn}}, <b>player</b>: {{navigationState.player ?? '-'}},
+        <b>startPlayer</b>: {{navigationState.startPlayer}}, <b>playerPassed</b>: {{navigationState.playerPassed}}, <b>botPassed</b>: {{navigationState.botPassed}}<br/>
+      <b>Drawn Card</b>: {{navigationState.botCard ?? '-'}}<br/>
+      <b>Active Side</b>: {{navigationState.botCardSide ?? '-'}}<br/>
+      <b>Action Floor</b>: {{navigationState.botActionFloor ?? '-'}}, <b>botPass</b>: {{navigationState.botPass}},
+        <b>Milestone Claim</b>: {{navigationState.botMilestone ?? '-'}}<br/>
+      <b>Bot Action</b>: {{navigationState.botAction ?? '-'}}<br/>
+      <b>Pei Priority</b>: {{botPersistence.priority}}, <b>VP</b>: {{botPersistence.vp}}<br/>
+      <b>Card Deck</b>: {{botPersistence.cardDeck}}<br/>
+      <b>Pass Card Count</b>: {{botPersistence.passCardCount}}, <b>Claimed Milestones</b>: {{botPersistence.claimedMilestones}}<br/>
+      <b>Bot Garden</b>: {{botPersistence.garden}}<br/>
+      <b>Window States</b>: {{botPersistence.windowStates}}<br/>
+      <b>Reputation Award Tokens</b>: {{botPersistence.reputationAwardTokens}}<br/>
+      <b>Market</b>: {{navigationState.marketPrices.toPersistence()}}
     </p>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { useStateStore } from '@/store/state'
+import { BotPersistence, useStateStore } from '@/store/state'
 import NavigationState from '@/util/NavigationState'
 
 export default defineComponent({
@@ -30,6 +36,11 @@ export default defineComponent({
       type: NavigationState,
       required: true
     }
+  },
+  computed: {
+    botPersistence() : BotPersistence {
+      return this.navigationState.botPersistence.toPersistence()
+    }
   }
 })
 </script>
@@ -38,7 +49,7 @@ export default defineComponent({
 .debug {
   font-size: small;
 }
-p.debug, ul.debug {
+p.debug {
   margin: 0;
 }
 </style>

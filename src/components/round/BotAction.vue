@@ -1,59 +1,62 @@
 <template>
   <div class="actionItem">
-    <component :is="componentName" :action="action" :navigationState="navigationState" :currentCard="currentCard"/>
+    <ActionPass v-if="!action" :deckCard="deckCard"/>
+    <component v-else :is="componentName" :deckCard="deckCard" :action="action" v-bind="windowActionProps"/>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType } from 'vue'
-import NavigationState from '@/util/NavigationState'
-import { useI18n } from 'vue-i18n'
-import Card from '@/services/Card'
-import ActionPlant from './botAction/ActionPlant.vue'
-import ActionXp from './botAction/ActionXp.vue'
-import ActionBillboard from './botAction/ActionBillboard.vue'
-import ActionDelivery from './botAction/ActionDelivery.vue'
-import ActionPaid from './botAction/ActionPaid.vue'
-import ActionPrice from './botAction/ActionPrice.vue'
-import ActionSold from './botAction/ActionSold.vue'
-import ActionVp5 from './botAction/ActionVp5.vue'
-import ActionWindowBox from './botAction/ActionWindowBox.vue'
-import { BotAction } from '@/services/BotActions'
+import { DeckCard } from '@/services/Card'
+import { BotActionResult } from '@/services/BotActions'
+import Action from '@/services/enum/Action'
+import WindowStates from '@/services/WindowStates'
+import ActionPlant from './action/ActionPlant.vue'
+import ActionWindowBox from './action/ActionWindowBox.vue'
+import ActionDelivery from './action/ActionDelivery.vue'
+import ActionSale from './action/ActionSale.vue'
+import ActionPriceHike from './action/ActionPriceHike.vue'
+import ActionNoAction from './action/ActionNoAction.vue'
+import ActionTempusFugit from './action/ActionTempusFugit.vue'
+import ActionPass from './action/ActionPass.vue'
 
+/**
+ * Shows Lady Pei's resolved action of the drawn card, or her pass if no action is given.
+ */
 export default defineComponent({
   name: 'BotAction',
   components: {
-    ActionBillboard,
-    ActionDelivery,
-    ActionPaid,
     ActionPlant,
-    ActionPrice,
-    ActionSold,
-    ActionVp5,
     ActionWindowBox,
-    ActionXp
-  },
-  setup() {
-    const { t } = useI18n()
-    return { t }
+    ActionDelivery,
+    ActionSale,
+    ActionPriceHike,
+    ActionNoAction,
+    ActionTempusFugit,
+    ActionPass
   },
   props: {
+    windowStates: {
+      type: Object as PropType<WindowStates>,
+      required: true
+    },
+    deckCard: {
+      type: Object as PropType<DeckCard>,
+      required: true
+    },
     action: {
-      type: Object as PropType<BotAction>,
-      required: true
-    },
-    navigationState: {
-      type: NavigationState,
-      required: true
-    },
-    currentCard: {
-      type: Object as PropType<Card>,
+      type: Object as PropType<BotActionResult>,
       required: false
     }
   },
   computed: {
+    windowActionProps() : { windowStates?: WindowStates } {
+      return this.action?.action === Action.DELIVERY || this.action?.action === Action.WINDOW_BOX
+        ? { windowStates: this.windowStates }
+        : {}
+    },
     componentName() : string {
-      return `action-${this.action.action}`
+      return `action-${this.action?.action}`
     }
   }
 })
@@ -61,11 +64,8 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .actionItem {
-  margin-top: 15px;
-  max-width: 38rem;
-  padding-right: 10rem;
-  @media (max-width: 600px) {
-    padding-right: 8rem;
-  }
+  display: flow-root;
+  margin-top: 1.5rem;
+  max-width: 22rem;
 }
 </style>

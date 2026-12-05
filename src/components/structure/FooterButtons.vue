@@ -32,7 +32,7 @@ export default defineComponent({
   methods: {
     endGame() {
       this.state.resetGame()
-      this.$router.push('/')
+      void this.$router.push('/')
     }
   }})
 </script>

@@ -14,8 +14,7 @@ import { FinalScoringAmount, useStateStore } from '@/store/state'
 import FinalScoring from '@/components/scoring/FinalScoring.vue'
 import { useRoute } from 'vue-router'
 import NavigationState from '@/util/NavigationState'
-import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
-import Flower from '@/services/enum/Flower'
+import getEmptyFinalScoringAmount from '@/util/getEmptyFinalScoringAmount'
 
 export default defineComponent({
   name: 'EndOfGame',
@@ -31,20 +30,7 @@ export default defineComponent({
     const navigationState = new NavigationState(route, state)
     const { round } = navigationState
 
-    const amount = state.finalScoringAmount ?? 
-      {
-        scoreTrackVP: [],
-        milestonesVP: [],
-        floricultureSteps: Object.fromEntries(
-          getAllEnumValues(Flower).map(f => [f, [] as number[]])
-        ) as Record<Flower, number[]>,
-        playerGardenExtensionsSmall: undefined,
-        playerGardenExtensionsLarge: undefined,
-        playerBillboardVP: [],
-        billboardsWon: [],
-        playerSprays: undefined,
-        playerLeftoverMoney: undefined
-      } as FinalScoringAmount
+    const amount : FinalScoringAmount = state.finalScoringAmount ?? getEmptyFinalScoringAmount()
 
     return { t, state, navigationState, round, amount }
   },

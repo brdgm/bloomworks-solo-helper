@@ -13,12 +13,11 @@ export default function mockBotGarden(params?: BotGardenParams) : BotGarden {
       smallExtensions: item?.smallExtensions ?? 0
     }
   })
-  return BotGarden.fromPersistence(seasons, params?.flowerOrder ?? getAllEnumValues(Flower))
+  return BotGarden.fromPersistence(seasons)
 }
 
 export interface BotGardenParams {
   seasons?: GardenSeasonParams[]
-  flowerOrder?: Flower[]
 }
 
 export interface GardenSeasonParams {

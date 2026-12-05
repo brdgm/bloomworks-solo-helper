@@ -5,6 +5,7 @@ import Flower from './enum/Flower'
 import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 import Season from './enum/Season'
 import getNextSeason from '@/util/getNextSeason'
+import GardenExtension from './enum/GardenExtension'
 
 /**
  * Manages Lady Pei's garden.
@@ -23,11 +24,13 @@ export default class BotGarden {
   static readonly MAX_TOTAL_SMALL_EXTENSIONS = 3
 
   private readonly _seasons
-  private readonly _flowerOrder: Flower[]
+  private readonly _flowerOrder = getAllEnumValues(Flower)
 
-  private constructor(seasons : GardenSeason[], flowerOrder: Flower[]) {
+  private constructor(seasons : GardenSeason[]) {
     this._seasons = ref(seasons)
-    this._flowerOrder = flowerOrder
+    for (const gardenSeason of this._seasons.value) {
+      this.sortFlowers(gardenSeason)
+    }
   }
 
   public get seasons() : readonly GardenSeason[] {
@@ -37,44 +40,67 @@ export default class BotGarden {
   /**
    * Plants the given flower in Lady Pei's garden.
    * Chooses the first empty space beginning with the next season and continuing clockwise.
-   * If every space is full, adds an extension (big first, then small) to the next eligible season.
+   * If every space is full, adds an extension (large first, then small) to the next eligible season.
    * @param flower Flower to plant
    * @param currentSeason The current season
-   * @returns true if the flower was planted, false if the garden is full
+   * @returns Season (and extension added) where the flower was planted, undefined if the garden is full
    */
-  public plant(flower: Flower, currentSeason: Season) : boolean {
+  public plant(flower: Flower, currentSeason: Season) : PlantResult|undefined {
+    const target = this.getPlantTarget(currentSeason)
+    if (!target) {
+      return undefined
+    }
+    const gs = this.getGardenSeason(target.season)
+    if (target.extension == GardenExtension.LARGE) {
+      gs.bigExtension++
+    }
+    else if (target.extension == GardenExtension.SMALL) {
+      gs.smallExtensions++
+    }
+    gs.flowers.push(flower)
+    this.sortFlowers(gs)
+    return target
+  }
+
+  /**
+   * Checks if a flower can be planted (empty space or extension available).
+   */
+  public canPlant(currentSeason: Season) : boolean {
+    return this.getPlantTarget(currentSeason) !== undefined
+  }
+
+  /**
+   * Flowers of the given garden season.
+   */
+  public getFlowers(season: Season) : readonly Flower[] {
+    return this.getGardenSeason(season).flowers
+  }
+
+  private getPlantTarget(currentSeason: Season) : PlantResult|undefined {
     // Try to find an existing empty space, starting from next season clockwise
     let season = getNextSeason(currentSeason)
     for (let i = 0; i < 4; i++) {
       const gs = this.getGardenSeason(season)
       if (gs.flowers.length < BotGarden.getSeasonCapacity(gs)) {
-        gs.flowers.push(flower)
-        this.sortFlowers(gs)
-        return true
+        return { season }
       }
       season = getNextSeason(season)
     }
 
-    // No empty space — add an extension and place the flower
+    // No empty space — add an extension
     season = getNextSeason(currentSeason)
     for (let i = 0; i < 4; i++) {
       const gs = this.getGardenSeason(season)
       if (this.canAddBigExtension(gs)) {
-        gs.bigExtension++
-        gs.flowers.push(flower)
-        this.sortFlowers(gs)
-        return true
+        return { season, extension: GardenExtension.LARGE }
       }
       if (this.canAddSmallExtension(gs)) {
-        gs.smallExtensions++
-        gs.flowers.push(flower)
-        this.sortFlowers(gs)
-        return true
+        return { season, extension: GardenExtension.SMALL }
       }
       season = getNextSeason(season)
     }
 
-    return false
+    return undefined
   }
 
   /**
@@ -94,11 +120,17 @@ export default class BotGarden {
     return gs
   }
 
-  private get totalBigExtensions() : number {
+  /**
+   * Number of large garden extensions in play.
+   */
+  public get totalBigExtensions() : number {
     return this._seasons.value.reduce((sum, s) => sum + s.bigExtension, 0)
   }
 
-  private get totalSmallExtensions() : number {
+  /**
+   * Number of small garden extensions in play.
+   */
+  public get totalSmallExtensions() : number {
     return this._seasons.value.reduce((sum, s) => sum + s.smallExtensions, 0)
   }
 
@@ -129,10 +161,9 @@ export default class BotGarden {
    * Take two flowers from each family not in the player's garden, one from each family that is.
    * Randomly assign one flower per season.
    * @param playerFlowers Flowers the player has in their garden
-   * @param flowerOrder The order of flowers in the market (for Lady Pei's color priority)
    * @returns BotGarden
    */
-  public static new(playerFlowers : Flower[], flowerOrder: Flower[]) : BotGarden {
+  public static new(playerFlowers : Flower[]) : BotGarden {
     const allFlowers = getAllEnumValues(Flower)
     const pool : Flower[] = []
     for (const flower of allFlowers) {
@@ -151,15 +182,19 @@ export default class BotGarden {
       bigExtension: 0,
       smallExtensions: 0
     }))
-    return new BotGarden(seasons, flowerOrder)
+    return new BotGarden(seasons)
   }
 
   /**
    * Re-creates garden seasons from persistence.
-   * Note that flower order must also be passed in, as it is not stored in the garden persistence (but rather market prices persistence).
    */
-  public static fromPersistence(persistence : GardenSeason[], flowerOrder: Flower[]) : BotGarden {
-    return new BotGarden(cloneDeep(persistence), flowerOrder)
+  public static fromPersistence(persistence : GardenSeason[]) : BotGarden {
+    return new BotGarden(cloneDeep(persistence))
   }
 
+}
+
+export interface PlantResult {
+  season: Season
+  extension?: GardenExtension
 }

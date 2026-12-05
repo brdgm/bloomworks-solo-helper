@@ -21,7 +21,8 @@ export default defineConfigWithVueTs(
 
   {
     rules: {
-      'semi': ['error', 'never']
+      'semi': ['error', 'never'],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }]
     }
   },
 

@@ -1,15 +1,16 @@
+import getMarketPrices from './getMarketPrices'
+
 /**
- * Calculates the total cost for buying flowers.
- * The first flower costs the current price, each additional flower costs 1 more.
- * The price per flower is never higher than 12.
- * @param currentPrice Current market price
+ * Calculates the total cost for buying flowers of one color: each flower is bought one at a time
+ * for the price of the row of the bottommost token ($12 if the column is empty).
+ * @param tokens Number of tokens in the flower market column
  * @param count Number of flowers to buy
  * @returns Total cost
  */
-export default function getBuyFlowerCost(currentPrice: number, count: number) : number {
+export default function getBuyFlowerCost(tokens: number, count: number) : number {
   let total = 0
   for (let i = 0; i < count; i++) {
-    total += Math.min(currentPrice + i, 12)
+    total += getMarketPrices(tokens - i).buy
   }
   return total
 }

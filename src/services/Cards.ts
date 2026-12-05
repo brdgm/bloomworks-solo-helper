@@ -1,174 +1,142 @@
 import findMandatory from '@brdgm/brdgm-commons/src/util/map/findMandatory'
 import Card from './Card'
 import Action from './enum/Action'
-import CardType from './enum/CardType'
+import DifficultyLevel from './enum/DifficultyLevel'
+import FloorSelection from './enum/FloorSelection'
 import WindowSelection from './enum/WindowSelection'
-import PriceSelection from './enum/PriceSelection'
 
 /**
- * Solo cards
+ * Lady Pei cards. IDs as printed on the cards: A101-A114 starting cards (level 1),
+ * A<level><nn> orange-bordered advanced cards of level 2-5.
  */
 const cards : Card[] = [
-  // Standard cards
+  // Starting cards
   {
-    id: 'window-box-1',
-    cardType: CardType.STANDARD,
-    actions: [{action: Action.WINDOW_BOX}],
-    remove: true
+    id: 'A101',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.WINDOW_BOX, pass: true, floor: 1 },
+    rotated: { action: Action.WINDOW_BOX, pass: true, floor: 1 }
   },
   {
-    id: 'window-box-2',
-    cardType: CardType.STANDARD,
-    actions: [{action: Action.WINDOW_BOX}],
-    remove: true
+    id: 'A102',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.WINDOW_BOX, pass: true, floor: 2 },
+    rotated: { action: Action.PLANT, plantCount: 1, pass: true, floor: 2 }
   },
   {
-    id: 'window-box-3',
-    cardType: CardType.STANDARD,
-    actions: [{action: Action.WINDOW_BOX}],
-    remove: true
+    id: 'A103',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.WINDOW_BOX, floor: 2 },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD, floor: 2 }
   },
   {
-    id: 'window-box-4',
-    cardType: CardType.STANDARD,
-    actions: [{action: Action.WINDOW_BOX}]
+    id: 'A104',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.WINDOW_BOX, temporary: true },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.MAX_VP, pass: true, floor: 2 }
   },
   {
-    id: 'delivery-1',
-    cardType: CardType.STANDARD,
-    actions: [{action: Action.DELIVERY}]
+    id: 'A105',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PLANT, plantCount: 1, pass: true, floor: 3 },
+    rotated: { action: Action.PLANT, plantCount: 1, floor: 4 }
   },
   {
-    id: 'price-1',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PRICE,
-      floor: 3,
-      windowSelection: WindowSelection.RIGHT,
-      priceSelection: PriceSelection.MOST_EXPENSIVE
-    }]
+    id: 'A106',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PLANT, plantCount: 1, pass: true, floor: 3 },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD, pass: true, floor: 4 }
   },
   {
-    id: 'price-2',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PRICE,
-      floor: 3,
-      windowSelection: WindowSelection.LEFT,
-      priceSelection: PriceSelection.CHEAPEST
-    }]
+    id: 'A107',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PLANT, plantCount: 2, pass: true, floor: 2 },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD_PLUS_1, pass: true, floor: 3 }
   },
   {
-    id: 'price-3',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PRICE,
-      floor: 2,
-      windowSelection: WindowSelection.RIGHT,
-      priceSelection: PriceSelection.MOST_EXPENSIVE
-    }]
+    id: 'A108',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PLANT, plantCount: 2, temporary: true },
+    rotated: { action: Action.NO_ACTION, pass: true, floor: 1 }
   },
   {
-    id: 'price-4',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PRICE,
-      floor: 2,
-      windowSelection: WindowSelection.LEFT,
-      priceSelection: PriceSelection.CHEAPEST
-    }]
+    id: 'A109',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.SALE, pass: true, floor: 2 },
+    rotated: { action: Action.SALE, pass: true, floor: 3 }
   },
   {
-    id: 'price-5',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PRICE,
-      floor: 1,
-      windowSelection: WindowSelection.RIGHT,
-      priceSelection: PriceSelection.MOST_EXPENSIVE
-    }],
-    remove: true
+    id: 'A110',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.LEFT, pass: true, floor: 1 },
+    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD_PLUS_1, windowSelection: WindowSelection.LEFT, pass: true, floor: 3 }
   },
   {
-    id: 'price-6',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PRICE,
-      floor: 1,
-      windowSelection: WindowSelection.LEFT,
-      priceSelection: PriceSelection.MOST_EXPENSIVE
-    }],
-    remove: true
+    id: 'A111',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.MIDDLE, floor: 1 },
+    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD_PLUS_1, windowSelection: WindowSelection.MIDDLE, floor: 4 }
   },
   {
-    id: 'plant-1',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PLANT,
-    }]
+    id: 'A112',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.RIGHT, pass: true, floor: 1 },
+    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD_PLUS_1, windowSelection: WindowSelection.RIGHT, pass: true, floor: 2 }
   },
   {
-    id: 'plant-2',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PLANT
-    }]
+    id: 'A113',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.PLANT, plantCount: 2, temporary: true },
+    rotated: { action: Action.PLANT, plantCount: 1, floor: 3 }
   },
   {
-    id: 'plant-3',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PLANT
-    },{
-      action: Action.PLANT
-    }],
-    remove: true
+    id: 'A114',
+    level: DifficultyLevel.LEVEL_1,
+    upright: { action: Action.NO_ACTION, pass: true, floor: 3 },
+    rotated: { action: Action.NO_ACTION, pass: true, floor: 5 }
+  },
+  // Advanced cards (orange-bordered)
+  {
+    id: 'A201',
+    level: DifficultyLevel.LEVEL_2,
+    upright: { action: Action.SALE, floor: 3 },
+    rotated: { action: Action.SALE, floor: 4 }
   },
   {
-    id: 'plant-4',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.PLANT
-    },{
-      action: Action.PLANT
-    }],
-    remove: true
+    id: 'A202',
+    level: DifficultyLevel.LEVEL_2,
+    upright: { action: Action.PLANT, plantCount: 1, floor: 2 },
+    rotated: { action: Action.PLANT, plantCount: 1, floor: 4 }
   },
   {
-    id: 'sold-1',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.SOLD
-    }]
+    id: 'A301',
+    level: DifficultyLevel.LEVEL_3,
+    upright: { action: Action.WINDOW_BOX, pass: true, floor: 3 },
+    rotated: { action: Action.WINDOW_BOX, floor: 3 }
   },
   {
-    id: 'xp-1',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.XP
-    }]
+    id: 'A302',
+    level: DifficultyLevel.LEVEL_3,
+    upright: { action: Action.PLANT, plantCount: 1, floor: 1 },
+    rotated: { action: Action.PLANT, plantCount: 1, floor: 3 }
   },
   {
-    id: 'xp-2',
-    cardType: CardType.STANDARD,
-    actions: [{
-      action: Action.XP
-    }]
-  },
-  // Advanced cards
-  {
-    id: 'adv-delivery',
-    cardType: CardType.ADVANCED,
-    actions: [{
-      action: Action.DELIVERY
-    }]
+    id: 'A401',
+    level: DifficultyLevel.LEVEL_4,
+    upright: { action: Action.TEMPUS_FUGIT, floor: 2 },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD, floor: 3 }
   },
   {
-    id: 'adv-paid',
-    cardType: CardType.ADVANCED,
-    actions: [{
-      action: Action.PAID
-    }]
+    id: 'A402',
+    level: DifficultyLevel.LEVEL_4,
+    upright: { action: Action.PLANT, plantCount: 1, floor: 2 },
+    rotated: { action: Action.PLANT, plantCount: 1, floor: 4 }
+  },
+  {
+    id: 'A501',
+    level: DifficultyLevel.LEVEL_5,
+    upright: { action: Action.TEMPUS_FUGIT, floor: 4 },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.MAX_VP, floor: 4 }
   }
 ]
 
@@ -189,13 +157,13 @@ export default {
   },
 
   /**
-   * Get all cards
-   * @param cardType Card type
+   * Get all cards of Lady Pei's deck for the given difficulty level:
+   * starting cards plus the orange-bordered cards of all levels up to the given level.
+   * @param level Difficulty level
    * @returns Cards
    */
-  getAll(cardType: CardType) : Card[] {
-    return cards
-        .filter(card => card.cardType === cardType)
+  getAll(level: DifficultyLevel) : Card[] {
+    return cards.filter(card => card.level <= level)
   }
 
 }

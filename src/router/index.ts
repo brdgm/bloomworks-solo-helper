@@ -7,6 +7,7 @@ import SetupGame from '@/views/SetupGame.vue'
 import SetupBot from '@/views/SetupBot.vue'
 import RoundTurnPlayer from '@/views/RoundTurnPlayer.vue'
 import RoundTurnBot from '@/views/RoundTurnBot.vue'
+import RoundTurnBotMilestone from '@/views/RoundTurnBotMilestone.vue'
 import RoundStart from '@/views/RoundStart.vue'
 import EndOfGameAmounts from '@/views/EndOfGameAmounts.vue'
 import EndOfGame from '@/views/EndOfGame.vue'
@@ -43,6 +44,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/round/:round/turn/:turn/bot',
     name: 'RoundTurnBot',
     component: RoundTurnBot
+  },
+  {
+    path: '/round/:round/turn/:turn/bot/milestone',
+    name: 'RoundTurnBotMilestone',
+    component: RoundTurnBotMilestone
   },
   {
     path: '/round/:round/gameEnd/amounts',

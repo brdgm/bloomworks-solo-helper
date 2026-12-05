@@ -24,6 +24,8 @@ export default defineConfig({
   use: {
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 0,
+    /* Keep statistics requests interceptable even when testing the PWA build. */
+    serviceWorkers: 'block',
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: process.env.CI ? 'http://localhost:8081' : 'http://localhost:8080',
 
