@@ -2,10 +2,11 @@ import { test, expect } from './fixtures'
 import { startBotGame } from './game-helpers'
 import type { State } from '../../src/store/state'
 import Player from '../../src/services/enum/Player'
+import Action from '../../src/services/enum/Action'
 
 test('reputation award winners determine visible VP and final scoring', async ({ page }) => {
   await startBotGame(page)
-  await page.evaluate(({ bot, player }) => {
+  await page.evaluate(({ bot, player, delivery, windowBox, sale }) => {
     const key = '@brdgm/bloomworks-solo-helper.state'
     const persisted = localStorage.getItem(key)
     if (!persisted) {
@@ -17,8 +18,18 @@ test('reputation award winners determine visible VP and final scoring', async ({
       throw new Error('Missing initial bot state')
     }
     initialBot.windowStates[0].deliveries = [bot, player]
+    initialBot.vp = 31
+    const market = initialBot.priority.map(flower => ({ flower, tokens: 6 }))
+    state.rounds = [{
+      round: 1,
+      turns: [
+        { round: 1, turn: 1, player: bot, market, botPersistence: initialBot, botAction: { action: delivery, vp: 10 } },
+        { round: 1, turn: 2, player: bot, market, botPersistence: initialBot, botAction: { action: windowBox, vp: 15 } },
+        { round: 1, turn: 3, player: bot, market, botPersistence: initialBot, botAction: { action: sale, vp: 6 } }
+      ]
+    }]
     localStorage.setItem(key, JSON.stringify(state))
-  }, { bot: Player.BOT, player: Player.PLAYER })
+  }, { bot: Player.BOT, player: Player.PLAYER, delivery: Action.DELIVERY, windowBox: Action.WINDOW_BOX, sale: Action.SALE })
   await page.goto('/#/round/1/gameEnd/amounts')
   await page.reload()
   const floor = (number: number) => page.getByRole('row')
@@ -58,7 +69,9 @@ test('reputation award winners determine visible VP and final scoring', async ({
     ['entry.7', '5'],
     ['entry.8', '1'],
     ['entry.9', '3'],
-    ['entry.10', '0']
+    ['entry.10', '0'],
+    ['entry.11', '25'],
+    ['entry.12', '31']
   ]) {
     expect(statsForm.get(field), field).toBe(value)
   }

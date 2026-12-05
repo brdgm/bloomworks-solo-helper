@@ -53,8 +53,9 @@ function getTurns(turns: RoundTurn[], player: Player, round?: number) : number {
   return turns.filter(t => (round === undefined || t.round == round) && t.player == player && !t.pass).length
 }
 
-function getBotActionVP(turns: RoundTurn[], action: Action) : number {
-  return turns.reduce((sum, t) => sum + (t.botAction?.action == action ? t.botAction.vp : 0), 0)
+function getBotDeliveryVP(turns: RoundTurn[]) : number {
+  return turns.reduce((sum, t) => sum + (t.botAction?.action == Action.DELIVERY || t.botAction?.action == Action.WINDOW_BOX
+    ? t.botAction.vp : 0), 0)
 }
 
 function getTurnsPerRound(turns: RoundTurn[], player: Player, fieldPrefix: string) : Record<string, number> {
@@ -136,7 +137,7 @@ export default defineComponent({
         botMilestonesVP: bot.milestones,
         botReputationAwardsVP: bot.reputationAwards,
         botWindowPaneVP: 0,
-        botDeliveryVP: getBotActionVP(allTurns, Action.DELIVERY),
+        botDeliveryVP: getBotDeliveryVP(allTurns),
         playerReputationAwardsWon: this.amount.reputationAwardsWon.filter(p => p == Player.PLAYER).length,
         botReputationAwardsWon: this.amount.reputationAwardsWon.filter(p => p == Player.BOT).length,
         ...getAdditionalGameStats(this.amount, windowStates, this.state.gameStartedAt, Date.now()),
