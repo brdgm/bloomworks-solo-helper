@@ -216,6 +216,7 @@ test('resolved bot actions show compact results and execution-only help', async 
     await expect(card.locator('.cardText')).toHaveText(scenario.title)
     await expect(card.locator('.banner')).toHaveCount(0)
     await expect(page.locator('.sidebar .passSpace')).toHaveCount(3)
+    await expect(page.locator('.sidebar .passTrack .small')).toHaveText('Pass')
     await page.setViewportSize({ width: 375, height: 800 })
     const statusFits = await page.locator('.sidebar .cardStatus').evaluate(element => {
       const track = element.querySelector('.passTrack')
@@ -248,4 +249,5 @@ test('resolved bot actions show compact results and execution-only help', async 
     await dialog.locator('.modal-footer').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(dialog).toHaveCount(0)
   }
+  await expect(page.locator('.sidebar .passSpace.filled')).toHaveCount(3)
 })

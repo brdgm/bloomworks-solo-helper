@@ -289,7 +289,6 @@
       "pass": "Pass",
       "passTrack": "PASS cards drawn this season",
       "passProgress": "PASS cards drawn: {count} of {limit}",
-      "passed": "passed",
       "cardsRemaining": "Cards remaining: {count}"
     }
   },

@@ -27,7 +27,7 @@ import DifficultyLevel from '@/services/enum/DifficultyLevel'
 
 /**
  * Tile for Lady Pei's resolved action and the values needed to carry it out.
- * Automated actions are shown grey, actions the player carries out on the board as white card.
+ * Automated actions are shown grey, actions the player carries out on the board in a warm color.
  * Click opens the execution instructions.
  */
 export default defineComponent({
@@ -78,7 +78,7 @@ export default defineComponent({
   font: inherit;
   color: #000;
   text-align: center;
-  background-color: #fff;
+  background-color: #fff2d6;
   border: 2px solid #000;
   border-radius: 0.5rem;
   overflow: hidden;

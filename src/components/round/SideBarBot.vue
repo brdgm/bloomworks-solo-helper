@@ -7,7 +7,7 @@
   <div class="cardStatus">
     <span class="passTrack" :title="t('sideBar.bot.passTrack')">
       <span class="visually-hidden">{{t('sideBar.bot.passProgress', {count: passCardCount, limit: passCardLimit})}}</span>
-      <span class="small" :class="{'fw-bold': passed}" aria-hidden="true">{{t(passed ? 'sideBar.bot.passed' : 'sideBar.bot.pass')}}</span>
+      <span class="small" aria-hidden="true">{{t('sideBar.bot.pass')}}</span>
       <span v-for="index in passCardLimit" :key="index" class="passSpace"
           :class="{filled: index <= passCardCount}" aria-hidden="true"></span>
     </span>
@@ -68,9 +68,6 @@ export default defineComponent({
     },
     passCardLimit() : number {
       return PASS_CARD_LIMIT
-    },
-    passed() : boolean {
-      return this.passCardCount >= PASS_CARD_LIMIT
     },
     gardenSeasons() : readonly GardenSeason[] {
       return this.botPersistence.garden.seasons
