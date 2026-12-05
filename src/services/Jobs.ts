@@ -26,7 +26,7 @@ const jobs : JobInfo[] = [
   { job: Job.GALLERIST, id: 'J10', jobPhaseEffect: true },
   { job: Job.NUTRITIONIST, id: 'J11' },
   { job: Job.BIKE_MESSENGER, id: 'J12' },
-  { job: Job.SILVERSPOON, id: 'J13', setupEffect: true }
+  { job: Job.SILVERSPOON, id: 'J13' }
 ]
 
 export default {

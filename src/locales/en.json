@@ -53,8 +53,7 @@
   },
   "jobReminder": {
     "setup": {
-      "bartender": "<b>Bartender</b>: Before the job draft starts: randomly draw 1 additional level-1 Neighbor and 1 additional level-2 Neighbor.",
-      "silverspoon": "<b>Silverspoon</b>: Starts with $11."
+      "bartender": "<b>Bartender</b>: Before the job draft starts: randomly draw 1 additional level-1 Neighbor and 1 additional level-2 Neighbor."
     },
     "jobPhase": {
       "dj": "You may force 1 flower counterclockwise.",
