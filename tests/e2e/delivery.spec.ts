@@ -45,7 +45,10 @@ test('delivery windows show blocked panes and pending markers', async ({ page })
   await expect(middlePanes.nth(2)).toHaveAttribute('aria-label', 'Empty')
   await windows.nth(1).getByRole('button', { name: 'Deliver here' }).click()
   await page.getByRole('button', { name: 'OK' }).click()
-  await page.getByRole('button', { name: 'Finish Turn' }).click()
+  await page.getByRole('button', { name: 'Done Delivering' }).click()
+  await expect(page.locator('h1')).toHaveText('Player: 1')
+  await expect(page.locator('.windowLocation')).toHaveText(['Floor 1, middle window'])
+  await page.getByRole('button', { name: 'Next' }).click()
   const deliveries = await page.evaluate(middle => {
     const persisted = localStorage.getItem('@brdgm/bloomworks-solo-helper.state')
     if (!persisted) {
@@ -98,6 +101,9 @@ test('delivery rewards are shown before each Bike Messenger delivery is finalize
   await expect(window.locator('.player-icon')).toHaveCount(2)
   await expect(window.getByRole('button', { name: 'Deliver here' })).toHaveCount(0)
   await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(page.locator('h1')).toHaveText('Player: 1')
+  await expect(page.locator('.windowLocation')).toHaveText(['Floor 3, left window', 'Floor 3, left window'])
+  await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.locator('h1')).toContainText('Lady Pei')
   const deliveries = await page.evaluate(left => {
     const persisted = localStorage.getItem('@brdgm/bloomworks-solo-helper.state')
@@ -129,9 +135,48 @@ test('a single delivery can be canceled before confirmation and undone with Back
   await expect(dialog).toContainText('Score 4 VP (flowers and windowpane).')
   await expect(dialog.locator('li').nth(1).locator('img')).toHaveCount(2)
   await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(page.locator('h1')).toHaveText('Player: 1')
+  await expect(page.getByText('Delivered to:')).toBeVisible()
+  await expect(page.locator('.windowLocation')).toHaveText(['Floor 2, left window'])
+  await expect(page.getByText('Click Next to finish your turn.')).toBeVisible()
+  await expect(page.locator('.modal-backdrop')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Make Delivery' })).toHaveCount(0)
+  const sidebarPrice = page.locator('.sidebar .flowerPrice').first()
+  await expect(sidebarPrice).toHaveText('$4$3')
+  await page.locator('.sidebar').getByRole('button', { name: 'Adjust' }).click()
+  const marketDialog = page.locator('.modal.show')
+  await marketDialog.locator('.editRow').first().getByRole('button', { name: 'Buy' }).click()
+  await marketDialog.locator('.modal-footer').getByRole('button', { name: 'Close' }).click()
+  await expect(sidebarPrice).toHaveText('$5$4')
+  await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.locator('h1')).toContainText('Lady Pei')
+  const turn = await page.evaluate(left => {
+    const persisted = localStorage.getItem('@brdgm/bloomworks-solo-helper.state')
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    const playerTurn = state.rounds[0].turns[0]
+    return {
+      deliveries: playerTurn.botPersistence.windowStates
+          .find(item => item.floor === 2 && item.windowSelection === left)?.deliveries,
+      tokens: playerTurn.market[0].tokens
+    }
+  }, WindowSelection.LEFT)
+  expect(turn.deliveries).toEqual([Player.PLAYER])
+  expect(turn.tokens).toBe(5)
   await expect(page.locator('.modal-backdrop')).toHaveCount(0)
   await page.getByRole('link', { name: 'Back' }).click()
   await page.getByRole('button', { name: 'Make Delivery' }).click()
   await expect(window.locator('.player-icon')).toHaveCount(0)
+})
+
+test('completed fifth-floor delivery identifies the single window', async ({ page }) => {
+  await startBotGame(page)
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Make Delivery' }).click()
+  const floor = page.locator('.floor').filter({ has: page.getByRole('heading', { name: 'Floor 5' }) })
+  await floor.getByRole('button', { name: 'Deliver here' }).click()
+  await page.locator('.modal.show').getByRole('button', { name: 'OK' }).click()
+  await expect(page.locator('.windowLocation')).toHaveText(['Floor 5'])
 })

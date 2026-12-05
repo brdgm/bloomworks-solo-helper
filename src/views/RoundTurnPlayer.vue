@@ -4,7 +4,17 @@
 
   <p v-if="navigationState.botPassed" class="mt-3 fst-italic" v-html="t('roundTurnPlayer.botPassed')"></p>
 
-  <template v-if="!showDeliveryActions">
+  <template v-if="completedDeliveries.length > 0">
+    <p class="mt-4" v-html="t('roundTurnPlayer.deliveryCompleted')"/>
+    <ul>
+      <li v-for="(delivery, index) in completedDeliveries" :key="index">
+        <WindowLocation :floor="delivery.floor" :windowSelection="delivery.windowSelection"/>
+      </li>
+    </ul>
+    <p v-html="t('roundTurnPlayer.finishDeliveryTurn')"/>
+    <button type="button" class="btn btn-primary btn-lg" @click="next">{{t('action.next')}}</button>
+  </template>
+  <template v-else-if="!showDeliveryActions">
     <p class="mt-4" v-html="t('roundTurnPlayer.selectAction')"/>
 
     <div class="actions">
@@ -49,6 +59,7 @@ import DebugInfo from '@/components/round/DebugInfo.vue'
 import PlayerPassSellFlowerModal from '@/components/round/PlayerPassSellFlowerModal.vue'
 import PlayerBuyFlowerModal from '@/components/round/PlayerBuyFlowerModal.vue'
 import PlayerMakeDelivery from '@/components/round/PlayerMakeDelivery.vue'
+import WindowLocation from '@/components/round/WindowLocation.vue'
 import Player from '@/services/enum/Player'
 import RouteCalculator from '@/services/RouteCalculator'
 import getPassingMoney from '@/util/getPassingMoney'
@@ -63,6 +74,7 @@ export default defineComponent({
     PlayerBuyFlowerModal,
     PlayerPassSellFlowerModal,
     PlayerMakeDelivery,
+    WindowLocation,
     DebugInfo
   },
   setup() {
@@ -78,7 +90,8 @@ export default defineComponent({
   },
   data() {
     return {
-      showDeliveryActions: false
+      showDeliveryActions: false,
+      completedDeliveries: [] as Delivery[]
     }
   },
   computed: {
@@ -101,7 +114,8 @@ export default defineComponent({
       for (const delivery of deliveries) {
         windowStates.deliver(Player.PLAYER, delivery)
       }
-      this.storeTurn(false)
+      this.showDeliveryActions = false
+      this.completedDeliveries = deliveries
     },
     pass() : void {
       this.storeTurn(true)

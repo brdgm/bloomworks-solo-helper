@@ -64,7 +64,7 @@
     </ModalDialog>
 
     <button v-if="deliveries.length > 0" type="button" class="btn btn-primary btn-lg me-2" @click="finish">
-      {{t('roundTurnPlayer.playerMakeDelivery.finishTurn')}}
+      {{t('roundTurnPlayer.playerMakeDelivery.finishDelivery')}}
     </button>
     <button type="button" class="btn btn-secondary" :class="deliveries.length > 0 ? 'btn-lg' : 'btn-sm mt-2'" @click="cancel">
       {{t('action.cancel')}}
@@ -90,7 +90,7 @@ import getFlowerDeliveryVP from '@/util/getFlowerDeliveryVP'
 
 /**
  * Select the window(s) for the player's delivery. With more than 1 delivery per action (Bike Messenger),
- * the player may finish the turn after the 1st delivery or make a 2nd one.
+ * the player may finish delivering after the 1st delivery or make a 2nd one.
  * The deliveries are only emitted, the windows are not changed by this component.
  */
 export default defineComponent({
