@@ -27,20 +27,39 @@
       </div>
     </div>
 
-    <ModalDialog :id="modalId" :title="t('roundTurnPlayer.playerMakeDelivery.selectFlowersTitle')">
+    <ModalDialog :id="modalId" data-bs-backdrop="static" data-bs-keyboard="false">
+      <template #header>
+        <h5 class="modal-title">{{t(pendingDelivery ? 'roundTurnPlayer.playerMakeDelivery.rewardsTitle' : 'roundTurnPlayer.playerMakeDelivery.selectFlowersTitle')}}</h5>
+      </template>
       <template #body>
-        <p class="small mb-1" v-html="t('roundTurnPlayer.playerMakeDelivery.selectFlowers', {count: selectingFloor ?? 0})"/>
-        <FlowerSelection v-model="selectedFlowers" :max="selectingFloor ?? 0"/>
-        <p v-if="!isArrangementAvailable" class="alert alert-warning mt-2 mb-0" v-html="t('roundTurnPlayer.playerMakeDelivery.arrangementNotAvailable')"/>
+        <template v-if="pendingDelivery">
+          <ol class="mb-0">
+            <li v-html="t('roundTurnPlayer.playerMakeDelivery.scoreVP', {vp: deliveryVP})"/>
+            <li>
+              <span>{{t('roundTurnPlayer.playerMakeDelivery.gainExpertise')}}</span>
+              <FlowerIcon v-for="flower in deliveryFlowers" :key="flower" :flower="flower" class="expertise-icon ms-1"/>
+            </li>
+            <li v-html="t('roundTurnPlayer.playerMakeDelivery.gainWindowBonus')"/>
+          </ol>
+        </template>
+        <template v-else>
+          <p class="small mb-1" v-html="t('roundTurnPlayer.playerMakeDelivery.selectFlowers', {count: selectingFloor ?? 0})"/>
+          <FlowerSelection v-model="selectedFlowers" :max="selectingFloor ?? 0"/>
+          <p v-if="!isArrangementAvailable" class="alert alert-warning mt-2 mb-0" v-html="t('roundTurnPlayer.playerMakeDelivery.arrangementNotAvailable')"/>
+        </template>
       </template>
       <template #footer>
-        <button type="button" :disabled="!isSelectionValid" data-bs-dismiss="modal"
-            class="btn btn-primary" @click="confirmDelivery">
+        <button v-if="pendingDelivery" type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="acknowledgeDelivery">
           {{t('action.ok')}}
         </button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          {{t('action.cancel')}}
-        </button>
+        <template v-else>
+          <button type="button" :disabled="!isSelectionValid" class="btn btn-primary" @click="confirmDelivery">
+            {{t('action.ok')}}
+          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            {{t('action.cancel')}}
+          </button>
+        </template>
       </template>
     </ModalDialog>
 
@@ -66,6 +85,8 @@ import FlowerSelection from '@/components/structure/FlowerSelection.vue'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
 import showModal from '@brdgm/brdgm-commons/src/util/modal/showModal'
 import getWindowPanes, { type WindowPane } from '@/util/getWindowPanes'
+import getWindowPaneVP from '@/util/getWindowPaneVP'
+import getFlowerDeliveryVP from '@/util/getFlowerDeliveryVP'
 
 /**
  * Select the window(s) for the player's delivery. With more than 1 delivery per action (Bike Messenger),
@@ -104,7 +125,8 @@ export default defineComponent({
       deliveries: [] as Delivery[],
       selectingFloor: undefined as number|undefined,
       selectingWindow: undefined as WindowSelection|undefined,
-      selectedFlowers: [] as Flower[]
+      selectedFlowers: [] as Flower[],
+      pendingDelivery: undefined as Delivery|undefined
     }
   },
   computed: {
@@ -122,6 +144,13 @@ export default defineComponent({
       }
       return preview
     },
+    displayWindowStates() : WindowStates {
+      const preview = WindowStates.fromPersistence(this.previewWindowStates.toPersistence())
+      if (this.pendingDelivery) {
+        preview.deliver(Player.PLAYER, this.pendingDelivery)
+      }
+      return preview
+    },
     isArrangementAvailable() : boolean {
       if (this.selectingFloor === undefined || this.selectedFlowers.length !== this.selectingFloor) {
         return true
@@ -130,6 +159,27 @@ export default defineComponent({
     },
     isSelectionValid() : boolean {
       return this.selectedFlowers.length === this.selectingFloor && this.isArrangementAvailable
+    },
+    deliveryFlowers() : Flower[] {
+      if (!this.pendingDelivery) {
+        return []
+      }
+      const { floor, windowSelection, flowers } = this.pendingDelivery
+      return [...new Set(flowers ?? this.previewWindowStates.getWindowState(floor, windowSelection)?.flowers ?? [])]
+    },
+    deliveryVP() : number {
+      if (!this.pendingDelivery) {
+        return 0
+      }
+      const preview = this.previewWindowStates
+      const { floor, windowSelection, flowers } = this.pendingDelivery
+      const arrangement = flowers ?? preview.getWindowState(floor, windowSelection)?.flowers
+      if (!arrangement) {
+        throw new Error(`Flower arrangement missing for window on floor ${floor} and ${windowSelection}.`)
+      }
+      const previousPaneVP = getWindowPaneVP(preview.windowStates, Player.PLAYER)
+      return getFlowerDeliveryVP(arrangement)
+          + getWindowPaneVP(this.displayWindowStates.windowStates, Player.PLAYER) - previousPaneVP
     }
   },
   methods: {
@@ -137,39 +187,43 @@ export default defineComponent({
       return WindowStates.getWindowSelections(floor)
     },
     getDisplayFlowers(floor: number, windowSelection: WindowSelection) : Flower[] {
-      return this.previewWindowStates.getWindowState(floor, windowSelection)?.flowers ?? []
+      return this.displayWindowStates.getWindowState(floor, windowSelection)?.flowers ?? []
     },
     getWindowPanes(floor: number, windowSelection: WindowSelection) : WindowPane[] {
-      const deliveries = this.previewWindowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
+      const deliveries = this.displayWindowStates.getWindowState(floor, windowSelection)?.deliveries ?? []
       return getWindowPanes(floor, windowSelection, deliveries)
     },
     getFreeSpaces(floor: number, windowSelection: WindowSelection) : number {
-      return this.previewWindowStates.getFreeSpaces(floor, windowSelection)
+      return this.displayWindowStates.getFreeSpaces(floor, windowSelection)
     },
     canDeliver(floor: number, windowSelection: WindowSelection) : boolean {
       return this.getFreeSpaces(floor, windowSelection) > 0
     },
     deliverHere(floor: number, windowSelection: WindowSelection) : void {
       if (this.previewWindowStates.getWindowState(floor, windowSelection)) {
-        this.addDelivery({ floor, windowSelection })
+        this.pendingDelivery = { floor, windowSelection }
       }
       else {
+        this.pendingDelivery = undefined
         this.selectingFloor = floor
         this.selectingWindow = windowSelection
         this.selectedFlowers = []
-        showModal(this.modalId)
       }
+      showModal(this.modalId)
     },
     confirmDelivery() : void {
       if (this.selectingFloor === undefined || this.selectingWindow === undefined) {
         return
       }
-      this.addDelivery({ floor: this.selectingFloor, windowSelection: this.selectingWindow, flowers: [...this.selectedFlowers] })
+      this.pendingDelivery = { floor: this.selectingFloor, windowSelection: this.selectingWindow, flowers: [...this.selectedFlowers] }
     },
-    addDelivery(delivery: Delivery) : void {
-      this.deliveries = [...this.deliveries, delivery]
-      if (this.deliveries.length >= this.maxDeliveries) {
-        this.finish()
+    acknowledgeDelivery() : void {
+      if (this.pendingDelivery) {
+        this.deliveries = [...this.deliveries, this.pendingDelivery]
+        this.pendingDelivery = undefined
+        if (this.deliveries.length >= this.maxDeliveries) {
+          this.finish()
+        }
       }
     },
     finish() : void {
@@ -225,5 +279,10 @@ export default defineComponent({
 }
 .player-icon {
   width: 1rem;
+}
+.expertise-icon {
+  height: 1em;
+  width: auto;
+  vertical-align: middle;
 }
 </style>
