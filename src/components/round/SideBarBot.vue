@@ -131,12 +131,10 @@ export default defineComponent({
   .flowers {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.1rem;
   }
   .flowerIcon {
-    width: 1.5rem;
-    @media (max-width: 600px) {
-      width: 1.3rem;
-    }
+    width: 1.25rem;
   }
 }
 </style>
