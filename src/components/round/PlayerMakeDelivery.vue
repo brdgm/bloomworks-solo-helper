@@ -1,8 +1,6 @@
 <template>
   <div class="mt-4">
     <p v-if="deliveries.length > 0" class="alert alert-info" v-html="t('roundTurnPlayer.playerMakeDelivery.secondDelivery')"></p>
-    <p class="small text-muted mb-2" v-html="t('roundTurnPlayer.playerMakeDelivery.markerPositions')"/>
-
     <div v-for="floor in floorNumbers" :key="floor" class="floor mb-3">
       <h5>{{t('roundTurnPlayer.playerMakeDelivery.floor', {floor})}}</h5>
       <div class="floor-windows">

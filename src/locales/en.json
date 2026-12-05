@@ -115,7 +115,6 @@
     "playerMakeDelivery": {
       "floor": "Floor {floor}",
       "deliverHere": "Deliver here",
-      "markerPositions": "Markers are shown in delivery order; their positions may differ from the board.",
       "blocked": "Blocked",
       "empty": "Empty",
       "selectFlowersTitle": "Select Flowers",
