@@ -135,8 +135,7 @@ export default defineComponent({
         botScoreTrackVP: bot.scoreTrack,
         botMilestonesVP: bot.milestones,
         botReputationAwardsVP: bot.reputationAwards,
-        // Lady Pei does not gain the printed windowpane VP - for comparison with the player only
-        botWindowPaneVP: getWindowPaneVP(windowStates.windowStates, Player.BOT),
+        botWindowPaneVP: 0,
         botDeliveryVP: getBotActionVP(allTurns, Action.DELIVERY),
         playerReputationAwardsWon: this.amount.reputationAwardsWon.filter(p => p == Player.PLAYER).length,
         botReputationAwardsWon: this.amount.reputationAwardsWon.filter(p => p == Player.BOT).length,

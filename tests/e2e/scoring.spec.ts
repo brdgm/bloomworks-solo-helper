@@ -1,8 +1,24 @@
 import { test, expect } from './fixtures'
 import { startBotGame } from './game-helpers'
+import type { State } from '../../src/store/state'
+import Player from '../../src/services/enum/Player'
 
 test('reputation award winners determine visible VP and final scoring', async ({ page }) => {
   await startBotGame(page)
+  await page.evaluate(({ bot, player }) => {
+    const key = '@brdgm/bloomworks-solo-helper.state'
+    const persisted = localStorage.getItem(key)
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    const initialBot = state.setup.initialBotPersistence
+    if (!initialBot) {
+      throw new Error('Missing initial bot state')
+    }
+    initialBot.windowStates[0].deliveries = [bot, player]
+    localStorage.setItem(key, JSON.stringify(state))
+  }, { bot: Player.BOT, player: Player.PLAYER })
   await page.goto('/#/round/1/gameEnd/amounts')
   await page.reload()
   const floor = (number: number) => page.getByRole('row')
@@ -39,8 +55,10 @@ test('reputation award winners determine visible VP and final scoring', async ({
     ['entry.4', '1'],
     ['entry.5', '1'],
     ['entry.6', '0'],
-    ['entry.7', '0'],
-    ['entry.8', '0']
+    ['entry.7', '5'],
+    ['entry.8', '1'],
+    ['entry.9', '3'],
+    ['entry.10', '0']
   ]) {
     expect(statsForm.get(field), field).toBe(value)
   }
