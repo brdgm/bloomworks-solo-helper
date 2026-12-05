@@ -186,7 +186,26 @@ test('reputation award winners determine visible VP and final scoring', async ({
   await expect(next).toBeDisabled()
   await floor(1).getByLabel('Tied / Nobody').check()
   await expect(next).toBeEnabled()
+  const statsResponsePromise = page.waitForResponse('https://docs.google.com/forms/**/formResponse')
   await next.click()
+  const statsResponse = await statsResponsePromise
+  expect(await statsResponse.headerValue('x-smoke-test-stats')).toBe('blocked')
+  const statsRequest = statsResponse.request()
+  const statsForm = await new Response(statsRequest.postData(), {
+    headers: { 'content-type': statsRequest.headers()['content-type'] }
+  }).formData()
+  for (const [field, value] of [
+    ['entry.201292014', 'none'],
+    ['entry.1318739641', '7'],
+    ['entry.1349006741', '12'],
+    ['entry.1128643750', '1'],
+    ['entry.1229474373', '1'],
+    ['entry.576715559', '0'],
+    ['entry.689694239', '0'],
+    ['entry.1729333413', '0']
+  ]) {
+    expect(statsForm.get(field), field).toBe(value)
+  }
 
   const awardScore = page.getByRole('row').filter({
     has: page.getByRole('rowheader', { name: 'Reputation Awards', exact: true })
