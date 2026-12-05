@@ -34,16 +34,15 @@ import { defineComponent, PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import toNumber from '@brdgm/brdgm-commons/src/util/form/toNumber'
 import postGameStats from '@brdgm/brdgm-commons/src/util/stats/postGameStats'
-import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 import { version } from '@/../package.json'
 import Player from '@/services/enum/Player'
-import Flower from '@/services/enum/Flower'
 import Action from '@/services/enum/Action'
 import WindowStates, { TOP_FLOOR } from '@/services/WindowStates'
 import { MAX_ROUND } from '@/services/RouteCalculator'
 import NavigationState from '@/util/NavigationState'
 import getWindowPaneVP from '@/util/getWindowPaneVP'
 import getFinalScore, { FinalScore, FinalScoreResult } from '@/util/getFinalScore'
+import getAdditionalGameStats from '@/util/getAdditionalGameStats'
 
 type ScoreCategory = Exclude<keyof FinalScore, 'total'>
 
@@ -143,7 +142,7 @@ export default defineComponent({
         botDeliveryVP: getBotActionVP(allTurns, Action.DELIVERY),
         playerBillboardsWon: this.amount.billboardsWon.filter(p => p == Player.PLAYER).length,
         botBillboardsWon: this.amount.billboardsWon.filter(p => p == Player.BOT).length,
-        playerFloricultureSteps: getAllEnumValues(Flower).reduce((sum, flower) => sum + toNumber(this.amount.playerFloricultureSteps[flower]), 0),
+        ...getAdditionalGameStats(this.amount, windowStates, this.state.gameStartedAt, Date.now()),
         playerExtensionSmall: toNumber(this.amount.playerGardenExtensionsSmall),
         playerExtensionLarge: toNumber(this.amount.playerGardenExtensionsLarge),
         ...getTurnsPerRound(allTurns, Player.PLAYER, 'playerTurnsRound'),
@@ -151,9 +150,9 @@ export default defineComponent({
         ...getTurnsPerRound(allTurns, Player.BOT, 'botTurnsRound'),
         botTurnsTotal: getTurns(allTurns, Player.BOT),
         ...getDeliveriesPerFloor(windowStates, Player.PLAYER, 'playerDeliveriesFloor'),
-        playerDeliveryCount: windowStates.getTotalDeliveriesByPlayer(Player.PLAYER),
+        playerDeliveriesTotal: windowStates.getTotalDeliveriesByPlayer(Player.PLAYER),
         ...getDeliveriesPerFloor(windowStates, Player.BOT, 'botDeliveriesFloor'),
-        botDeliveryCount: windowStates.getTotalDeliveriesByPlayer(Player.BOT),
+        botDeliveriesTotal: windowStates.getTotalDeliveriesByPlayer(Player.BOT),
         marketTotalPrice: this.navigationState.marketPrices.getTotalMarketPrice()
       }
       postGameStats(stats,

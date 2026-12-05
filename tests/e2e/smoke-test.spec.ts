@@ -100,6 +100,7 @@ async function playToGameEnd(page: Page) : Promise<void> {
 
 test('full game', async ({ page }) => {
   test.setTimeout(180_000)
+  await page.route('https://docs.google.com/forms/**/formResponse', route => route.fulfill({ status: 200 }))
   await page.goto('/')
   await page.getByRole('link', { name: 'Play Game' }).click()
   await page.getByRole('button', { name: 'Game Setup' }).click()
@@ -108,6 +109,14 @@ test('full game', async ({ page }) => {
   await flowerButtons.nth(1).click()
   await flowerButtons.nth(2).click()
   await page.getByRole('button', { name: 'Start Game' }).click()
+  const gameStartedAt = await page.evaluate(() => {
+    const persisted = localStorage.getItem('@brdgm/bloomworks-solo-helper.state')
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    return (JSON.parse(persisted) as State).gameStartedAt
+  })
+  expect(typeof gameStartedAt).toBe('number')
 
   // 12 seasons
   await playToGameEnd(page)
@@ -123,6 +132,14 @@ test('full game', async ({ page }) => {
   await page.getByRole('button', { name: 'End Game' }).click()
   await page.locator('#endGameModal').getByRole('button', { name: 'End Game' }).click()
   await expect(page.locator('h1')).toHaveText('Bloomworks Solo Helper')
+  const persistedAfterReset = await page.evaluate(() => {
+    const persisted = localStorage.getItem('@brdgm/bloomworks-solo-helper.state')
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    return (JSON.parse(persisted) as State).gameStartedAt
+  })
+  expect(persistedAfterReset).toBeUndefined()
 })
 
 test('smoke test', async ({ page }) => {

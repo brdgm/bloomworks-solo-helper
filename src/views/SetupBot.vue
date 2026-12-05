@@ -98,6 +98,7 @@ export default defineComponent({
         billboardMarkers: BillboardMarkers.new()
       }).toPersistence()
       this.state.rounds = []
+      this.state.gameStartedAt = Date.now()
       void this.$router.push('/round/1/start')
     }
   }

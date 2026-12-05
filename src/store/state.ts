@@ -19,7 +19,8 @@ export const useStateStore = defineStore(`${name}.state`, {
         playerColor: PlayerColor.WHITE,
         botColor: PlayerColor.DARK_BLUE
       },
-      rounds: []
+      rounds: [],
+      gameStartedAt: undefined
     } as State
   },
   actions: {
@@ -29,6 +30,7 @@ export const useStateStore = defineStore(`${name}.state`, {
       this.setup.initialBotPersistence = undefined
       this.finalScoringAmount = undefined
       this.gameStatsSend = false
+      this.gameStartedAt = undefined
     },
     /**
      * Stores the turn. Removes all later turns and rounds, so going back and changing a decision recalculates the future.
@@ -77,6 +79,7 @@ export interface State {
   rounds: Round[]
   finalScoringAmount?: FinalScoringAmount
   gameStatsSend?: boolean
+  gameStartedAt?: number
 }
 export interface Setup {
   difficultyLevel: DifficultyLevel
