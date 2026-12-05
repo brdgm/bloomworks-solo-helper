@@ -1,82 +1,67 @@
 <template>
-  <div class="actionBox col" @click="showInstructions"
-      :class="{'instruction': hasInstruction, 'managedByApp': managedByApp}">
-    <slot name="action"></slot>
-    <div v-if="vp" class="vpGain">
-      <span class="text-nowrap" v-html="t('roundTurnBot.gainVP', {vp: vp})"></span><template v-if="xp">,
-      <span class="text-nowrap"><span v-html="t('roundTurnBot.gainXP')"/>
-      <FlowerIcon v-for="flower in xp" :key="flower" :flower="flower" class="xpFlowerIcon"/></span></template>
-    </div>
-    <div v-if="currentCard?.remove" class="remove"><AppIcon name="x" class="icon"/></div>
-  </div>
+  <button type="button" class="actionBox" :class="{automated, advanced: isAdvanced}" @click="showInstructions">
+    <span class="cardSide">
+      <span class="cardText">{{instructionTitle}}</span>
+    </span>
+    <span class="result">
+      <slot></slot>
+    </span>
+    <span v-if="automated" class="managedByApp">{{t('botAction.managedByApp')}}</span>
+    <span class="id">{{deckCard.card.id}}</span>
+  </button>
 
-  <ModalDialog :id="modalId" :title="instructionTitle" :scrollable="true" :size-lg="modalSizeLg">
+  <ModalDialog :id="modalId" :title="instructionTitle" :scrollable="true">
     <template #body>
       <slot name="instruction"></slot>
-      <p v-if="managedByApp" class="alert alert-secondary fst-italic" v-html="t('rules.action.managedByApp')"/>
     </template>
   </ModalDialog>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from 'vue'
+import { defineComponent, PropType, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
 import showModal from '@brdgm/brdgm-commons/src/util/modal/showModal'
-import { useI18n } from 'vue-i18n'
-import { nanoid } from 'nanoid'
-import Card from '@/services/Card'
-import AppIcon from '../structure/AppIcon.vue'
-import Flower from '@/services/enum/Flower'
-import FlowerIcon from '../structure/FlowerIcon.vue'
+import { DeckCard } from '@/services/Card'
+import DifficultyLevel from '@/services/enum/DifficultyLevel'
 
+/**
+ * Tile for Lady Pei's resolved action and the values needed to carry it out.
+ * Automated actions are shown grey, actions the player carries out on the board in a warm color.
+ * Click opens the execution instructions.
+ */
 export default defineComponent({
   name: 'ActionBox',
   components: {
-    ModalDialog,
-    AppIcon,
-    FlowerIcon
+    ModalDialog
   },
   setup() {
     const { t } = useI18n()
-    const modalId = `modal-${nanoid()}`
+    const modalId = `modal-${useId()}`
     return { t, modalId }
   },
   props: {
+    deckCard: {
+      type: Object as PropType<DeckCard>,
+      required: true
+    },
     instructionTitle: {
       type: String,
       required: true
     },
-    vp: {
-      type: Number,
-      required: false
-    },
-    xp: {
-      type: Array as PropType<Flower[]>,
-      required: false
-    },
-    managedByApp: {
+    automated: {
       type: Boolean,
-      required: false
-    },
-    modalSizeLg: {
-      type: Boolean,
-      required: false
-    },
-    currentCard: {
-      type: Object as PropType<Card>,
       required: false
     }
   },
   computed: {
-    hasInstruction() : boolean {
-      return this.$slots.instruction !== undefined
+    isAdvanced() : boolean {
+      return this.deckCard.card.level > DifficultyLevel.LEVEL_1
     }
   },
   methods: {
-    showInstructions() {
-      if (this.hasInstruction) {
-        showModal(this.modalId)
-      }
+    showInstructions() : void {
+      showModal(this.modalId)
     }
   }
 })
@@ -84,42 +69,65 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .actionBox {
+  display: flex;
+  flex-direction: column;
   position: relative;
-  background-color: #c3cce8;
-  border: 2px solid #9ca1af;
-  border-radius: 0.5rem;
-  margin-right: 1rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  padding-left: 2rem;
-  padding-right: 2rem;
-  &.managedByApp {
-    background-color: #ccc;
-    border-color: #aaa;
-  }
-  &.instruction {
-    cursor: pointer;
-    background-image: url('@/assets/icons/help-semi-transparent.webp');
-    background-repeat: no-repeat;
-    background-position: right 5px top 5px;
-    background-size: 1.25rem;
-  }
-}
-.remove {
-  position: absolute;
-  right: 8px;
-  bottom: 5px;
-  .icon {
-    width: 0.75rem;
-  }
-
-}
-.vpGain {
+  width: 100%;
+  max-width: 22rem;
+  padding: 0;
+  font: inherit;
+  color: #000;
   text-align: center;
-  margin-top: 1rem;
-  font-size: 1.5rem;
+  background-color: #fff2d6;
+  border: 2px solid #000;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  cursor: pointer;
+  background-image: url('@/assets/icons/help-semi-transparent.webp');
+  background-repeat: no-repeat;
+  background-position: right 5px top 5px;
+  background-size: 1.25rem;
+  &.advanced {
+    border-color: #ed7d31;
+  }
+  &.automated {
+    background-color: #e3e3e3;
+    color: #444;
+  }
 }
-.xpFlowerIcon {
-  width: 1.5rem;
+.cardSide {
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  text-transform: uppercase;
+  .cardText {
+    display: block;
+    flex: 1;
+    font-size: 1.1rem;
+    font-weight: bold;
+    padding: 0 1.5rem;
+  }
+}
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+  border-top: 1px dashed #999;
+}
+.managedByApp {
+  display: block;
+  font-size: 0.75rem;
+  font-style: italic;
+  margin-top: -1.25rem;
+  padding-bottom: 0.3rem;
+}
+.id {
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.1rem;
+  font-size: 0.55rem;
+  color: #666;
 }
 </style>

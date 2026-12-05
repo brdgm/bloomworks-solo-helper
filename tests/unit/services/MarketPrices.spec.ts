@@ -1,200 +1,92 @@
 import MarketPrices from '@/services/MarketPrices'
 import Flower from '@/services/enum/Flower'
 import { expect } from 'chai'
-import mockMarketPrices from '../helper/mockMarketPrices'
+import mockMarket from '../helper/mockMarket'
+
+const PRIORITY = [Flower.PURPLE, Flower.RED, Flower.ORANGE, Flower.BLUE, Flower.YELLOW]
 
 describe('services/MarketPrices', () => {
   it('new', () => {
-    const marketPrices = MarketPrices.new()
+    const market = MarketPrices.new()
 
-    expect(marketPrices.prices.length).to.eq(5)
-    marketPrices.prices.forEach(item => {
-      expect(item.price, `initial price for ${item.flower}`).to.eq(MarketPrices.STARTING_PRICE)
-      expect(item.priceSell, `initial sell price for ${item.flower}`).to.eq(MarketPrices.STARTING_PRICE - 1)
-    })
+    expect(market.prices).to.have.lengthOf(5)
+    for (const item of market.prices) {
+      expect(item, item.flower).to.include({ tokens: 6, price: 4, priceSell: 3 })
+    }
   })
 
-  it('new - contains all flowers', () => {
-    const marketPrices = MarketPrices.new()
+  it('getPrice and getSellPrice', () => {
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.RED]: 0, [Flower.BLUE]: 8, [Flower.YELLOW]: 2 }))
 
-    const flowers = marketPrices.flowerOrder
-    expect(flowers).to.include.members([Flower.RED, Flower.PURPLE, Flower.YELLOW, Flower.BLUE, Flower.ORANGE])
-  })
-
-  it('flowerOrder', () => {
-    const marketPrices = MarketPrices.fromPersistence([
-      { flower: Flower.ORANGE, price: 4 },
-      { flower: Flower.BLUE, price: 4 },
-      { flower: Flower.RED, price: 4 },
-      { flower: Flower.YELLOW, price: 4 },
-      { flower: Flower.PURPLE, price: 4 },
-    ])
-
-    expect(marketPrices.flowerOrder).to.eql([
-      Flower.ORANGE, Flower.BLUE, Flower.RED, Flower.YELLOW, Flower.PURPLE
-    ])
-  })
-
-  it('getPrice', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 5 },
-      { flower: Flower.PURPLE, price: 3 },
-      { flower: Flower.YELLOW, price: 7 },
-    ]))
-
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(5)
-    expect(marketPrices.getPrice(Flower.PURPLE)).to.eq(3)
-    expect(marketPrices.getPrice(Flower.YELLOW)).to.eq(7)
-  })
-
-  it('setPrice', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices())
-
-    marketPrices.setPrice(Flower.RED, 7)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(7)
-  })
-
-  it('setPrice - capped at max', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices())
-
-    marketPrices.setPrice(Flower.RED, 15)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(MarketPrices.MAX_PRICE)
-  })
-
-  it('setPrice - capped at min', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices())
-
-    marketPrices.setPrice(Flower.RED, -3)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(MarketPrices.MIN_PRICE)
-  })
-
-  it('priceSell - one less than price', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 6 },
-      { flower: Flower.PURPLE, price: 3 },
-    ]))
-
-    const red = marketPrices.prices.find(p => p.flower === Flower.RED)!
-    expect(red.priceSell).to.eq(5)
-    const purple = marketPrices.prices.find(p => p.flower === Flower.PURPLE)!
-    expect(purple.priceSell).to.eq(2)
-  })
-
-  it('priceSell - capped at min', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: MarketPrices.MIN_PRICE },
-    ]))
-
-    const red = marketPrices.prices.find(p => p.flower === Flower.RED)!
-    expect(red.priceSell).to.eq(MarketPrices.MIN_PRICE)
+    expect(market.getPrice(Flower.RED)).to.eq(12)
+    expect(market.getSellPrice(Flower.RED)).to.eq(10)
+    expect(market.getPrice(Flower.BLUE)).to.eq(2)
+    expect(market.getSellPrice(Flower.BLUE)).to.eq(1)
+    expect(market.getPrice(Flower.YELLOW)).to.eq(8)
+    expect(market.getSellPrice(Flower.YELLOW)).to.eq(7)
   })
 
   it('getMostExpensiveFlower', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 5 },
-      { flower: Flower.PURPLE, price: 8 },
-      { flower: Flower.YELLOW, price: 3 },
-    ]))
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.BLUE]: 3 }))
 
-    expect(marketPrices.getMostExpensiveFlower()).to.eq(Flower.PURPLE)
+    expect(market.getMostExpensiveFlower(PRIORITY)).to.eq(Flower.BLUE)
   })
 
-  it('getMostExpensiveFlower - tied, first in order wins', () => {
-    const marketPrices = MarketPrices.fromPersistence([
-      { flower: Flower.ORANGE, price: 6 },
-      { flower: Flower.BLUE, price: 6 },
-      { flower: Flower.RED, price: 4 },
-      { flower: Flower.YELLOW, price: 6 },
-      { flower: Flower.PURPLE, price: 4 },
-    ])
+  it('getMostExpensiveFlower tie uses priority', () => {
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.BLUE]: 3, [Flower.RED]: 3 }))
 
-    expect(marketPrices.getMostExpensiveFlower()).to.eq(Flower.ORANGE)
+    expect(market.getMostExpensiveFlower(PRIORITY)).to.eq(Flower.RED)
   })
 
-  it('getCheapestFlower', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 5 },
-      { flower: Flower.PURPLE, price: 2 },
-      { flower: Flower.YELLOW, price: 7 },
-    ]))
+  it('sortByPrice', () => {
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.YELLOW]: 2, [Flower.BLUE]: 4 }))
 
-    expect(marketPrices.getCheapestFlower()).to.eq(Flower.PURPLE)
+    expect(market.sortByPrice([Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.YELLOW, Flower.PURPLE], PRIORITY))
+        .to.eql([Flower.YELLOW, Flower.YELLOW, Flower.BLUE, Flower.PURPLE, Flower.ORANGE])
   })
 
-  it('getCheapestFlower - tied, first in order wins', () => {
-    const marketPrices = MarketPrices.fromPersistence([
-      { flower: Flower.ORANGE, price: 6 },
-      { flower: Flower.BLUE, price: 3 },
-      { flower: Flower.RED, price: 3 },
-      { flower: Flower.YELLOW, price: 5 },
-      { flower: Flower.PURPLE, price: 3 },
-    ])
+  it('addToken', () => {
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.BLUE]: 7, [Flower.RED]: 8 }))
 
-    expect(marketPrices.getCheapestFlower()).to.eq(Flower.BLUE)
+    expect(market.addToken(Flower.ORANGE)).to.eq(3)
+    expect(market.getTokens(Flower.ORANGE)).to.eq(7)
+    expect(market.addToken(Flower.BLUE)).to.eq(2)
+    expect(market.getTokens(Flower.BLUE)).to.eq(8)
+    expect(market.addToken(Flower.RED)).to.be.undefined
+    expect(market.getTokens(Flower.RED)).to.eq(8)
   })
 
-  it('increase', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 5 },
-    ]))
+  it('removeToken', () => {
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.RED]: 0 }))
 
-    marketPrices.increase(Flower.RED)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(6)
+    expect(market.removeToken(Flower.ORANGE)).to.be.true
+    expect(market.getTokens(Flower.ORANGE)).to.eq(5)
+    expect(market.removeToken(Flower.RED)).to.be.false
+    expect(market.getTokens(Flower.RED)).to.eq(0)
   })
 
-  it('increase - capped at max', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: MarketPrices.MAX_PRICE },
-    ]))
+  it('setTokens clamped', () => {
+    const market = MarketPrices.new()
 
-    marketPrices.increase(Flower.RED)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(MarketPrices.MAX_PRICE)
-  })
+    market.setTokens(Flower.RED, 12)
+    market.setTokens(Flower.BLUE, -2)
 
-  it('decrease', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 5 },
-    ]))
-
-    marketPrices.decrease(Flower.RED)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(4)
-  })
-
-  it('decrease - capped at min', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: MarketPrices.MIN_PRICE },
-    ]))
-
-    marketPrices.decrease(Flower.RED)
-    expect(marketPrices.getPrice(Flower.RED)).to.eq(MarketPrices.MIN_PRICE)
+    expect(market.getTokens(Flower.RED)).to.eq(8)
+    expect(market.getTokens(Flower.BLUE)).to.eq(0)
   })
 
   it('getTotalMarketPrice', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices([
-      { flower: Flower.RED, price: 5 },
-      { flower: Flower.PURPLE, price: 3 },
-      { flower: Flower.YELLOW, price: 7 },
-      { flower: Flower.BLUE, price: 2 },
-      { flower: Flower.ORANGE, price: 6 },
-    ]))
+    const market = MarketPrices.fromPersistence(mockMarket({ [Flower.RED]: 0 }))
 
-    expect(marketPrices.getTotalMarketPrice()).to.eq(23)
+    expect(market.getTotalMarketPrice()).to.eq(4 * 4 + 12)
   })
 
-  it('getTotalMarketPrice - all starting price', () => {
-    const marketPrices = MarketPrices.fromPersistence(mockMarketPrices())
+  it('persistence', () => {
+    const persistence = mockMarket({ [Flower.RED]: 2 })
+    const market = MarketPrices.fromPersistence(persistence)
+    market.addToken(Flower.BLUE)
 
-    expect(marketPrices.getTotalMarketPrice()).to.eq(5 * MarketPrices.STARTING_PRICE)
-  })
-
-  it('toPersistence/fromPersistence', () => {
-    const marketPrices = MarketPrices.new()
-    marketPrices.setPrice(Flower.RED, marketPrices.getPrice(Flower.RED) + 1)
-    marketPrices.setPrice(Flower.BLUE, marketPrices.getPrice(Flower.BLUE) - 1)
-
-    const restored = MarketPrices.fromPersistence(marketPrices.toPersistence())
-    expect(restored.getPrice(Flower.RED)).to.eq(marketPrices.getPrice(Flower.RED))
-    expect(restored.getPrice(Flower.BLUE)).to.eq(marketPrices.getPrice(Flower.BLUE))
-    expect(restored.flowerOrder).to.eql(marketPrices.flowerOrder)
+    expect(market.toPersistence()).to.eql(mockMarket({ [Flower.RED]: 2, [Flower.BLUE]: 7 }))
+    expect(persistence).to.eql(mockMarket({ [Flower.RED]: 2 }))
   })
 })

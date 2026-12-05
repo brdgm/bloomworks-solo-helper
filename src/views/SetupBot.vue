@@ -4,43 +4,32 @@
   <div class="mt-3 instructions">
     <p v-html="t('setupBot.instructions.intro')"></p>
     <ol>
-      <li v-html="t('setupBot.instructions.botUnusedComponents')"></li>
+      <li v-html="t('setupBot.instructions.managedByApp')"></li>
+      <li v-html="t('setupBot.instructions.ladyPei')"></li>
       <li v-html="t('setupBot.instructions.firstPlayer')"></li>
-      <li v-html="t('setupBot.instructions.startingMoney', {startingMoney})"></li>
       <li>
         <span v-html="t('setupBot.instructions.chooseSetupCard')"></span>
         <DistinctFlowerSelection v-model="playerFlowers"/>
       </li>
-      <li v-html="t('setupBot.instructions.marketPricesManaged')"></li>
+      <li v-if="hasJob" v-html="t('setupBot.instructions.startingMoneyJob')"></li>
+      <li v-else v-html="t('setupBot.instructions.startingMoneyNoJob')"></li>
     </ol>
-    <p v-html="t('setupBot.instructions.botComponentsNotRequired')"/>
   </div>
 
-  <div class="row">
-    
+  <p v-if="hasJobSetupEffect" class="alert alert-warning" v-html="t(`jobReminder.setup.${job}`)"></p>
+
+  <div class="alert alert-info">
+    <h5>{{t('setupBot.soloModeRules.title')}}</h5>
+    <ul class="mb-0">
+      <li v-html="t('setupBot.soloModeRules.turnStructure')"/>
+      <li v-html="t('setupBot.soloModeRules.passing')"/>
+      <li v-html="t('setupBot.soloModeRules.milestones')"/>
+      <li v-html="t('setupBot.soloModeRules.noBonuses')"/>
+      <li v-html="t('setupBot.soloModeRules.noScoring')"/>
+    </ul>
   </div>
 
-  <div class="row">
-    <div class="col">
-       <div class="alert alert-info">
-          <h5>{{t('setupBot.soloModeRules.title')}}</h5>
-          <ul>
-            <li v-html="t('setupBot.soloModeRules.turnStructure')"/>
-            <li v-html="t('setupBot.soloModeRules.excessActions')"/>
-            <li v-html="t('setupBot.soloModeRules.milestones')"/>
-            <li v-html="t('setupBot.soloModeRules.noBonuses')"/>
-            <li v-html="t('setupBot.soloModeRules.actionBoxTypes')"/>
-            <li v-html="t('setupBot.soloModeRules.clickForDetails')"/>
-          </ul>
-       </div>
-    </div>
-  </div>
-
-  <div class="row" v-if="!isPlayerFlowerSelectionValid">
-    <div class="col">
-       <p v-if="!isPlayerFlowerSelectionValid" class="alert alert-warning" v-html="t('setupBot.playerFlowerSelection.validationHint')"></p>
-    </div>
-  </div>
+  <p v-if="!isPlayerFlowerSelectionValid" class="alert alert-warning" v-html="t('setupBot.playerFlowerSelection.validationHint')"></p>
 
   <button class="btn btn-primary btn-lg" @click="startGame()" :disabled="!isPlayerFlowerSelectionValid">
     {{t('action.startGame')}}
@@ -54,16 +43,17 @@ import { defineComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FooterButtons from '@/components/structure/FooterButtons.vue'
 import { useStateStore } from '@/store/state'
-import BotMode from '@/services/enum/BotMode'
-import MarketPrices from '@/services/MarketPrices'
 import Flower from '@/services/enum/Flower'
-import Season from '@/services/enum/Season'
+import Job from '@/services/enum/Job'
+import Jobs from '@/services/Jobs'
 import DistinctFlowerSelection from '@/components/setup/DistinctFlowerSelection.vue'
 import BotGarden from '@/services/BotGarden'
 import CardDeck from '@/services/CardDeck'
 import BotPersistenceWrapper from '@/services/BotPersistenceWrapper'
 import WindowStates from '@/services/WindowStates'
-import BillboardMarkers from '@/services/BillboardMarkers'
+import ReputationAwardTokens from '@/services/ReputationAwardTokens'
+import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
+import { shuffle } from 'lodash'
 
 export default defineComponent({
   name: 'SetupBot',
@@ -85,28 +75,32 @@ export default defineComponent({
     isPlayerFlowerSelectionValid() : boolean {
       return this.playerFlowers.length >= 3 && this.playerFlowers.length <= 4
     },
-    startingMoney() : number {
-      if (this.state.setup.botMode == BotMode.ADVANCED) {
-        return 6
-      }
-      return 8
+    job() : Job|undefined {
+      return this.state.setup.job
     },
-    flowerOrder() : Flower[] {
-      const marketPrices = this.state.setup.initialMarketPrices ? MarketPrices.fromPersistence(this.state.setup.initialMarketPrices) : MarketPrices.new()
-      return marketPrices.flowerOrder
+    hasJob() : boolean {
+      return this.job !== undefined
+    },
+    hasJobSetupEffect() : boolean {
+      return Jobs.get(this.job)?.setupEffect ?? false
     }
   },
   methods: {
     startGame() : void {
-      this.state.setup.initialBotPersistence = new BotPersistenceWrapper(
-        CardDeck.new(),
-        BotGarden.new(this.playerFlowers, this.flowerOrder),
-        [],
-        WindowStates.new(),
-        BillboardMarkers.new()
-      ).toPersistence()
-      this.state.storeRound({round:1, year:1, season:Season.AUTUMN, turns:[]})
-      this.$router.push('/round/1/start')
+      const priority = shuffle(getAllEnumValues(Flower))
+      this.state.setup.initialBotPersistence = new BotPersistenceWrapper({
+        cardDeck: CardDeck.new(this.state.setup.difficultyLevel),
+        passCardCount: 0,
+        priority,
+        vp: 0,
+        garden: BotGarden.new(this.playerFlowers),
+        claimedMilestones: [],
+        windowStates: WindowStates.new(),
+        reputationAwardTokens: ReputationAwardTokens.new()
+      }).toPersistence()
+      this.state.rounds = []
+      this.state.gameStartedAt = Date.now()
+      void this.$router.push('/round/1/start')
     }
   }
 })
@@ -118,8 +112,5 @@ export default defineComponent({
   ol > li {
     margin-top: 0.5rem;
   }
-}
-.flowerIcon {
-  margin-left: 0.25rem;
 }
 </style>

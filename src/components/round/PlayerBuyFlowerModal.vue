@@ -10,8 +10,8 @@
         </button>
       </div>
       <div>
-        {{t('roundTurnPlayer.buyFlower.numberOfFlowers')}}<br/>
-        <NumberInput v-model="buyFlowerCount" :min="1" :max="20" class="numberInput"/>
+        <label for="buyFlowerCount">{{t('roundTurnPlayer.buyFlower.numberOfFlowers')}}</label><br/>
+        <NumberInput id="buyFlowerCount" v-model="buyFlowerCount" :min="1" :max="20" class="numberInput"/>
       </div>
       <div class="mt-3">
         <span>{{t('roundTurnPlayer.buyFlower.totalCost')}}</span>
@@ -19,17 +19,19 @@
       </div>
     </template>
     <template #footer>
-      <button class="btn btn-primary" :disabled="!buyFlowerType || !buyFlowerCount" @click="buyFlower()" data-bs-dismiss="modal">{{t('action.ok')}}</button>
-      <button class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
+      <button type="button" class="btn btn-primary" :disabled="!buyFlowerType || !buyFlowerCount" @click="buyFlower()" data-bs-dismiss="modal">{{t('action.ok')}}</button>
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
     </template>
   </ModalDialog>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType, ref } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
 import NumberInput from '@brdgm/brdgm-commons/src/components/form/NumberInput.vue'
+import toNumber from '@brdgm/brdgm-commons/src/util/form/toNumber'
+import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 import FlowerIcon from '@/components/structure/FlowerIcon.vue'
 import Flower from '@/services/enum/Flower'
 import MarketPrices from '@/services/MarketPrices'
@@ -48,30 +50,35 @@ export default defineComponent({
       required: true
     }
   },
-  emits: ['next'],
+  emits: {
+    next: () => true
+  },
   setup() {
     const { t } = useI18n()
-    const buyFlowerType = ref(undefined as Flower|undefined)
-    const buyFlowerCount = ref(1)
-    return { t, buyFlowerType, buyFlowerCount }
+    return { t }
+  },
+  data() {
+    return {
+      buyFlowerType: undefined as Flower|undefined,
+      buyFlowerCount: 1 as number|undefined
+    }
   },
   computed: {
     allFlowers() : Flower[] {
-      return this.marketPrices.flowerOrder
+      return getAllEnumValues(Flower)
     },
     buyFlowerTotalCost() : number {
       if (!this.buyFlowerType) {
         return 0
       }
-      const price = this.marketPrices.getPrice(this.buyFlowerType)
-      return getBuyFlowerCost(price, this.buyFlowerCount)
+      return getBuyFlowerCost(this.marketPrices.getTokens(this.buyFlowerType), toNumber(this.buyFlowerCount))
     }
   },
   methods: {
     buyFlower() : void {
-      if (this.buyFlowerType && this.buyFlowerCount) {
-        const newPrice = this.marketPrices.getPrice(this.buyFlowerType) + this.buyFlowerCount
-        this.marketPrices.setPrice(this.buyFlowerType, newPrice)
+      const count = toNumber(this.buyFlowerCount)
+      if (this.buyFlowerType && count > 0) {
+        this.marketPrices.setTokens(this.buyFlowerType, this.marketPrices.getTokens(this.buyFlowerType) - count)
         this.$emit('next')
       }
     }

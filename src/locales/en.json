@@ -1,14 +1,9 @@
 {
   "gameTitle": "Bloomworks",
-  "soloBoardOverview": {
-    "title": "Solo Board Overview",
-    "playerTurns": "Player Turns",
-    "botCards": "Pei Draws"
-  },
   "home": {
     "title": "Bloomworks Solo Helper",
     "play1": "Play <a href='https://boardgamegeek.com/boardgame/462920/bloomworks' target='_blank' rel='noopener'><b>Bloomworks</b></a> against Lady Pei, the solo opponent.",
-    "play2": "This application replaces the Automa cards, the Solo Board, manages the market prices and Lady Pei's garden and guides you through the game flow.",
+    "play2": "This application replaces Lady Pei's deck and board, resolves her actions, tracks her garden, the flower market and windows, and guides you through the game and final scoring.",
     "feedback": "Discussion and Feedback:"
   },
   "setup": {
@@ -18,55 +13,99 @@
       "description": "Arrange the <b>season tiles</b> on the milestone board in this order:",
       "randomize": "Randomize"
     },
-    "botMode": {
-      "title": "Solo Mode",
-      "base": "Base Mode (without Player Power)",
-      "advanced": "Advanced Mode (with Player Power)",
-      "advancedNote": "Choose any Player Power you wish to play. See if you can beat Lady Pei with every character!"
-    },
     "playerColors": {
       "title": "Player Colors",
       "playerColor": "Your Color",
       "botColor": "Lady Pei's Color"
+    },
+    "difficultyLevel": {
+      "title": "Difficulty Level",
+      "easy": "Easy",
+      "hard": "Hard"
+    },
+    "job": {
+      "title": "Job",
+      "select": "Choose your job:",
+      "noJob": "No Job (“No Jobs” variant)"
+    }
+  },
+  "difficultyLevel": {
+    "1": "Level 1: Starting cards",
+    "2": "Level 2: + Sale and Plant cards",
+    "3": "Level 3: + Window Box and Plant cards",
+    "4": "Level 4: + Tempus Fugit and Plant cards",
+    "5": "Level 5: + Tempus Fugit card"
+  },
+  "job": {
+    "star": "Star",
+    "window-washer": "Window Washer",
+    "bartender": "Bartender",
+    "wedding-planner": "Wedding Planner",
+    "dj": "DJ",
+    "stock-trader": "Stock Trader",
+    "yoga-teacher": "Yoga Teacher",
+    "dentist": "Dentist",
+    "magician": "Magician",
+    "gallerist": "Gallerist",
+    "nutritionist": "Nutritionist",
+    "bike-messenger": "Bike Messenger",
+    "silverspoon": "Silverspoon"
+  },
+  "jobReminder": {
+    "setup": {
+      "bartender": "<b>Bartender</b>: Before the job draft starts: randomly draw 1 additional level-1 Neighbor and 1 additional level-2 Neighbor."
+    },
+    "jobPhase": {
+      "dj": "You may force 1 flower counterclockwise.",
+      "stock-trader": "If your job card was turned sideways, turn it right side up now.",
+      "yoga-teacher": "If the garden season matching the current season has at least 1 empty space that is not a pot, gain $2.",
+      "dentist": "You may uproot 1 flower from the garden season matching the current season (not from a pot).",
+      "magician": "If your job card was turned sideways, turn it right side up now.",
+      "gallerist": "Return any flower on your job card to your vase. Then you may place 1 flower you harvested this round from your vase onto the card. If you do, gain $2."
     }
   },
   "setupBot": {
     "title": "Game Setup",
     "instructions": {
       "intro": "Set up a complete two-player game, with the following changes:",
-      "botUnusedComponents": "Your opponent, Lady Pei, doesn't receive any starting money. Her garden is managed by the application.",
-      "firstPlayer": "You are always the first player.",
-      "startingMoney": "You receive <b>${startingMoney}</b> as starting money.",
-      "chooseSetupCard": "Draw three Setup cards. Choose your Setup card and place the flowers shown into their matching seasons in your garden. Then choose one flower from any family to add to your garden in the Autumn.",
-      "marketPricesManaged": "The flower market prices are managed by this application. Whenever you do an action that affects prices (buying, selling) the price needs to be adjusted in the application. You can do that by clicking on the related price row in the sidebar of the application.",
-      "botComponentsNotRequired": "The Automa card deck and the solo board are not required. You can keep the solo board nearby for reference if you like."
+      "managedByApp": "The <b>flower market</b> and the <b>passing track</b> are managed by the app - you do not need to set them up. You buy and sell flowers in the app.",
+      "ladyPei": "Lady Pei doesn't receive any starting money, never uses pots and does not place any player tokens on the Floriculture board. Her deck, her board, her garden and garden extensions are managed by the app - you only need her <b>player tokens</b>.",
+      "firstPlayer": "You are the first player in the first round. The app tracks the starting player, who alternates each round.",
+      "chooseSetupCard": "Draw two Setup cards. Choose your Setup card and place the flowers shown into their matching seasons in your garden. Then choose one flower from any family to add to your garden in the Autumn as usual.",
+      "startingMoneyJob": "Take the starting money shown on your job card.",
+      "startingMoneyNoJob": "You start with <b>$6</b>."
     },
     "playerFlowerSelection": {
-      "description": "Select the 3 or 4 <b>flower colors</b> you planted in your garden.",
-      "flowerPriorityNote": "The order of flowers reflects Lady Pei's flower priority.",
+      "description": "Select the 3 or 4 <b>flower colors</b> you planted in your garden. Lady Pei's starting garden is set up by the app.",
       "validationHint": "Please select the flower colors you planted in your garden."
     },
     "soloModeRules": {
       "title": "Solo Mode Rules",
-      "turnStructure": "The turn structure in a solo game is different: You take all of your actions of a Season at once, and then Lady Pei executes her actions. The more actions you are taking, the more actions Lady Pei will execute.",
-      "excessActions": "If you take more than 5 actions in a season, Lady Pei will \"discard\" three cards from her internal solo deck for each of your action beyond 5. This will let her claim Milestones sooner.",
-      "milestones": "When Lady Pei claims a milestone (as displayed by the application, this can even happen during your own turns), put one of her marker to the highest available point value. She doesn't need to fulfill the conditions.",
-      "noBonuses": "In general, Lady Pei does not receive the bonuses displayed on the window tiles when delivering, and does not interact with neighbors.",
-      "actionBoxTypes": "When Lady Pei executes her actions, some are displayed in a grey box, and some in a blue box. The actions with grey boxes are executed automatically by the application and shown only for information. For the blue boxes, you have to execute the action for her and follow the instructions.",
-      "clickForDetails": "You can click on each action box to see rules details."
+      "turnStructure": "Each time you complete your turn, Lady Pei takes a turn by drawing a card - until she has passed.",
+      "passing": "Lady Pei passes when she draws her third card with a PASS banner in a season.",
+      "milestones": "When Lady Pei runs out of cards, she claims a milestone - the app tells you which one.",
+      "noBonuses": "Lady Pei does not receive any additional VP, expertise, or bonuses from the windows.",
+      "noScoring": "Lady Pei scores no VP from floriculture tracks, garden extensions, boosts or money."
     }
+  },
+  "roundStart": {
+    "title": "{season} Year {year}",
+    "startPlayer": "First player this season: <b>{player}</b>",
+    "harvest": "<b>Harvest phase:</b> Harvest your garden season matching the current season.",
+    "jobPhase": "<b>Job phase:</b> {reminder}"
   },
   "roundTurnPlayer": {
     "selectAction": "Select your action:",
     "makeDelivery": "Make Delivery",
-    "deliveredToFloor": "Delivered to Floor {floor}",
+    "deliveryCompleted": "Delivered to:",
+    "finishDeliveryTurn": "Click Next to finish your turn.",
     "otherAction": "Other Action",
+    "botPassed": "Lady Pei has passed.",
     "passConfirm": "Do you really want to pass?",
     "sellFlower": {
       "title": "Sell Flowers:",
-      "selectedFlowers": "Selected Flowers:",
       "sellRevenue": "Sell Revenue:",
-      "passingBonus": "Passing Bonus:",
+      "passingMoney": "Passing Money:",
       "totalRevenue": "Total Revenue:"
     },
     "buyFlower": {
@@ -75,48 +114,156 @@
       "numberOfFlowers": "Number of Flowers:",
       "totalCost": "Total Cost:"
     },
-    "passInfo": {
-      "nextTurn": "Pass next turn",
-      "billboard": "M{floor}"
-    },
     "playerMakeDelivery": {
       "floor": "Floor {floor}",
       "deliverHere": "Deliver here",
+      "blocked": "Blocked",
+      "empty": "Empty",
       "selectFlowersTitle": "Select Flowers",
-      "selectFlowers": "Select {count} flower for this window: | Select {count} flowers for this window:"
+      "selectFlowers": "Select {count} flower for this window: | Select {count} flowers for this window:",
+      "arrangementNotAvailable": "The flower arrangement must be different from any other flower arrangement on the same floor.",
+      "rewardsTitle": "Delivery Rewards",
+      "scoreVP": "Score <b>{vp} VP</b> (flowers and windowpane).",
+      "gainExpertise": "Gain 1 expertise for each color:",
+      "gainWindowBonus": "Gain the optional window bonus.",
+      "secondDelivery": "<b>Bike Messenger:</b> You may make a 2nd delivery in this action. Then group all flowers delivered into pairs ($1 each) and single flowers (1 VP each).",
+      "finishDelivery": "Done Delivering"
     }
   },
-  "roundTurnBot": {
-    "bonusActions": "Bonus Actions",
-    "gainVP": "<b>{vp} VP</B>",
-    "gainXP": "XP: "
+  "roundTurnBotMilestone": {
+    "title": "Milestone",
+    "runningOutOfCards": "Lady Pei ran out of cards and claims a milestone.",
+    "claimMilestone": "Place one of Lady Pei's player tokens in the highest-scoring available space of the <b>floor {floor}</b> milestone."
   },
-  "roundStart": {
-    "title": "{season} Year {year}",
-    "harvest": "Harvest your garden."
+  "peiCard": {
+    "pass": "Pass",
+    "floor": "Floor {floor}",
+    "action": {
+      "plant": "Plant",
+      "plantCount": "Plant {count}",
+      "window-box": "Window Box",
+      "delivery": "Deliver",
+      "sale": "Sale",
+      "price-hike": "Price Hike",
+      "no-action": "No Action",
+      "tempus-fugit": "Tempus Fugit"
+    },
+    "floorSelection": {
+      "discard": "Floor ?",
+      "discard-plus-1": "Floor ?+1",
+      "max-vp": "Max VP"
+    },
+    "windowSelection": {
+      "l": "L",
+      "m": "M",
+      "r": "R"
+    }
+  },
+  "botAction": {
+    "managedByApp": "Managed by the app",
+    "vp": "+{vp} VP",
+    "noAction": "No action",
+    "pass": "Lady Pei passes.",
+    "window": {
+      "floorWindow": "Floor {floor}, {window} window",
+      "topFloor": "Floor {floor}",
+      "l": "left",
+      "m": "middle",
+      "r": "right"
+    },
+    "plant": {
+      "planted": "planted in {season}",
+      "extension": {
+        "large": "Lady Pei adds a <b>large garden extension</b> to {season}.",
+        "small": "Lady Pei adds a <b>small garden extension</b> to {season}."
+      }
+    },
+    "window-box": {
+      "instructionTopLeft": "Place these flowers from the supply in the window box, and one of Lady Pei's player tokens in the <b>top left</b> space of the window.",
+      "instructionTopRight": "Place these flowers from the supply in the window box, and one of Lady Pei's player tokens in the <b>top right</b> space of the window."
+    },
+    "delivery": {
+      "instruction": "Place one of Lady Pei's player tokens on the highlighted pane of the window.",
+      "reputationAward": "Also place one of Lady Pei's player tokens on the <b>reputation award of floor {floor}</b>.",
+      "reputationAwardTarget": "Reputation award: floor {floor}"
+    },
+    "price-hike": {
+      "pricesIncreased": "Prices increased:",
+      "noWindowBox": "No window box found - Lady Pei does nothing with this action."
+    },
+    "tempus-fugit": {
+      "discarded": "3 cards discarded"
+    }
+  },
+  "botWindowPlacement": {
+    "marker": "Place Lady Pei's player token here",
+    "flowers": "Place these flowers from the supply in the window box"
+  },
+  "rules": {
+    "general": {
+      "floors": "<b>Floors:</b> Whenever a card has a <b>?</b> symbol, use the Floor number of the card on top of the discard pile. When the card has <b>?+1</b>, use that Floor number +1 (Max 5). If there are no cards in her discard she chooses Floor 1.",
+      "marketManagedByApp": "The flower market is managed by the app.",
+      "noBoardAction": "You do not need to move any flowers or player tokens on the physical boards. Continue with <b>Next</b>.",
+      "scoringManagedByApp": "The app has already recorded Lady Pei's VP. Do not move a score token or collect any additional VP, expertise, or window bonuses for her."
+    },
+    "action": {
+      "plant": {
+        "title": "Plant",
+        "managedByApp": "The app has already updated Lady Pei's garden, any garden extensions and the flower market."
+      },
+      "window-box": {
+        "title": "Window Box"
+      },
+      "delivery": {
+        "title": "Delivery",
+        "noFlowers": "The flowers shown identify the window's existing arrangement. Do not add or remove any flower tokens."
+      },
+      "sale": {
+        "title": "Sale",
+        "managedByApp": "The app has already updated the flower market and recorded Lady Pei's VP."
+      },
+      "price-hike": {
+        "title": "Price Hike"
+      },
+      "no-action": {
+        "title": "No Action",
+        "text": "Lady Pei takes no action this turn."
+      },
+      "tempus-fugit": {
+        "title": "Tempus Fugit",
+        "managedByApp": "The app has already discarded three cards and handled any reshuffle. If a milestone token needs placing, a separate screen gives you the instructions."
+      }
+    },
+    "pass": {
+      "title": "Passing",
+      "managedByApp": "Lady Pei has passed. The app has already updated her pass track, deck and the passing track. She does not collect money for passing."
+    }
   },
   "endOfGameAmounts": {
     "title": "End of Game Amounts",
+    "windowpanesFilled": "All windowpanes on the apartment board are filled - the game ends.",
     "vp": {
       "title": "VP",
       "scoreTrack": "Score Track VP",
-      "milestones": "Milestones VP"
+      "milestones": "Milestones VP",
+      "botMilestoneFloors": "Floors: {floors}"
     },
     "floricultureSteps": {
       "title": "Floriculture Steps"
     },
-    "billboards": {
-      "title": "Billboards",
-      "scoreInstructions": "For each billboard, enter the VP of the player, even if won by Lady Pei. Lady Pei will score the player's VP in that case.",
-      "score": "Floor {floor} VP",
-      "wonBy": "Won by:",
-      "tied": "Tied"
+    "reputationAwards": {
+      "title": "Reputation Awards",
+      "floor": "Floor {floor}",
+      "playerVP": "Your VP",
+      "botVP": "Lady Pei VP",
+      "majority": "Most Tokens",
+      "tied": "Tied / Nobody"
     },
     "playerStatus": {
       "title": "Player Status",
       "gardenExtensionsSmall": "Number of Small Extensions",
       "gardenExtensionsLarge": "Number of Large Extensions",
-      "sprays": "Number of Sprays",
+      "boosts": "Number of Boosts",
       "leftoverMoney": "Leftover Money ($)"
     }
   },
@@ -126,23 +273,35 @@
       "title": "VP",
       "scoreTrack": "Score Track",
       "milestones": "Milestones",
-      "billboards": "Billboards",
+      "reputationAwards": "Reputation Awards",
       "floriculture": "Floriculture",
-      "extensions": "Extensions",
+      "extensions": "Garden Extensions",
       "leftoverResources": "Leftover Resources",
       "total": "Total"
-    }
-  },
-  "botClaimMilestones": {
-    "botClaim": "Lady Pei claims a milestone:",
-    "fifthFloor": "Fifth Floor"
+    },
+    "tie": "Tie: The player who does not hold the first player tile wins - <b>{player}</b>.",
+    "difficultyLevel": "Difficulty Level: {level}"
   },
   "sideBar": {
     "year": "Y{year}",
+    "startPlayer": "First: {player}",
     "marketPrice": {
-      "title": "Market Price",
-      "decrease": "Decrease",
-      "increase": "Increase"
+      "title": "Flower Market",
+      "adjust": "Adjust",
+      "description": "Apply bonuses that affect the flower market. Changes take effect immediately.",
+      "buyPrice": "Buy",
+      "sellPrice": "Sell",
+      "increase": "Increase price",
+      "decrease": "Decrease price",
+      "buy": "Buy",
+      "sell": "Sell"
+    },
+    "bot": {
+      "vp": "{vp} VP",
+      "pass": "Pass",
+      "passTrack": "PASS cards drawn this season",
+      "passProgress": "PASS cards drawn: {count} of {limit}",
+      "cardsRemaining": "Cards remaining: {count}"
     }
   },
   "player": {
@@ -154,82 +313,6 @@
     "winter": "Winter",
     "spring": "Spring",
     "summer": "Summer"
-  },
-  "windowSelection": {
-    "l": "left",
-    "r": "right"
-  },
-  "playerPower": {
-    "barber": "Barber",
-    "barista": "Barista",
-    "bartender": "Bartender",
-    "construction-worker": "Construction Worker",
-    "courier": "Courier",
-    "day-trader": "Day Trader",
-    "dog-walker": "Dog Walker",
-    "foreman": "Foreman",
-    "grocer": "Grocer",
-    "influencer": "Influencer",
-    "interior-decorator": "Interior Decorator",
-    "kindergarten-teacher": "Kindergarten Teacher",
-    "mover": "Mover",
-    "painter": "Painter",
-    "scientist": "Scientist",
-    "student": "Student",
-    "window-washer": "Window Washer",
-    "yoga-instructor": "Yoga Instructor"
-  },
-  "rules": {
-    "action": {
-      "managedByApp": "This action is managed by the application.",
-      "billboard": {
-        "title": "Billboard",
-        "instruction": "Add a Player Token for Lady Pei on the billboard of <b>floor {floor}</b>."
-      },
-      "delivery": {
-        "title": "Delivery",
-        "selectWindow": "Lady Pei delivers to a window with the most matching flowers (ignoring missing flowers, if required):",
-        "selectedWindow": "Floor {floor}, Window: {selection}",
-        "selectedWindowFloorOnly": "Floor {floor}",
-        "gainVPandXP": "Lady Pei earns <b>{vp} VP</b> and 1 XP for each color used in the Window Box.",
-        "placeMarker": "Place a marker from Lady Pei in the window above the box."
-      },
-      "paid": {
-        "title": "Paid",
-        "instruction": "The price of the most expensive flower in Lady Pei’s garden this season is decreased by 1. Lady Pei gains VP equal to the new price."
-      },
-      "plant": {
-        "title": "Plant",
-        "plant": "Lady Pei adds the most expensive flower to her garden.",
-        "reducePrice": "The price of that flower is reduced by 1."
-      },
-      "price": {
-        "title": "Price",
-        "definedWindowInstruction": "If the given window is defined, the price for <i>each flower</i> in that box is increased.",
-        "undefinedWindowInstruction": {
-          "cheapest": "If the window is not defined, the price of the <i>cheapest</i> flower is increased.",
-          "most-expensive": "If the window is not defined, the price of the <i>most expensive</i> flower is increased."
-        }
-      },
-      "sold": {
-        "title": "Sold",
-        "instruction": "For each flower family in Lady Pei’s Garden this season, the price is decreased by 1."
-      },
-      "vp5": {
-        "title": "5 VP",
-        "instruction": "Lady Pei gains 5 VP."
-      },
-      "windowBox": {
-        "title": "Window Box",
-        "defineWindow": "Lady Pei creates the most expensive legal Window Box that could be made from the flowers in her garden in the current season:"
-      },
-      "xp": {
-        "title": "XP",
-        "receiveXP": "Lady Pei receives one XP in the Flower Family in which <b>your Player Marker is the greatest distance ahead</b> of Lady Pei’s.",
-        "priority": "If you aren’t ahead of Lady Pei in any tracks, she follows this priority:",
-        "stars": "<b>Stars</b> - Whenever Lady Pei reaches a star on the Floriculture Track or her Garden, she <b>scores points</b> equal to her XP in that flower less your XP in that flower. If you are further along the track than she is, Lady Pei receives no points."
-      }
-    }
   },
   "notfound": {
     "title": "Not Found"

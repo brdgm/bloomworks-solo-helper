@@ -137,6 +137,7 @@ export default defineComponent({
   h4 { font-size: calc(v-bind(baseFontSize) * $h4-font-size); }
   h5 { font-size: calc(v-bind(baseFontSize) * $h5-font-size); }
   h6 { font-size: calc(v-bind(baseFontSize) * $h6-font-size); }
+  .alert { display: flow-root; }
 }
 
 .nav-tabs {

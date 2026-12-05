@@ -26,7 +26,7 @@ const TRACKS : FloricultureTrack[] = [
   { flower: Flower.ORANGE, max: 15, vp: [
     { step: 6, vp: 6 },
     { step: 10, vp: 10 },
-    { step: 12, vp: 13 },
+    { step: 13, vp: 13 },
     { step: 15, vp: 16 },
   ] },
   { flower: Flower.BLUE, max: 14, vp: [

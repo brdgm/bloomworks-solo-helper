@@ -5,7 +5,7 @@
       <div class="mt-3">
         <div class="fw-bold">{{t('roundTurnPlayer.sellFlower.title')}}</div>
         <div class="mt-2">
-          <FlowerSelection v-model="sellFlowers" :market-prices="marketPrices"/>
+          <FlowerSelection v-model="sellFlowers"/>
         </div>
       </div>
       <div class="mt-3">
@@ -13,32 +13,31 @@
           <span>{{t('roundTurnPlayer.sellFlower.sellRevenue')}}</span>
           <span class="revenue">$<span class="value">{{sellFlowerTotalRevenue}}</span></span>
         </div>
-        <div v-if="soloBoardPassAction.income > 0">
-          <span>{{t('roundTurnPlayer.sellFlower.passingBonus')}}</span>
-          <span class="revenue">$<span class="value">{{soloBoardPassAction.income}}</span></span>
+        <div>
+          <span>{{t('roundTurnPlayer.sellFlower.passingMoney')}}</span>
+          <span class="revenue">$<span class="value">{{passingMoney}}</span></span>
         </div>
-        <div v-if="sellFlowers.length > 0 || soloBoardPassAction.income > 0" class="mt-1 fw-bold">
+        <div v-if="sellFlowers.length > 0" class="mt-1 fw-bold">
           <span>{{t('roundTurnPlayer.sellFlower.totalRevenue')}}</span>
           <span class="revenue">$<span class="value">{{passTotalRevenue}}</span></span>
         </div>
       </div>
     </template>
     <template #footer>
-      <button class="btn btn-danger" @click="pass" data-bs-dismiss="modal">{{t('action.pass')}}</button>
-      <button class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
+      <button type="button" class="btn btn-danger" @click="pass" data-bs-dismiss="modal">{{t('action.pass')}}</button>
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{t('action.cancel')}}</button>
     </template>
   </ModalDialog>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType, ref } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ModalDialog from '@brdgm/brdgm-commons/src/components/structure/ModalDialog.vue'
 import FlowerSelection from '@/components/structure/FlowerSelection.vue'
 import Flower from '@/services/enum/Flower'
 import MarketPrices from '@/services/MarketPrices'
 import getSellFlowerRevenue from '@/util/getSellFlowerRevenue'
-import { SoloBoardPassAction } from '@/util/getSoloBoardPassAction'
 
 export default defineComponent({
   name: 'PlayerPassSellFlowerModal',
@@ -51,29 +50,33 @@ export default defineComponent({
       type: Object as PropType<MarketPrices>,
       required: true
     },
-    soloBoardPassAction: {
-      type: Object as PropType<SoloBoardPassAction>,
+    passingMoney: {
+      type: Number,
       required: true
     }
   },
-  emits: ['pass'],
+  emits: {
+    pass: () => true
+  },
   setup() {
     const { t } = useI18n()
-    const sellFlowers = ref([] as Flower[])
-    return { t, sellFlowers }
+    return { t }
+  },
+  data() {
+    return {
+      sellFlowers: [] as Flower[]
+    }
   },
   computed: {
     sellFlowerTotalRevenue() : number {
-      const countByFlower = this.countByFlower
       let total = 0
-      for (const [flower, count] of countByFlower) {
-        const price = this.marketPrices.getPrice(flower)
-        total += getSellFlowerRevenue(price, count)
+      for (const [flower, count] of this.countByFlower) {
+        total += getSellFlowerRevenue(this.marketPrices.getTokens(flower), count)
       }
       return total
     },
     passTotalRevenue() : number {
-      return this.sellFlowerTotalRevenue + this.soloBoardPassAction.income
+      return this.sellFlowerTotalRevenue + this.passingMoney
     },
     countByFlower() : Map<Flower, number> {
       const map = new Map<Flower, number>()
@@ -86,8 +89,7 @@ export default defineComponent({
   methods: {
     pass() : void {
       for (const [flower, count] of this.countByFlower) {
-        const currentPrice = this.marketPrices.getPrice(flower)
-        this.marketPrices.setPrice(flower, currentPrice - count)
+        this.marketPrices.setTokens(flower, this.marketPrices.getTokens(flower) + count)
       }
       this.$emit('pass')
     }

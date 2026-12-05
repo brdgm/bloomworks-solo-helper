@@ -34,6 +34,15 @@ npm run build
 npm run test:unit
 ```
 
+### Run the end-to-end tests
+```
+npm run test:e2e
+```
+
+The smoke test and focused integration tests use the fake statistics configuration in `.env.e2e`. Shared setup intercepts Google Forms requests in every test, and service workers are blocked; the scoring test verifies the intercepted submission.
+
+To run against a production build, build with `npm run build -- --mode e2e`, then run Playwright with `CI=1` (PowerShell: `$env:CI='1'; npm run test:e2e`).
+
 ### Lints and fixes files
 ```
 npm run lint

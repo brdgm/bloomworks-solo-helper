@@ -1,43 +1,46 @@
 <template>
   <SideBar :navigationState="navigationState"/>
-  <h1>{{t('player.player')}}: {{navigationState.playerTurn}}</h1>
+  <h1>{{t('player.player')}}: {{navigationState.playerTurnNumber}}</h1>
 
-  <BotClaimMilestones :milestones="navigationState.botClaimMilestones" v-if="navigationState.botClaimMilestones.length"/>
+  <p v-if="navigationState.botPassed" class="mt-3 fst-italic" v-html="t('roundTurnPlayer.botPassed')"></p>
 
-  <template v-if="!showDeliveryActions">
+  <template v-if="completedDeliveries.length > 0">
+    <p class="mt-4" v-html="t('roundTurnPlayer.deliveryCompleted')"/>
+    <ul>
+      <li v-for="(delivery, index) in completedDeliveries" :key="index">
+        <WindowLocation :floor="delivery.floor" :windowSelection="delivery.windowSelection"/>
+      </li>
+    </ul>
+    <p v-html="t('roundTurnPlayer.finishDeliveryTurn')"/>
+    <button type="button" class="btn btn-primary btn-lg" @click="next">{{t('action.next')}}</button>
+  </template>
+  <template v-else-if="!showDeliveryActions">
     <p class="mt-4" v-html="t('roundTurnPlayer.selectAction')"/>
 
     <div class="actions">
-      <button class="btn btn-primary btn-lg" @click="showDeliveryActions = true">
+      <button type="button" class="btn btn-primary btn-lg" @click="showDeliveryActions = true">
         {{t('roundTurnPlayer.makeDelivery')}}
       </button>
-      <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#buyFlowerModal">
+      <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#buyFlowerModal">
         {{t('roundTurnPlayer.buyFlower.title')}}
       </button>
-      <button class="btn btn-primary btn-lg" @click="next">
+      <button type="button" class="btn btn-primary btn-lg" @click="next">
         {{t('roundTurnPlayer.otherAction')}}
       </button>
-      <div>
-        <button class="btn btn-outline-danger btn-lg passButton" data-bs-toggle="modal" data-bs-target="#passModal">
-          {{t('action.pass')}}<SoloBoardPassActionInfo :soloBoardPassAction="soloBoardPassAction"/>
-        </button>
-        <div class="small mt-1 fst-italic passNextTurnInfo">
-          <a href="#" data-bs-toggle="modal" data-bs-target="#soloBoardOverviewModal">{{t('roundTurnPlayer.passInfo.nextTurn')}}</a><SoloBoardPassActionInfo :soloBoardPassAction="soloBoardPassActionNextTurn" :small="true"/>
-        </div>
-      </div>
+      <button type="button" class="btn btn-outline-danger btn-lg" data-bs-toggle="modal" data-bs-target="#passModal">
+        {{t('action.pass')}}
+      </button>
     </div>
   </template>
 
   <PlayerMakeDelivery v-if="showDeliveryActions"
       :windowStates="navigationState.botPersistence.windowStates"
-      :marketPrices="navigationState.marketPrices"
-      @deliver="deliverToFloor"
+      :maxDeliveries="maxDeliveries"
+      @deliver="deliver"
       @cancel="showDeliveryActions = false"/>
 
   <PlayerBuyFlowerModal :marketPrices="navigationState.marketPrices" @next="next"/>
-  <PlayerPassSellFlowerModal :marketPrices="navigationState.marketPrices" :soloBoardPassAction="soloBoardPassAction" @pass="pass"/>
-
-  <SoloBoardOverviewModal :soloBoard="navigationState.soloBoard" :playerTurns="navigationState.playerTurns" :playerDeliveryFloor="navigationState.playerDeliveryFloor"/>
+  <PlayerPassSellFlowerModal :marketPrices="navigationState.marketPrices" :passingMoney="passingMoney" @pass="pass"/>
 
   <DebugInfo :navigationState="navigationState"/>
 
@@ -45,9 +48,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from 'vue'
+import { defineComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import NavigationState from '@/util/NavigationState'
 import FooterButtons from '@/components/structure/FooterButtons.vue'
 import { RoundTurn, useStateStore } from '@/store/state'
@@ -55,85 +58,81 @@ import SideBar from '@/components/round/SideBar.vue'
 import DebugInfo from '@/components/round/DebugInfo.vue'
 import PlayerPassSellFlowerModal from '@/components/round/PlayerPassSellFlowerModal.vue'
 import PlayerBuyFlowerModal from '@/components/round/PlayerBuyFlowerModal.vue'
-import getSoloBoardPassAction, { SoloBoardPassAction } from '@/util/getSoloBoardPassAction'
-import SoloBoardPassActionInfo from '@/components/round/SoloBoardPassActionInfo.vue'
-import Player from '@/services/enum/Player'
-import BotClaimMilestones from '@/components/round/BotClaimMilestones.vue'
 import PlayerMakeDelivery from '@/components/round/PlayerMakeDelivery.vue'
-import SoloBoardOverviewModal from '@/components/round/SoloBoardOverviewModal.vue'
+import WindowLocation from '@/components/round/WindowLocation.vue'
+import Player from '@/services/enum/Player'
+import RouteCalculator from '@/services/RouteCalculator'
+import getPassingMoney from '@/util/getPassingMoney'
+import getMaxPlayerDeliveries from '@/util/getMaxPlayerDeliveries'
+import { Delivery } from '@/services/WindowStates'
 
 export default defineComponent({
   name: 'RoundTurnPlayer',
   components: {
     FooterButtons,
     SideBar,
-    SoloBoardPassActionInfo,
     PlayerBuyFlowerModal,
     PlayerPassSellFlowerModal,
-    BotClaimMilestones,
     PlayerMakeDelivery,
-    SoloBoardOverviewModal,
+    WindowLocation,
     DebugInfo
   },
   setup() {
     const { t } = useI18n()
-    const router = useRouter()
     const route = useRoute()
     const state = useStateStore()
 
     const navigationState = new NavigationState(route, state)
     const { round, turn } = navigationState
-    
-    const playerDeliveryFloor = ref(navigationState.playerDeliveryFloor)
-    const showDeliveryActions = ref(false)
+    const routeCalculator = new RouteCalculator({round, turn})
 
-    return { t, router, navigationState, state, round, turn, playerDeliveryFloor, showDeliveryActions }
+    return { t, navigationState, state, round, turn, routeCalculator }
+  },
+  data() {
+    return {
+      showDeliveryActions: false,
+      completedDeliveries: [] as Delivery[]
+    }
   },
   computed: {
     backButtonRouteTo() : string {
-      if (this.turn > 1) {
-        return `/round/${this.round}/turn/${this.turn - 1}/player`
-      }
-      return `/round/${this.round}/start`
+      return this.routeCalculator.getBackRouteTo(this.state)
     },
-    soloBoardPassAction() : SoloBoardPassAction {
-      return this.navigationState.soloBoardPassAction
+    passingMoney() : number {
+      return getPassingMoney(this.navigationState.botPassed)
     },
-    soloBoardPassActionNextTurn() : SoloBoardPassAction {
-      const { soloBoard, playerTurns, playerDeliveryFloor } = this.navigationState
-      return getSoloBoardPassAction(soloBoard, playerTurns + 1, playerDeliveryFloor)
+    maxDeliveries() : number {
+      return getMaxPlayerDeliveries(this.state.setup.job)
     }
   },
   methods: {
-    deliverToFloor(floor: number) : void {
-      this.playerDeliveryFloor = floor
-      this.next()
-    },
     next() : void {
-      this.nextWithPassed(false)
+      this.storeTurn(false)
+    },
+    deliver(deliveries: Delivery[]) : void {
+      const windowStates = this.navigationState.botPersistence.windowStates
+      for (const delivery of deliveries) {
+        windowStates.deliver(Player.PLAYER, delivery)
+      }
+      this.showDeliveryActions = false
+      this.completedDeliveries = deliveries
     },
     pass() : void {
-      this.nextWithPassed(true)
+      this.storeTurn(true)
     },
-    nextWithPassed(passed : boolean) {
+    storeTurn(pass: boolean) : void {
       const turnData : RoundTurn = {
         round: this.round,
         turn: this.turn,
         player: Player.PLAYER,
-        marketPrices: this.navigationState.marketPrices.toPersistence(),
-        playerDeliveryFloor: this.playerDeliveryFloor,
+        market: this.navigationState.marketPrices.toPersistence(),
         botPersistence: this.navigationState.botPersistence.toPersistence()
       }
-      if (passed) {
-        turnData.playerPass = true
+      if (pass) {
+        turnData.pass = true
       }
       this.state.storeRoundTurn(turnData)
-      if (passed) {
-        this.router.push(`/round/${this.round}/turn/${this.turn + 1}/bot`)
-      }
-      else {
-        this.router.push(`/round/${this.round}/turn/${this.turn + 1}/player`)
-      }
+      void this.$router.push(this.routeCalculator.getNextRouteTo(this.state))
     }
   }
 })
@@ -145,20 +144,5 @@ export default defineComponent({
   flex-direction: column;
   gap: 1rem;
   max-width: 18rem;
-}
-.passButton {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-}
-.passNextTurnInfo {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  a {
-    text-decoration: underline dotted;
-    color: #000;
-  }
 }
 </style>

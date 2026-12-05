@@ -1,6 +1,7 @@
 import BotGarden from '@/services/BotGarden'
 import Flower from '@/services/enum/Flower'
 import Season from '@/services/enum/Season'
+import GardenExtension from '@/services/enum/GardenExtension'
 import { GardenSeason } from '@/store/state'
 import { expect } from 'chai'
 import mockBotGarden from '../helper/mockBotGarden'
@@ -14,8 +15,7 @@ describe('services/BotGarden', () => {
   describe('new', () => {
     it('initializes garden with correct flower distribution', () => {
       const playerFlowers = [Flower.RED, Flower.BLUE]
-      const flowerOrder = [Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.PURPLE, Flower.RED]
-      const garden = BotGarden.new(playerFlowers, flowerOrder)
+      const garden = BotGarden.new(playerFlowers)
 
       // 4 seasons, each with exactly 1 flower
       expect(garden.seasons).to.have.length(4)
@@ -34,10 +34,9 @@ describe('services/BotGarden', () => {
     it('pool has correct flower counts based on player flowers', () => {
       // With 3 player flowers: 3x1 + 2x2 = 7 total in pool, 4 used
       const playerFlowers = [Flower.RED, Flower.BLUE, Flower.ORANGE]
-      const flowerOrder = [Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.PURPLE, Flower.RED]
 
       // Run multiple times and collect to verify distribution makes sense
-      const garden = BotGarden.new(playerFlowers, flowerOrder)
+      const garden = BotGarden.new(playerFlowers)
       expect(garden.seasons).to.have.length(4)
       const allFlowers = garden.seasons.flatMap(s => s.flowers)
       expect(allFlowers).to.have.length(4)
@@ -71,6 +70,24 @@ describe('services/BotGarden', () => {
   })
 
   describe('plant', () => {
+    it('restores and persists flowers in market color order, including after planting', () => {
+      const flowers = [Flower.RED, Flower.BLUE, Flower.ORANGE, Flower.RED, Flower.PURPLE]
+      const persistence: GardenSeason[] = [{
+        season: Season.SUMMER, flowers, bigExtension: 1, smallExtensions: 1
+      }]
+      const garden = BotGarden.fromPersistence(persistence)
+      expect(garden.getFlowers(Season.SUMMER)).to.eql([
+        Flower.ORANGE, Flower.BLUE, Flower.PURPLE, Flower.RED, Flower.RED
+      ])
+
+      garden.plant(Flower.YELLOW, Season.SPRING)
+
+      const expected = [Flower.ORANGE, Flower.BLUE, Flower.YELLOW, Flower.PURPLE, Flower.RED, Flower.RED]
+      expect(garden.getFlowers(Season.SUMMER)).to.eql(expected)
+      expect(garden.toPersistence()[0].flowers).to.eql(expected)
+      expect(persistence[0].flowers).to.eql([Flower.RED, Flower.BLUE, Flower.ORANGE, Flower.RED, Flower.PURPLE])
+    })
+
     it('plants in next season when empty', () => {
       const garden = mockBotGarden()
 
@@ -235,7 +252,7 @@ describe('services/BotGarden', () => {
       expect(findSeason(garden, Season.SUMMER).flowers).to.have.length(6)
     })
 
-    it('returns false when no space available at all', () => {
+    it('returns undefined when no space available at all', () => {
       // Max capacity: 4 seasons * 9 = 36 flowers
       // But only 3 big ext and 3 small ext available
       // Max = 3 seasons * (2+3+4) + 1 season * 2 = 3*9 + 2 = 29
@@ -246,7 +263,22 @@ describe('services/BotGarden', () => {
         { season: Season.WINTER, flowers: [Flower.RED, Flower.RED] },
       ] })
 
-      expect(garden.plant(Flower.YELLOW, Season.SPRING)).to.eq(false)
+      expect(garden.canPlant(Season.SPRING)).to.be.false
+      expect(garden.plant(Flower.YELLOW, Season.SPRING)).to.be.undefined
+    })
+
+    it('returns season and extension', () => {
+      const garden = mockBotGarden({ seasons: [
+        { season: Season.SPRING, flowers: [Flower.RED, Flower.BLUE] },
+        { season: Season.SUMMER, flowers: [Flower.RED] },
+        { season: Season.AUTUMN, flowers: [Flower.RED, Flower.BLUE] },
+        { season: Season.WINTER, flowers: [Flower.RED, Flower.BLUE] }
+      ] })
+
+      expect(garden.canPlant(Season.WINTER)).to.be.true
+      expect(garden.plant(Flower.YELLOW, Season.WINTER)).to.eql({ season: Season.SUMMER })
+      expect(garden.plant(Flower.YELLOW, Season.WINTER)).to.eql({ season: Season.SPRING, extension: GardenExtension.LARGE })
+      expect(garden.getFlowers(Season.SPRING)).to.have.lengthOf(3)
     })
   })
 })

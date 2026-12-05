@@ -1,0 +1,48 @@
+import { test, expect } from './fixtures'
+import { startBotGame } from './game-helpers'
+
+test('Back restores the player turn and preserves Lady Pei\'s card', async ({ page }) => {
+  await startBotGame(page)
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Other Action' }).click()
+  await expect(page.locator('h1')).toHaveText('Lady Pei: 1')
+  const card = page.locator('.actionBox .id')
+  await expect(card).toHaveText(/\S/)
+  const cardId = await card.innerText()
+
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(page.locator('h1')).toHaveText('Player: 1')
+  await page.getByRole('button', { name: 'Buy Flower' }).click()
+  await page.locator('#buyFlowerModal .flower-btn').first().click()
+  await expect(page.locator('#buyFlowerModal')).toContainText('Total Cost:$4')
+  await page.locator('#buyFlowerModal').getByRole('button', { name: 'OK' }).click()
+  await expect(page.locator('h1')).toHaveText('Lady Pei: 1')
+  await expect(page.locator('.actionBox .id')).toHaveText(cardId)
+})
+
+test('Market dialog in the sidebar adjusts prices and records buys/sells', async ({ page }) => {
+  await startBotGame(page)
+  const adjustButton = page.locator('.sidebar').getByRole('button', { name: 'Adjust' })
+  await expect(adjustButton).toBeHidden()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('h1')).toHaveText('Player: 1')
+  const sidebarPrice = page.locator('.sidebar .flowerPrice').first()
+  await expect(sidebarPrice).toHaveText('$4$3')
+
+  await adjustButton.click()
+  const modal = page.locator('.modal.show')
+  await expect(modal.locator('.marketHeader').getByText('Buy', { exact: true })).toBeVisible()
+  await expect(modal.locator('.marketHeader').getByText('Sell', { exact: true })).toBeVisible()
+  const row = modal.locator('.editRow').first()
+  await row.getByRole('button', { name: 'Increase price' }).click()
+  await expect(row).toContainText('$5$4')
+  await row.getByRole('button', { name: 'Buy' }).click()
+  await expect(row).toContainText('$6$5')
+  await expect(sidebarPrice).toHaveText('$6$5')
+  await row.getByRole('button', { name: 'Sell' }).click()
+  await row.getByRole('button', { name: 'Decrease price' }).click()
+  await expect(row).toContainText('$4$3')
+  await modal.locator('.modal-footer').getByRole('button', { name: 'Close' }).click()
+  await expect(modal).toBeHidden()
+  await expect(sidebarPrice).toHaveText('$4$3')
+})

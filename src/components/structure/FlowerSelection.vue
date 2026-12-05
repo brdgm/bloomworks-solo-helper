@@ -3,7 +3,6 @@
     <div class="d-flex flex-wrap gap-2" v-if="!maxReached">
       <button v-for="flower in allFlowers" :key="flower" type="button"
           class="btn flower-btn btn-outline-secondary"
-          :disabled="maxReached"
           @click="addFlower(flower)">
         <FlowerIcon :flower="flower"/>
       </button>
@@ -13,7 +12,7 @@
         <span v-for="(flower, index) in modelValue" :key="index" class="selected-flower-item">
           <FlowerIcon :flower="flower"/>
         </span>
-        <button class="btn btn-sm btn-outline-secondary ms-2" @click="reset">
+        <button type="button" class="btn btn-sm btn-outline-secondary ms-2" @click="reset">
           {{t('action.reset')}}
         </button>
       </div>
@@ -26,7 +25,7 @@ import { defineComponent, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FlowerIcon from '@/components/structure/FlowerIcon.vue'
 import Flower from '@/services/enum/Flower'
-import MarketPrices from '@/services/MarketPrices'
+import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 
 export default defineComponent({
   name: 'FlowerSelection',
@@ -38,23 +37,21 @@ export default defineComponent({
       type: Array as PropType<Flower[]>,
       required: true
     },
-    marketPrices: {
-      type: Object as PropType<MarketPrices>,
-      required: true
-    },
     max: {
       type: Number,
       required: false
     }
   },
-  emits: ['update:modelValue'],
+  emits: {
+    'update:modelValue': (_value: Flower[]) => true
+  },
   setup() {
     const { t } = useI18n()
     return { t }
   },
   computed: {
     allFlowers() : Flower[] {
-      return this.marketPrices.flowerOrder
+      return getAllEnumValues(Flower)
     },
     maxReached() : boolean {
       return this.max !== undefined && this.modelValue.length >= this.max
