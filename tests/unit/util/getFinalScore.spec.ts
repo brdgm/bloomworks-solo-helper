@@ -47,4 +47,17 @@ describe('util/getFinalScore', () => {
       total: 95 + 9 + 12
     })
   })
+
+  it('scores orange floriculture VP beginning at step 13', () => {
+    for (const [steps, expectedVP] of [[12, 10], [13, 13]]) {
+      const result = getFinalScore({
+        milestonesVP: [],
+        playerReputationAwardVP: [],
+        reputationAwardsWon: [],
+        playerFloricultureSteps: { [Flower.ORANGE]: steps }
+      }, { scoreTrackVP: 0 })
+
+      expect(result.player.floriculture, `orange step ${steps}`).to.eq(expectedVP)
+    }
+  })
 })
