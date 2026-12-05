@@ -5,10 +5,10 @@ import { expect } from 'chai'
 
 describe('util/getFinalScore', () => {
   it('empty amounts', () => {
-    const result = getFinalScore({ milestonesVP: [], playerBillboardVP: [], billboardsWon: [], playerFloricultureSteps: {} },
+    const result = getFinalScore({ milestonesVP: [], playerReputationAwardVP: [], reputationAwardsWon: [], playerFloricultureSteps: {} },
         { scoreTrackVP: 0 })
 
-    const empty = { scoreTrack: 0, milestones: 0, billboards: 0, floriculture: 0, extensions: 0, leftoverResources: 0, total: 0 }
+    const empty = { scoreTrack: 0, milestones: 0, reputationAwards: 0, floriculture: 0, extensions: 0, leftoverResources: 0, total: 0 }
     expect(result).to.eql({ player: empty, bot: empty })
   })
 
@@ -16,8 +16,8 @@ describe('util/getFinalScore', () => {
     const result = getFinalScore({
       playerScoreTrackVP: 80,
       milestonesVP: [12, 9],
-      playerBillboardVP: [10, 22, 14, 8],
-      billboardsWon: [Player.PLAYER, Player.PLAYER, Player.BOT, undefined],
+      playerReputationAwardVP: [10, 22, 14, 8],
+      reputationAwardsWon: [Player.PLAYER, Player.PLAYER, Player.BOT, undefined],
       playerFloricultureSteps: { [Flower.ORANGE]: 11, [Flower.RED]: 4, [Flower.BLUE]: 3 },
       playerGardenExtensionsLarge: 2,
       playerGardenExtensionsSmall: 1,
@@ -29,7 +29,7 @@ describe('util/getFinalScore', () => {
       scoreTrack: 80,
       milestones: 12,
       // floor 2 capped at 18, floor 3 won by Lady Pei, floor 4 tied
-      billboards: 10 + 18,
+      reputationAwards: 10 + 18,
       // orange: step 10 reached (10 VP), red: step 4 (6 VP), blue: below first threshold
       floriculture: 10 + 6,
       extensions: 2 * 2 + 1,
@@ -40,7 +40,7 @@ describe('util/getFinalScore', () => {
     expect(result.bot).to.eql({
       scoreTrack: 95,
       milestones: 9,
-      billboards: 12,
+      reputationAwards: 12,
       floriculture: 0,
       extensions: 0,
       leftoverResources: 0,

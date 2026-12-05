@@ -59,7 +59,7 @@ async function showBotTurn(page: Page, {
         floor: 1, windowSelection: setup.deliveryWindow, flowers: [bot.priority[2]], deliveries: [player]
       })
     }
-    bot.billboardMarkers = []
+    bot.reputationAwardTokens = []
     state.rounds = []
     localStorage.setItem(key, JSON.stringify(state))
   }, { setup: { id, rotated, rightWindow, passCardCount, deliveryWindow },
@@ -164,7 +164,7 @@ test('reputation award winners determine visible VP and final scoring', async ({
   const next = page.getByRole('button', { name: 'Next' })
 
   await expect(next).toBeDisabled()
-  await expect(page.locator('input[name^="billboardWonFloor"]:checked')).toHaveCount(0)
+  await expect(page.locator('input[name^="reputationAwardWonFloor"]:checked')).toHaveCount(0)
   await expect(page.getByLabel('Floor 4: Your VP')).toBeHidden()
   await floor(4).getByLabel('Player', { exact: true }).check()
   await page.getByLabel('Floor 4: Your VP').fill('7')
@@ -464,9 +464,9 @@ test('resolved bot actions show compact results and execution-only help', async 
     },
     {
       id: 'A501', rotated: true, rightWindow: false, passCardCount: 0, title: 'Delivery',
-      cardText: ['Billboard: floor 4'],
-      helpText: ['Place one of Lady Pei', 'billboard of floor 4', 'Do not add or remove any flower tokens'],
-      hiddenHelp: ['fewest player markers', 'Select the window']
+      cardText: ['Reputation award: floor 4'],
+      helpText: ['Place one of Lady Pei', 'reputation award of floor 4', 'Do not add or remove any flower tokens'],
+      hiddenHelp: ['fewest player tokens', 'Select the window']
     },
     ...[
       { id: 'A105', title: 'Plant', passCardCount: 0 },

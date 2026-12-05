@@ -29,33 +29,33 @@
     </tbody>
   </table>
 
-  <h5 class="mt-4">{{t('endOfGameAmounts.billboards.title')}}</h5>
+  <h5 class="mt-4">{{t('endOfGameAmounts.reputationAwards.title')}}</h5>
   <table>
     <thead>
       <tr>
         <th scope="col"></th>
-        <th scope="col">{{t('endOfGameAmounts.billboards.majority')}}</th>
-        <th scope="col">{{t('endOfGameAmounts.billboards.playerVP')}}</th>
-        <th scope="col">{{t('endOfGameAmounts.billboards.botVP')}}</th>
+        <th scope="col">{{t('endOfGameAmounts.reputationAwards.majority')}}</th>
+        <th scope="col">{{t('endOfGameAmounts.reputationAwards.playerVP')}}</th>
+        <th scope="col">{{t('endOfGameAmounts.reputationAwards.botVP')}}</th>
       </tr>
     </thead>
     <tbody>
       <tr v-for="floor of floors" :key="floor">
-        <th scope="row">{{t('endOfGameAmounts.billboards.floor', {floor})}}</th>
+        <th scope="row">{{t('endOfGameAmounts.reputationAwards.floor', {floor})}}</th>
         <td class="wonBy">
-          <div class="form-check" v-for="player in billboardWonSelection" :key="player">
+          <div class="form-check" v-for="player in reputationAwardWonSelection" :key="player">
             <label class="form-check-label">
-              <input class="form-check-input" type="radio" :name="`billboardWonFloor${floor}`" v-model="billboardWinners[floor-1]" :value="player">
-              <span class="text-nowrap">{{t(player == 'none' ? 'endOfGameAmounts.billboards.tied' : `player.${player}`)}}</span>
+              <input class="form-check-input" type="radio" :name="`reputationAwardWonFloor${floor}`" v-model="reputationAwardWinners[floor-1]" :value="player">
+              <span class="text-nowrap">{{t(player == 'none' ? 'endOfGameAmounts.reputationAwards.tied' : `player.${player}`)}}</span>
             </label>
           </div>
         </td>
         <td>
-          <NumberInput v-model="amount.playerBillboardVP[floor-1]" :max="maxBillboardVP"
-              :class="{invisible: billboardWinners[floor-1] != Player.PLAYER}"
-              :aria-label="`${t('endOfGameAmounts.billboards.floor', {floor})}: ${t('endOfGameAmounts.billboards.playerVP')}`"/>
+          <NumberInput v-model="amount.playerReputationAwardVP[floor-1]" :max="maxReputationAwardVP"
+              :class="{invisible: reputationAwardWinners[floor-1] != Player.PLAYER}"
+              :aria-label="`${t('endOfGameAmounts.reputationAwards.floor', {floor})}: ${t('endOfGameAmounts.reputationAwards.playerVP')}`"/>
         </td>
-        <td>{{billboardWinners[floor-1] == Player.BOT ? botBillboardVP : ''}}</td>
+        <td>{{reputationAwardWinners[floor-1] == Player.BOT ? botReputationAwardVP : ''}}</td>
       </tr>
     </tbody>
   </table>
@@ -115,7 +115,7 @@
     </tbody>
   </table>
 
-  <button type="button" class="btn btn-primary btn-lg mt-4" :disabled="!allBillboardsSelected" @click="next()">
+  <button type="button" class="btn btn-primary btn-lg mt-4" :disabled="!allReputationAwardsSelected" @click="next()">
     {{t('action.next')}}
   </button>
 </template>
@@ -133,7 +133,7 @@ import Player from '@/services/enum/Player'
 import NavigationState from '@/util/NavigationState'
 import getFloricultureTrack from '@/util/getFloricultureTracks'
 import getEmptyFinalScoringAmount from '@/util/getEmptyFinalScoringAmount'
-import { BOT_BILLBOARD_VP, MAX_BILLBOARD_VP } from '@/util/getFinalScore'
+import { BOT_REPUTATION_AWARD_VP, MAX_REPUTATION_AWARD_VP } from '@/util/getFinalScore'
 
 export default defineComponent({
   name: 'FinalAmounts',
@@ -156,32 +156,32 @@ export default defineComponent({
     const playerCount = 2
 
     const amount = ref(cloneDeep(state.finalScoringAmount) ?? getEmptyFinalScoringAmount())
-    const billboardWinners = ref<(Player|'none'|undefined)[]>(
+    const reputationAwardWinners = ref<(Player|'none'|undefined)[]>(
       state.finalScoringAmount
-        ? [1, 2, 3, 4].map(floor => state.finalScoringAmount?.billboardsWon[floor-1] ?? 'none')
+        ? [1, 2, 3, 4].map(floor => state.finalScoringAmount?.reputationAwardsWon[floor-1] ?? 'none')
         : []
     )
 
-    return { t, state, amount, playerCount, billboardWinners, Player }
+    return { t, state, amount, playerCount, reputationAwardWinners, Player }
   },
   computed: {
     flowers() : Flower[] {
       return getAllEnumValues(Flower)
     },
-    billboardWonSelection() : (Player|'none')[] {
+    reputationAwardWonSelection() : (Player|'none')[] {
       return [...getAllEnumValues(Player), 'none']
     },
     floors() : number[] {
       return [4, 3, 2, 1]
     },
-    maxBillboardVP() : number {
-      return MAX_BILLBOARD_VP
+    maxReputationAwardVP() : number {
+      return MAX_REPUTATION_AWARD_VP
     },
-    botBillboardVP() : number {
-      return BOT_BILLBOARD_VP
+    botReputationAwardVP() : number {
+      return BOT_REPUTATION_AWARD_VP
     },
-    allBillboardsSelected() : boolean {
-      return this.floors.every(floor => this.billboardWinners[floor-1] !== undefined)
+    allReputationAwardsSelected() : boolean {
+      return this.floors.every(floor => this.reputationAwardWinners[floor-1] !== undefined)
     },
     botScoreTrackVP() : number {
       return this.navigationState.botPersistence.vp
@@ -195,8 +195,8 @@ export default defineComponent({
   },
   methods: {
     next() : void {
-      this.amount.billboardsWon = [1, 2, 3, 4].map(floor => {
-        const winner = this.billboardWinners[floor-1]
+      this.amount.reputationAwardsWon = [1, 2, 3, 4].map(floor => {
+        const winner = this.reputationAwardWinners[floor-1]
         return winner == 'none' ? undefined : winner
       })
       this.state.finalScoringAmount = cloneDeep(this.amount)

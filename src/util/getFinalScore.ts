@@ -6,9 +6,9 @@ import toNumber from '@brdgm/brdgm-commons/src/util/form/toNumber'
 import getFloricultureTrack from './getFloricultureTracks'
 
 /** Max. VP from one reputation award */
-export const MAX_BILLBOARD_VP = 18
-/** VP for Lady Pei for each reputation award (billboard) she wins */
-export const BOT_BILLBOARD_VP = 12
+export const MAX_REPUTATION_AWARD_VP = 18
+/** VP for Lady Pei for each reputation award she wins */
+export const BOT_REPUTATION_AWARD_VP = 12
 const FLOORS = 4
 
 /**
@@ -23,7 +23,7 @@ export default function getFinalScore(amount: FinalScoringAmount, bot: BotScorin
   const player = toFinalScore({
     scoreTrack: toNumber(amount.playerScoreTrackVP),
     milestones: toNumber(amount.milestonesVP[0]),
-    billboards: getBillboardVP(amount, Player.PLAYER),
+    reputationAwards: getReputationAwardVP(amount, Player.PLAYER),
     floriculture: getFloricultureVP(amount.playerFloricultureSteps),
     extensions: getExtensionsVP(toNumber(amount.playerGardenExtensionsLarge), toNumber(amount.playerGardenExtensionsSmall)),
     leftoverResources: toNumber(amount.playerBoosts) + Math.floor(toNumber(amount.playerLeftoverMoney) / 5)
@@ -31,7 +31,7 @@ export default function getFinalScore(amount: FinalScoringAmount, bot: BotScorin
   const botScore = toFinalScore({
     scoreTrack: bot.scoreTrackVP,
     milestones: toNumber(amount.milestonesVP[1]),
-    billboards: getBillboardVP(amount, Player.BOT),
+    reputationAwards: getReputationAwardVP(amount, Player.BOT),
     floriculture: 0,
     extensions: 0,
     leftoverResources: 0
@@ -39,11 +39,11 @@ export default function getFinalScore(amount: FinalScoringAmount, bot: BotScorin
   return { player, bot: botScore }
 }
 
-function getBillboardVP(amount: FinalScoringAmount, player: Player) : number {
+function getReputationAwardVP(amount: FinalScoringAmount, player: Player) : number {
   let vp = 0
   for (let floor = 1; floor <= FLOORS; floor++) {
-    if (amount.billboardsWon[floor-1] == player) {
-      vp += player == Player.BOT ? BOT_BILLBOARD_VP : Math.min(MAX_BILLBOARD_VP, toNumber(amount.playerBillboardVP[floor-1]))
+    if (amount.reputationAwardsWon[floor-1] == player) {
+      vp += player == Player.BOT ? BOT_REPUTATION_AWARD_VP : Math.min(MAX_REPUTATION_AWARD_VP, toNumber(amount.playerReputationAwardVP[floor-1]))
     }
   }
   return vp
@@ -64,7 +64,7 @@ function getExtensionsVP(large: number, small: number) : number {
 }
 
 function toFinalScore(categories: Omit<FinalScore, 'total'>) : FinalScore {
-  const total = categories.scoreTrack + categories.milestones + categories.billboards
+  const total = categories.scoreTrack + categories.milestones + categories.reputationAwards
       + categories.floriculture + categories.extensions + categories.leftoverResources
   return { ...categories, total }
 }
@@ -77,7 +77,7 @@ export interface BotScoringData {
 export interface FinalScore {
   scoreTrack: number
   milestones: number
-  billboards: number
+  reputationAwards: number
   floriculture: number
   extensions: number
   leftoverResources: number

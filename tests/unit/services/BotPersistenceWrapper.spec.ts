@@ -1,5 +1,5 @@
 import BotPersistenceWrapper from '@/services/BotPersistenceWrapper'
-import BillboardMarkers from '@/services/BillboardMarkers'
+import ReputationAwardTokens from '@/services/ReputationAwardTokens'
 import WindowStates from '@/services/WindowStates'
 import Flower from '@/services/enum/Flower'
 import { expect } from 'chai'
@@ -18,7 +18,7 @@ function newWrapper(params: { passCardCount?: number, claimedMilestones?: number
     garden: mockBotGarden(),
     claimedMilestones: params.claimedMilestones ?? [],
     windowStates: WindowStates.new(),
-    billboardMarkers: BillboardMarkers.new()
+    reputationAwardTokens: ReputationAwardTokens.new()
   })
 }
 

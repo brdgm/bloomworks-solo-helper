@@ -196,7 +196,7 @@ describe('services/BotActions', () => {
           { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD }, { discardFloor: 2, actionFloor: 2 }) as DeliveryActionResult
 
       expect(result).to.deep.include({ action: Action.DELIVERY, floor: 2, windowSelection: MIDDLE, flowers: [RED, ORANGE], matchCount: 2, vp: 10 })
-      expect(result.billboardFloor).to.be.undefined
+      expect(result.reputationAwardFloor).to.be.undefined
       expect(botPersistence.vp).to.eq(10)
     })
 
@@ -264,21 +264,21 @@ describe('services/BotActions', () => {
       expect(result).to.deep.include({ floor: 3, windowSelection: MIDDLE, matchCount: 3, vp: 15 })
     })
 
-    it('delivery to the 5th floor: billboard with fewest markers, tie higher floor', () => {
+    it('delivery to the 5th floor: reputation award with fewest tokens, tie higher floor', () => {
       const botPersistence = BotPersistenceWrapper.fromPersistence(mockBotPersistence({
         garden: mockBotGarden({ seasons: [{ season: Season.AUTUMN, flowers: [ORANGE, BLUE, YELLOW, PURPLE, RED] }] }),
         windowStates: [
           { floor: 5, windowSelection: LEFT, flowers: [ORANGE, BLUE, YELLOW, PURPLE, RED], deliveries: [] },
           { floor: 2, windowSelection: LEFT, flowers: [RED, BLUE], deliveries: [Player.BOT] }
         ],
-        billboardMarkers: [{ floor: 4, count: 1 }]
+        reputationAwardTokens: [{ floor: 4, count: 1 }]
       }))
 
       const result = new BotActions(botPersistence, MarketPrices.new(), Season.AUTUMN).execute(
           { action: Action.DELIVERY, floorSelection: FloorSelection.MAX_VP }, { discardFloor: 1 }) as DeliveryActionResult
 
-      expect(result).to.deep.include({ floor: 5, matchCount: 5, vp: 25, billboardFloor: 3 })
-      expect(botPersistence.billboardMarkers.getMarkerCount(3)).to.eq(1)
+      expect(result).to.deep.include({ floor: 5, matchCount: 5, vp: 25, reputationAwardFloor: 3 })
+      expect(botPersistence.reputationAwardTokens.getTokenCount(3)).to.eq(1)
     })
 
     it('no open window: window box instead', () => {

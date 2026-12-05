@@ -51,7 +51,7 @@ import BotGarden from '@/services/BotGarden'
 import CardDeck from '@/services/CardDeck'
 import BotPersistenceWrapper from '@/services/BotPersistenceWrapper'
 import WindowStates from '@/services/WindowStates'
-import BillboardMarkers from '@/services/BillboardMarkers'
+import ReputationAwardTokens from '@/services/ReputationAwardTokens'
 import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 import { shuffle } from 'lodash'
 
@@ -96,7 +96,7 @@ export default defineComponent({
         garden: BotGarden.new(this.playerFlowers),
         claimedMilestones: [],
         windowStates: WindowStates.new(),
-        billboardMarkers: BillboardMarkers.new()
+        reputationAwardTokens: ReputationAwardTokens.new()
       }).toPersistence()
       this.state.rounds = []
       this.state.gameStartedAt = Date.now()

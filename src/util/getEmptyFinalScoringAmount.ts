@@ -6,8 +6,8 @@ import { FinalScoringAmount } from '@/store/state'
 export default function getEmptyFinalScoringAmount() : FinalScoringAmount {
   return {
     milestonesVP: [],
-    playerBillboardVP: [],
-    billboardsWon: [],
+    playerReputationAwardVP: [],
+    reputationAwardsWon: [],
     playerFloricultureSteps: {}
   }
 }

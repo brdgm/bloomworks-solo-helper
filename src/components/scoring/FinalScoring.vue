@@ -46,7 +46,7 @@ import getAdditionalGameStats from '@/util/getAdditionalGameStats'
 
 type ScoreCategory = Exclude<keyof FinalScore, 'total'>
 
-const CATEGORIES : ScoreCategory[] = ['scoreTrack', 'milestones', 'billboards', 'floriculture', 'extensions', 'leftoverResources']
+const CATEGORIES : ScoreCategory[] = ['scoreTrack', 'milestones', 'reputationAwards', 'floriculture', 'extensions', 'leftoverResources']
 const BOT_NOT_SCORED = new Set<ScoreCategory>(['floriculture', 'extensions', 'leftoverResources'])
 
 function getTurns(turns: RoundTurn[], player: Player, round?: number) : number {
@@ -119,6 +119,7 @@ export default defineComponent({
       const allTurns = this.state.rounds.flatMap(r => r.turns)
       const { player, bot } = this.score
       const { windowStates } = this.navigationState.botPersistence
+      // The form's existing field mapping still uses the former billboard names.
       const stats = {
         version,
         difficultyLevel: this.state.setup.difficultyLevel,
@@ -126,7 +127,7 @@ export default defineComponent({
         playerTotalVP: player.total,
         playerScoreTrackVP: player.scoreTrack,
         playerMilestonesVP: player.milestones,
-        playerBillboardsVP: player.billboards,
+        playerBillboardsVP: player.reputationAwards,
         playerFloricultureVP: player.floriculture,
         playerExtensionsVP: player.extensions,
         playerLeftoverResourcesVP: player.leftoverResources,
@@ -134,12 +135,12 @@ export default defineComponent({
         botTotalVP: bot.total,
         botScoreTrackVP: bot.scoreTrack,
         botMilestonesVP: bot.milestones,
-        botBillboardsVP: bot.billboards,
+        botBillboardsVP: bot.reputationAwards,
         // Lady Pei does not gain the printed windowpane VP - for comparison with the player only
         botWindowPaneVP: getWindowPaneVP(windowStates.windowStates, Player.BOT),
         botDeliveryVP: getBotActionVP(allTurns, Action.DELIVERY),
-        playerBillboardsWon: this.amount.billboardsWon.filter(p => p == Player.PLAYER).length,
-        botBillboardsWon: this.amount.billboardsWon.filter(p => p == Player.BOT).length,
+        playerBillboardsWon: this.amount.reputationAwardsWon.filter(p => p == Player.PLAYER).length,
+        botBillboardsWon: this.amount.reputationAwardsWon.filter(p => p == Player.BOT).length,
         ...getAdditionalGameStats(this.amount, windowStates, this.state.gameStartedAt, Date.now()),
         playerExtensionSmall: toNumber(this.amount.playerGardenExtensionsSmall),
         playerExtensionLarge: toNumber(this.amount.playerGardenExtensionsLarge),

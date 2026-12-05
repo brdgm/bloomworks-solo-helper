@@ -141,7 +141,7 @@ export interface BotPersistence {
   /** Floors of the claimed milestones */
   claimedMilestones: number[]
   windowStates: WindowState[]
-  billboardMarkers: BillboardMarker[]
+  reputationAwardTokens: ReputationAwardToken[]
 }
 
 export interface GardenSeason {
@@ -170,7 +170,7 @@ export interface WindowState {
   deliveries: Player[]
 }
 
-export interface BillboardMarker {
+export interface ReputationAwardToken {
   floor: number
   count: number
 }
@@ -180,9 +180,9 @@ export interface FinalScoringAmount {
   /** Milestone VP of player and Lady Pei */
   milestonesVP: (number|undefined)[]
   /** Player's VP of the reputation award per floor 1-4 */
-  playerBillboardVP: (number|undefined)[]
+  playerReputationAwardVP: (number|undefined)[]
   /** Player with the majority of tokens per floor 1-4 (undefined = tie or nobody) */
-  billboardsWon: (Player|undefined)[]
+  reputationAwardsWon: (Player|undefined)[]
   playerFloricultureSteps: Partial<Record<Flower, number>>
   playerGardenExtensionsSmall?: number
   playerGardenExtensionsLarge?: number

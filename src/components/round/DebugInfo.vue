@@ -14,7 +14,7 @@
       <b>Pass Card Count</b>: {{botPersistence.passCardCount}}, <b>Claimed Milestones</b>: {{botPersistence.claimedMilestones}}<br/>
       <b>Bot Garden</b>: {{botPersistence.garden}}<br/>
       <b>Window States</b>: {{botPersistence.windowStates}}<br/>
-      <b>Billboard Markers</b>: {{botPersistence.billboardMarkers}}<br/>
+      <b>Reputation Award Tokens</b>: {{botPersistence.reputationAwardTokens}}<br/>
       <b>Market</b>: {{navigationState.marketPrices.toPersistence()}}
     </p>
   </div>

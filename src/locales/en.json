@@ -182,8 +182,8 @@
     },
     "delivery": {
       "instruction": "Place one of Lady Pei's player tokens on the highlighted pane of the window.",
-      "billboard": "Also place one of Lady Pei's player tokens on the <b>billboard of floor {floor}</b>.",
-      "billboardTarget": "Billboard: floor {floor}"
+      "reputationAward": "Also place one of Lady Pei's player tokens on the <b>reputation award of floor {floor}</b>.",
+      "reputationAwardTarget": "Reputation award: floor {floor}"
     },
     "price-hike": {
       "pricesIncreased": "Prices increased:",
@@ -249,7 +249,7 @@
     "floricultureSteps": {
       "title": "Floriculture Steps"
     },
-    "billboards": {
+    "reputationAwards": {
       "title": "Reputation Awards",
       "floor": "Floor {floor}",
       "playerVP": "Your VP",
@@ -271,7 +271,7 @@
       "title": "VP",
       "scoreTrack": "Score Track",
       "milestones": "Milestones",
-      "billboards": "Reputation Awards",
+      "reputationAwards": "Reputation Awards",
       "floriculture": "Floriculture",
       "extensions": "Garden Extensions",
       "leftoverResources": "Leftover Resources",

@@ -2,11 +2,11 @@
   <ActionBox :deckCard="deckCard" :instructionTitle="t('rules.action.delivery.title')">
     <BotWindowPlacement :floor="action.floor" :windowSelection="action.windowSelection" :windowStates="windowStates"/>
     <span class="fw-bold">{{t('botAction.vp', {vp: action.vp})}}</span>
-    <span v-if="action.billboardFloor" class="fw-bold">{{t('botAction.delivery.billboardTarget', {floor: action.billboardFloor})}}</span>
+    <span v-if="action.reputationAwardFloor" class="fw-bold">{{t('botAction.delivery.reputationAwardTarget', {floor: action.reputationAwardFloor})}}</span>
     <template #instruction>
       <BotWindowPlacement :floor="action.floor" :windowSelection="action.windowSelection" :windowStates="windowStates"/>
       <p class="mt-3" v-html="t('botAction.delivery.instruction')"></p>
-      <p v-if="action.billboardFloor" v-html="t('botAction.delivery.billboard', {floor: action.billboardFloor})"></p>
+      <p v-if="action.reputationAwardFloor" v-html="t('botAction.delivery.reputationAward', {floor: action.reputationAwardFloor})"></p>
       <p v-html="t('rules.action.delivery.noFlowers')"></p>
       <p v-html="t('rules.general.scoringManagedByApp')"></p>
     </template>

@@ -20,7 +20,7 @@ const MAX_WINDOW_BOX_FLOOR = 4
 
 /**
  * Resolves Lady Pei's card actions: makes all decisions from the tracked state and applies the results
- * to Lady Pei's state (garden, windows, billboards, VP) and the flower market.
+ * to Lady Pei's state (garden, windows, reputation awards, VP) and the flower market.
  */
 export default class BotActions {
 
@@ -109,7 +109,7 @@ export default class BotActions {
 
   /**
    * B. Window Box: most expensive legal window box from the flowers of the current garden season,
-   * windows top-to-bottom, left-to-right. Lady Pei places a player marker in the window.
+   * windows top-to-bottom, left-to-right. Lady Pei places a player token in the window.
    * @returns undefined if no window box is possible
    */
   private windowBox(fallbackFrom?: Action) : WindowBoxActionResult|undefined {
@@ -142,12 +142,12 @@ export default class BotActions {
     const { floor, windowSelection, flowers } = window
     const matchCount = getFlowerMatchCount(flowers, [...this.gardenFlowers])
     this.windowStates.addDelivery(floor, windowSelection, Player.BOT)
-    let billboardFloor : number|undefined
+    let reputationAwardFloor : number|undefined
     if (floor == TOP_FLOOR) {
-      billboardFloor = this.botPersistence.billboardMarkers.addMarkerToFloorWithLeastMarkers(this.windowStates)
+      reputationAwardFloor = this.botPersistence.reputationAwardTokens.addTokenToFloorWithFewestTokens(this.windowStates)
     }
     return { action: Action.DELIVERY, vp: matchCount * VP_PER_FLOWER, floor, windowSelection,
-        flowers: [...flowers], matchCount, billboardFloor, fallbackFrom }
+        flowers: [...flowers], matchCount, reputationAwardFloor, fallbackFrom }
   }
 
   /**
@@ -300,8 +300,8 @@ export interface DeliveryActionResult extends BotActionResultBase {
   /** Flower arrangement of the window */
   flowers: Flower[]
   matchCount: number
-  /** Floor of the billboard for a player token after a delivery to the 5th floor */
-  billboardFloor?: number
+  /** Floor of the reputation award for a player token after a delivery to the 5th floor */
+  reputationAwardFloor?: number
 }
 
 export interface SaleActionResult extends BotActionResultBase {

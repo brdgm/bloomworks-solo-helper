@@ -3,7 +3,7 @@ import MarketPrices from '@/services/MarketPrices'
 import CardDeck from '@/services/CardDeck'
 import BotGarden from '@/services/BotGarden'
 import WindowStates from '@/services/WindowStates'
-import BillboardMarkers from '@/services/BillboardMarkers'
+import ReputationAwardTokens from '@/services/ReputationAwardTokens'
 import Flower from '@/services/enum/Flower'
 import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 
@@ -41,7 +41,7 @@ export default function getTurnStartPersistence(state: State, round: number, tur
       garden: BotGarden.new([]).toPersistence(),
       claimedMilestones: [],
       windowStates: WindowStates.new().toPersistence(),
-      billboardMarkers: BillboardMarkers.new().toPersistence()
+      reputationAwardTokens: ReputationAwardTokens.new().toPersistence()
     }
   }
 }

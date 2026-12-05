@@ -1,4 +1,4 @@
-import { BillboardMarker, BotPersistence, WindowState } from '@/store/state'
+import { ReputationAwardToken, BotPersistence, WindowState } from '@/store/state'
 import CardDeck from '@/services/CardDeck'
 import BotGarden from '@/services/BotGarden'
 import WindowStates from '@/services/WindowStates'
@@ -19,7 +19,7 @@ export default function mockBotPersistence(params?: MockBotPersistenceParams) : 
     garden: (params?.garden ?? mockBotGarden()).toPersistence(),
     claimedMilestones: params?.claimedMilestones ?? [],
     windowStates: params?.windowStates ?? WindowStates.new().toPersistence(),
-    billboardMarkers: params?.billboardMarkers ?? []
+    reputationAwardTokens: params?.reputationAwardTokens ?? []
   }
 }
 
@@ -31,5 +31,5 @@ export interface MockBotPersistenceParams {
   garden?: BotGarden
   claimedMilestones?: number[]
   windowStates?: WindowState[]
-  billboardMarkers?: BillboardMarker[]
+  reputationAwardTokens?: ReputationAwardToken[]
 }

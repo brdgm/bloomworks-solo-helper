@@ -5,7 +5,7 @@ import Flower from './enum/Flower'
 import CardDeck from './CardDeck'
 import BotGarden from './BotGarden'
 import WindowStates from './WindowStates'
-import BillboardMarkers from './BillboardMarkers'
+import ReputationAwardTokens from './ReputationAwardTokens'
 
 /**
  * Number of drawn PASS cards in a season after which Lady Pei passes.
@@ -24,7 +24,7 @@ export default class BotPersistenceWrapper {
   private readonly _garden : BotGarden
   private readonly _claimedMilestones
   private readonly _windowStates : WindowStates
-  private readonly _billboardMarkers : BillboardMarkers
+  private readonly _reputationAwardTokens : ReputationAwardTokens
 
   public constructor(params: BotPersistenceParams) {
     this._cardDeck = params.cardDeck
@@ -34,7 +34,7 @@ export default class BotPersistenceWrapper {
     this._garden = params.garden
     this._claimedMilestones = ref(params.claimedMilestones)
     this._windowStates = params.windowStates
-    this._billboardMarkers = params.billboardMarkers
+    this._reputationAwardTokens = params.reputationAwardTokens
   }
 
   public get cardDeck() : CardDeck {
@@ -42,14 +42,14 @@ export default class BotPersistenceWrapper {
   }
 
   /**
-   * PASS cards drawn this season (position of the marker on the pass track of the Lady Pei board).
+   * PASS cards drawn this season (position of the token on the pass track of the Lady Pei board).
    */
   public get passCardCount() : number {
     return this._passCardCount.value
   }
 
   /**
-   * Moves the marker on the pass track one space to the right.
+   * Moves the token on the pass track one space to the right.
    * @returns true if Lady Pei passes now
    */
   public addPassCard() : boolean {
@@ -94,8 +94,8 @@ export default class BotPersistenceWrapper {
     return this._windowStates
   }
 
-  public get billboardMarkers() : BillboardMarkers {
-    return this._billboardMarkers
+  public get reputationAwardTokens() : ReputationAwardTokens {
+    return this._reputationAwardTokens
   }
 
   /**
@@ -110,7 +110,7 @@ export default class BotPersistenceWrapper {
       garden: this._garden.toPersistence(),
       claimedMilestones: cloneDeep(this._claimedMilestones.value),
       windowStates: this._windowStates.toPersistence(),
-      billboardMarkers: this._billboardMarkers.toPersistence()
+      reputationAwardTokens: this._reputationAwardTokens.toPersistence()
     }
   }
 
@@ -126,7 +126,7 @@ export default class BotPersistenceWrapper {
       garden: BotGarden.fromPersistence(persistence.garden),
       claimedMilestones: cloneDeep(persistence.claimedMilestones),
       windowStates: WindowStates.fromPersistence(persistence.windowStates),
-      billboardMarkers: BillboardMarkers.fromPersistence(persistence.billboardMarkers)
+      reputationAwardTokens: ReputationAwardTokens.fromPersistence(persistence.reputationAwardTokens)
     })
   }
 
@@ -140,5 +140,5 @@ export interface BotPersistenceParams {
   garden: BotGarden
   claimedMilestones: number[]
   windowStates: WindowStates
-  billboardMarkers: BillboardMarkers
+  reputationAwardTokens: ReputationAwardTokens
 }
