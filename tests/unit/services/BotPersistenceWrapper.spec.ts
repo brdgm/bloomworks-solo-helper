@@ -52,7 +52,7 @@ describe('services/BotPersistenceWrapper', () => {
 
   it('persistence', () => {
     const persistence = mockBotPersistence({
-      cardDeck: mockCardDeck({ pile: ['AS01'], discard: [{ id: 'AS02', rotated: true }] }),
+      cardDeck: mockCardDeck({ pile: ['A101'], discard: [{ id: 'A102', rotated: true }] }),
       passCardCount: 2,
       priority: PRIORITY,
       vp: 12,

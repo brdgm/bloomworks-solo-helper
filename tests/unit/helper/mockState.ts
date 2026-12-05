@@ -9,7 +9,7 @@ export default function mockState(params?: MockStateParams) : State {
     language: 'en',
     baseFontSize: 1,
     setup: {
-      difficultyLevel: params?.difficultyLevel ?? DifficultyLevel.LEVEL_0,
+      difficultyLevel: params?.difficultyLevel ?? DifficultyLevel.LEVEL_1,
       job: params?.job,
       playerColor: params?.playerColor ?? PlayerColor.WHITE,
       botColor: params?.botColor ?? PlayerColor.DARK_BLUE,

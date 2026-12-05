@@ -34,10 +34,10 @@ export default defineComponent({
   },
   computed: {
     minLevel() : number {
-      return DifficultyLevel.LEVEL_0
+      return DifficultyLevel.LEVEL_1
     },
     maxLevel() : number {
-      return DifficultyLevel.LEVEL_4
+      return DifficultyLevel.LEVEL_5
     },
     difficultyLevel: {
       get() : DifficultyLevel {

@@ -30,11 +30,11 @@
     }
   },
   "difficultyLevel": {
-    "0": "Level 0: Starting cards",
-    "1": "Level 1: + Sale and Plant cards",
-    "2": "Level 2: + Window Box and Plant cards",
-    "3": "Level 3: + Tempus Fugit and Plant cards",
-    "4": "Level 4: + Tempus Fugit card"
+    "1": "Level 1: Starting cards",
+    "2": "Level 2: + Sale and Plant cards",
+    "3": "Level 3: + Window Box and Plant cards",
+    "4": "Level 4: + Tempus Fugit and Plant cards",
+    "5": "Level 5: + Tempus Fugit card"
   },
   "job": {
     "star": "Star",
@@ -84,7 +84,7 @@
       "turnStructure": "Each time you complete your turn, Lady Pei takes a turn by drawing a card - until she has passed.",
       "passing": "Lady Pei passes when she draws her third card with a PASS banner in a season.",
       "milestones": "When Lady Pei runs out of cards, she claims a milestone - the app tells you which one.",
-      "noBonuses": "Lady Pei does not receive any additional VP, XP, or bonuses from the windows.",
+      "noBonuses": "Lady Pei does not receive any additional VP, expertise, or bonuses from the windows.",
       "noScoring": "Lady Pei scores no VP from floriculture tracks, garden extensions, boosts or money."
     }
   },
@@ -202,7 +202,7 @@
       "floors": "<b>Floors:</b> Whenever a card has a <b>?</b> symbol, use the Floor number of the card on top of the discard pile. When the card has <b>?+1</b>, use that Floor number +1 (Max 5). If there are no cards in her discard she chooses Floor 1.",
       "marketManagedByApp": "The flower market is managed by the app.",
       "noBoardAction": "You do not need to move any flowers or player tokens on the physical boards. Continue with <b>Next</b>.",
-      "scoringManagedByApp": "The app has already recorded Lady Pei's VP. Do not move a score token or collect any additional VP, XP, or window bonuses for her."
+      "scoringManagedByApp": "The app has already recorded Lady Pei's VP. Do not move a score token or collect any additional VP, expertise, or window bonuses for her."
     },
     "action": {
       "plant": {

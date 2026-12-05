@@ -15,7 +15,7 @@ export const useStateStore = defineStore(`${name}.state`, {
       language: 'en',
       baseFontSize: 1,
       setup: {
-        difficultyLevel: DifficultyLevel.LEVEL_0,
+        difficultyLevel: DifficultyLevel.LEVEL_1,
         playerColor: PlayerColor.WHITE,
         botColor: PlayerColor.DARK_BLUE
       },
@@ -54,7 +54,7 @@ export const useStateStore = defineStore(`${name}.state`, {
       if ('botMode' in this.setup || 'initialMarketPrices' in this.setup) {
         this.resetGame()
         this.setup = {
-          difficultyLevel: DifficultyLevel.LEVEL_0,
+          difficultyLevel: DifficultyLevel.LEVEL_1,
           playerColor: this.setup.playerColor ?? PlayerColor.WHITE,
           botColor: this.setup.botColor ?? PlayerColor.DARK_BLUE,
           debugMode: this.setup.debugMode

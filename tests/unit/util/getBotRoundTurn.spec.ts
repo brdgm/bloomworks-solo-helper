@@ -11,7 +11,7 @@ describe('util/getBotRoundTurn', () => {
   it('stores pass and milestone claim', () => {
     const route = mockRouteLocation({ name: 'RoundTurnBot', params: { round: '1', turn: '1' } })
     const state = mockState({ initialBotPersistence: mockBotPersistence({ passCardCount: 2,
-        cardDeck: mockCardDeck({ discard: [{ id: 'AS14', rotated: true }, 'AS01', 'AS02'] }) }) })
+        cardDeck: mockCardDeck({ discard: [{ id: 'A114', rotated: true }, 'A101', 'A102'] }) }) })
     const navigationState = new NavigationState(route, state)
 
     const roundTurn = getBotRoundTurn(navigationState)
@@ -27,7 +27,7 @@ describe('util/getBotRoundTurn', () => {
 
   it('no pass and milestone', () => {
     const route = mockRouteLocation({ name: 'RoundTurnBot', params: { round: '1', turn: '1' } })
-    const state = mockState({ initialBotPersistence: mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['AS03'] }) }) })
+    const state = mockState({ initialBotPersistence: mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A103'] }) }) })
     const navigationState = new NavigationState(route, state)
 
     const roundTurn = getBotRoundTurn(navigationState)

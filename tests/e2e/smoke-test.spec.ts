@@ -23,7 +23,7 @@ async function startBotGame(page: Page) : Promise<void> {
 }
 
 async function showBotTurn(page: Page, {
-  id = 'AS01', rotated = false, rightWindow = false, passCardCount = 0, deliveryWindow
+  id = 'A101', rotated = false, rightWindow = false, passCardCount = 0, deliveryWindow
 }: BotTurnSetup = {}) : Promise<void> {
   await page.evaluate(({ setup, player, left, middle }) => {
     const key = '@brdgm/bloomworks-solo-helper.state'
@@ -39,9 +39,9 @@ async function showBotTurn(page: Page, {
     bot.cardDeck = {
       pile: [
         { id: setup.id, rotated: setup.rotated },
-        ...['AS05', 'AS06', 'AS07', 'AS08'].map(id => ({ id, rotated: false }))
+        ...['A105', 'A106', 'A107', 'A108'].map(id => ({ id, rotated: false }))
       ],
-      discard: [{ id: 'AS14', rotated: true }],
+      discard: [{ id: 'A114', rotated: true }],
       seed: 42
     }
     bot.passCardCount = setup.passCardCount
@@ -137,7 +137,7 @@ test('full game', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.locator('h1')).toHaveText('End of Game')
-  await expect(page.getByText('Difficulty Level: 0', { exact: true })).toBeVisible()
+  await expect(page.getByText('Difficulty Level: 1', { exact: true })).toBeVisible()
   await expect(page.locator('tfoot td').first()).toHaveText('50')
 
   // end game
@@ -451,30 +451,30 @@ test('resolved bot actions show compact results and execution-only help', async 
 
   const scenarios = [
     {
-      id: 'AS01', rotated: false, rightWindow: false, passCardCount: 0, title: 'Window Box',
+      id: 'A101', rotated: false, rightWindow: false, passCardCount: 0, title: 'Window Box',
       cardText: ['Floor 1'],
       helpText: ['Place these flowers from the supply', 'top left'],
       hiddenHelp: ['most expensive']
     },
     {
-      id: 'AS01', rotated: false, rightWindow: true, passCardCount: 0, title: 'Window Box',
+      id: 'A101', rotated: false, rightWindow: true, passCardCount: 0, title: 'Window Box',
       cardText: ['Floor 1'],
       helpText: ['Place these flowers from the supply', 'top right'],
       hiddenHelp: ['most expensive']
     },
     {
-      id: 'A401', rotated: true, rightWindow: false, passCardCount: 0, title: 'Delivery',
+      id: 'A501', rotated: true, rightWindow: false, passCardCount: 0, title: 'Delivery',
       cardText: ['Billboard: floor 4'],
       helpText: ['Place one of Lady Pei', 'billboard of floor 4', 'Do not add or remove any flower tokens'],
       hiddenHelp: ['fewest player markers', 'Select the window']
     },
     ...[
-      { id: 'AS05', title: 'Plant', passCardCount: 0 },
-      { id: 'AS09', title: 'Sale', passCardCount: 0 },
-      { id: 'AS10', title: 'Price Hike', passCardCount: 0 },
-      { id: 'AS14', title: 'No Action', passCardCount: 0 },
-      { id: 'A301', title: 'Tempus Fugit', passCardCount: 0 },
-      { id: 'AS01', title: 'Passing', passCardCount: 2 }
+      { id: 'A105', title: 'Plant', passCardCount: 0 },
+      { id: 'A109', title: 'Sale', passCardCount: 0 },
+      { id: 'A110', title: 'Price Hike', passCardCount: 0 },
+      { id: 'A114', title: 'No Action', passCardCount: 0 },
+      { id: 'A401', title: 'Tempus Fugit', passCardCount: 0 },
+      { id: 'A101', title: 'Passing', passCardCount: 2 }
     ].map(scenario => ({
       ...scenario, rotated: false, rightWindow: false, cardText: [],
       helpText: ['You do not need to move any flowers or player tokens'],
@@ -506,13 +506,13 @@ test('resolved bot actions show compact results and execution-only help', async 
 test('bot window diagrams identify the marker and distinguish flower placement from delivery', async ({ page }) => {
   await startBotGame(page)
   const scenarios = [
-    { id: 'AS01', rotated: false, rightWindow: false, windowCount: 3, selectedWindow: 0, targetPane: 0, placeFlowers: true },
-    { id: 'AS01', rotated: false, rightWindow: true, windowCount: 3, selectedWindow: 2, targetPane: 1, placeFlowers: true },
+    { id: 'A101', rotated: false, rightWindow: false, windowCount: 3, selectedWindow: 0, targetPane: 0, placeFlowers: true },
+    { id: 'A101', rotated: false, rightWindow: true, windowCount: 3, selectedWindow: 2, targetPane: 1, placeFlowers: true },
     ...[WindowSelection.LEFT, WindowSelection.MIDDLE, WindowSelection.RIGHT].map((deliveryWindow, index) => ({
-      id: 'AS04', rotated: true, deliveryWindow, windowCount: 3, selectedWindow: index,
+      id: 'A104', rotated: true, deliveryWindow, windowCount: 3, selectedWindow: index,
       targetPane: index === 0 ? 1 : 2, placeFlowers: false
     })),
-    { id: 'A401', rotated: true, windowCount: 1, selectedWindow: 0, targetPane: 0, placeFlowers: false }
+    { id: 'A501', rotated: true, windowCount: 1, selectedWindow: 0, targetPane: 0, placeFlowers: false }
   ]
   for (const scenario of scenarios) {
     await showBotTurn(page, scenario)

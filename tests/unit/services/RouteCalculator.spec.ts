@@ -9,8 +9,8 @@ import mockCardDeck from '../helper/mockCardDeck'
 import { RoundTurn } from '@/store/state'
 import mockFilledWindowStates from '../helper/mockFilledWindowStates'
 
-const deckWithCards = mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['AS01'] }) })
-const emptyDeck = mockBotPersistence({ cardDeck: mockCardDeck({ discard: ['AS01'] }) })
+const deckWithCards = mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A101'] }) })
+const emptyDeck = mockBotPersistence({ cardDeck: mockCardDeck({ discard: ['A101'] }) })
 
 function stateWithTurns(round: number, turns: RoundTurn[]) {
   return mockState({ initialBotPersistence: deckWithCards, rounds: [mockRound({ round, turns })] })
@@ -45,7 +45,7 @@ describe('services/RouteCalculator', () => {
       const state = mockState({ rounds: [mockRound({ round: 1, turns: [
         turn(1, 1, Player.PLAYER, true),
         mockRoundTurn({ round: 1, turn: 2, player: Player.BOT, pass: true,
-            botPersistence: mockBotPersistence({ cardDeck: mockCardDeck({ discard: ['AS01'] }), claimedMilestones: [1, 2, 3, 4, 5] }) })
+            botPersistence: mockBotPersistence({ cardDeck: mockCardDeck({ discard: ['A101'] }), claimedMilestones: [1, 2, 3, 4, 5] }) })
       ] })] })
       expect(new RouteCalculator({round: 2}).getFirstTurnRouteTo(state)).to.eq('/round/2/turn/1/bot')
     })
@@ -81,7 +81,7 @@ describe('services/RouteCalculator', () => {
     })
 
     it('early game end when all windowpanes are filled', () => {
-      const filled = mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['AS01'] }), windowStates: mockFilledWindowStates() })
+      const filled = mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A101'] }), windowStates: mockFilledWindowStates() })
       const state = stateWithTurns(5, [turn(5, 1, Player.PLAYER, true),
           mockRoundTurn({ round: 5, turn: 2, player: Player.BOT, pass: true, botPersistence: filled })])
       expect(new RouteCalculator({round: 5, turn: 2}).getNextRouteTo(state)).to.eq('/round/5/gameEnd/amounts')
