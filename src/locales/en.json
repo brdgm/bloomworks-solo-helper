@@ -71,7 +71,7 @@
       "intro": "Set up a complete two-player game, with the following changes:",
       "managedByApp": "The <b>flower market</b> and the <b>passing track</b> are managed by the app - you do not need to set them up. You buy and sell flowers in the app.",
       "ladyPei": "Lady Pei doesn't receive any starting money, never uses pots and does not place any player tokens on the Floriculture board. Her deck, her board, her garden and garden extensions are managed by the app - you only need her <b>player tokens</b>.",
-      "firstPlayer": "You are the first player in the first round. Take the first player tile as a reminder. In subsequent rounds the starting player is alternating as usual.",
+      "firstPlayer": "You are the first player in the first round. The app tracks the starting player, who alternates each round.",
       "chooseSetupCard": "Draw two Setup cards. Choose your Setup card and place the flowers shown into their matching seasons in your garden. Then choose one flower from any family to add to your garden in the Autumn as usual.",
       "startingMoneyJob": "Take the starting money shown on your job card.",
       "startingMoneyNoJob": "You start with <b>$6</b>."
