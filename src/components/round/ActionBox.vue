@@ -85,7 +85,7 @@ export default defineComponent({
   cursor: pointer;
   background-image: url('@/assets/icons/help-semi-transparent.webp');
   background-repeat: no-repeat;
-  background-position: left 5px bottom 5px;
+  background-position: right 5px top 5px;
   background-size: 1.25rem;
   &.advanced {
     border-color: #ed7d31;

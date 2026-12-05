@@ -53,6 +53,7 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .actionItem {
+  display: flow-root;
   margin-top: 1.5rem;
   max-width: 22rem;
 }

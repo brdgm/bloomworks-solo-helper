@@ -3,6 +3,65 @@ import type { State } from '../../src/store/state'
 import Player from '../../src/services/enum/Player'
 import WindowSelection from '../../src/services/enum/WindowSelection'
 
+interface BotTurnSetup {
+  id?: string
+  rotated?: boolean
+  rightWindow?: boolean
+  passCardCount?: number
+}
+
+async function startBotGame(page: Page) : Promise<void> {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Play Game' }).click()
+  await page.getByRole('button', { name: 'Game Setup' }).click()
+  await page.locator('.flower-btn').first().click()
+  await page.locator('.flower-btn').nth(1).click()
+  await page.locator('.flower-btn').nth(2).click()
+  await page.getByRole('button', { name: 'Start Game' }).click()
+}
+
+async function showBotTurn(page: Page, {
+  id = 'AS01', rotated = false, rightWindow = false, passCardCount = 0
+}: BotTurnSetup = {}) : Promise<void> {
+  await page.evaluate(({ setup, player, left, middle }) => {
+    const key = '@brdgm/bloomworks-solo-helper.state'
+    const persisted = localStorage.getItem(key)
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    const bot = state.setup.initialBotPersistence
+    if (!bot) {
+      throw new Error('Missing initial bot state')
+    }
+    bot.cardDeck = {
+      pile: [
+        { id: setup.id, rotated: setup.rotated },
+        ...['AS05', 'AS06', 'AS07', 'AS08'].map(id => ({ id, rotated: false }))
+      ],
+      discard: [{ id: 'AS14', rotated: true }],
+      seed: 42
+    }
+    bot.passCardCount = setup.passCardCount
+    bot.garden[0].flowers = [bot.priority[2]]
+    bot.windowStates = bot.windowStates.filter(window => window.floor == 5)
+    bot.windowStates[0].deliveries = []
+    if (setup.rightWindow) {
+      bot.windowStates.push(
+        { floor: 1, windowSelection: left, flowers: [bot.priority[0]], deliveries: [player] },
+        { floor: 1, windowSelection: middle, flowers: [bot.priority[1]], deliveries: [player] }
+      )
+    }
+    bot.billboardMarkers = []
+    state.rounds = []
+    localStorage.setItem(key, JSON.stringify(state))
+  }, { setup: { id, rotated, rightWindow, passCardCount },
+    player: Player.PLAYER, left: WindowSelection.LEFT, middle: WindowSelection.MIDDLE })
+  await page.goto('/#/round/1/turn/2/bot')
+  await page.reload()
+  await expect(page.locator('.actionBox .id')).toHaveText(id)
+}
+
 /**
  * Clicks "Next" on Lady Pei's screens (incl. milestone screens) until another screen is shown.
  */
@@ -136,13 +195,7 @@ test('smoke test', async ({ page }) => {
 
 test('resolved bot actions show compact results and execution-only help', async ({ page }) => {
   test.setTimeout(60_000)
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Play Game' }).click()
-  await page.getByRole('button', { name: 'Game Setup' }).click()
-  await page.locator('.flower-btn').first().click()
-  await page.locator('.flower-btn').nth(1).click()
-  await page.locator('.flower-btn').nth(2).click()
-  await page.getByRole('button', { name: 'Start Game' }).click()
+  await startBotGame(page)
 
   const scenarios = [
     {
@@ -177,69 +230,17 @@ test('resolved bot actions show compact results and execution-only help', async 
     }))
   ]
   for (const scenario of scenarios) {
-    await page.evaluate(({ scenario, player, left, middle }) => {
-      const key = '@brdgm/bloomworks-solo-helper.state'
-      const persisted = localStorage.getItem(key)
-      if (!persisted) {
-        throw new Error('Missing persisted game state')
-      }
-      const state: State = JSON.parse(persisted)
-      const bot = state.setup.initialBotPersistence
-      if (!bot) {
-        throw new Error('Missing initial bot state')
-      }
-      bot.cardDeck = {
-        pile: [
-          { id: scenario.id, rotated: scenario.rotated },
-          ...['AS05', 'AS06', 'AS07', 'AS08'].map(id => ({ id, rotated: false }))
-        ],
-        discard: [{ id: 'AS14', rotated: true }],
-        seed: 42
-      }
-      bot.passCardCount = scenario.passCardCount
-      bot.garden[0].flowers = [bot.priority[2]]
-      bot.windowStates = bot.windowStates.filter(window => window.floor == 5)
-      bot.windowStates[0].deliveries = []
-      if (scenario.rightWindow) {
-        bot.windowStates.push(
-          { floor: 1, windowSelection: left, flowers: [bot.priority[0]], deliveries: [player] },
-          { floor: 1, windowSelection: middle, flowers: [bot.priority[1]], deliveries: [player] }
-        )
-      }
-      bot.billboardMarkers = []
-      state.rounds = []
-      localStorage.setItem(key, JSON.stringify(state))
-    }, { scenario, player: Player.PLAYER, left: WindowSelection.LEFT, middle: WindowSelection.MIDDLE })
-    await page.goto('/#/round/1/turn/2/bot')
-    await page.reload()
+    await showBotTurn(page, scenario)
     const card = page.locator('.actionBox')
     await expect(card.locator('.cardText')).toHaveText(scenario.title)
     await expect(card.locator('.banner')).toHaveCount(0)
-    await expect(page.locator('.sidebar .passSpace')).toHaveCount(3)
-    await expect(page.locator('.sidebar .passTrack .small')).toHaveText('Pass')
-    await page.setViewportSize({ width: 375, height: 800 })
-    const statusFits = await page.locator('.sidebar .cardStatus').evaluate(element => {
-      const track = element.querySelector('.passTrack')
-      const deck = element.querySelector('svg')
-      if (!track || !deck) {
-        return false
-      }
-      const bounds = element.getBoundingClientRect()
-      const trackBounds = track.getBoundingClientRect()
-      const deckBounds = deck.getBoundingClientRect()
-      return trackBounds.right <= deckBounds.left && deckBounds.right <= bounds.right
-    })
-    expect(statusFits).toBe(true)
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await expect(page.locator('.sidebar .peiCardCompact')).toHaveCount(0)
-    await expect(page.locator('.sidebar')).not.toContainText('Discard Pile')
     await expect(card).not.toContainText('Place these flowers')
     await expect(card).not.toContainText('Place one of')
-    await card.click()
-    const dialog = page.locator('.modal.show')
     for (const text of scenario.cardText) {
       await expect(card).toContainText(text)
     }
+    await card.click()
+    const dialog = page.locator('.modal.show')
     for (const text of scenario.helpText) {
       await expect(dialog).toContainText(text)
     }
@@ -249,5 +250,79 @@ test('resolved bot actions show compact results and execution-only help', async 
     await dialog.locator('.modal-footer').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(dialog).toHaveCount(0)
   }
+})
+
+test('bot action tiles shrink beside the sidebar on narrow screens', async ({ page }) => {
+  await startBotGame(page)
+  await showBotTurn(page)
+  for (const width of [320, 375, 600, 601, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    const cardBounds = await page.locator('.actionBox').evaluate(element => {
+      const { right, top } = element.getBoundingClientRect()
+      return { right, top }
+    })
+    const sidebarBounds = await page.locator('.sidebar').evaluate(element => {
+      const { left, bottom } = element.getBoundingClientRect()
+      return { left, bottom }
+    })
+    expect(cardBounds.right, `Tile at ${width}px`).toBeLessThanOrEqual(sidebarBounds.left)
+    expect(cardBounds.top, `Tile at ${width}px`).toBeLessThan(sidebarBounds.bottom)
+  }
+})
+
+test('sidebar shows compact pass progress and deck status', async ({ page }) => {
+  await startBotGame(page)
+  await showBotTurn(page, { passCardCount: 2 })
+  await expect(page.locator('.sidebar .passSpace')).toHaveCount(3)
+  await expect(page.locator('.sidebar .passTrack .small')).toHaveText('Pass')
   await expect(page.locator('.sidebar .passSpace.filled')).toHaveCount(3)
+  await expect(page.locator('.sidebar .peiCardCompact')).toHaveCount(0)
+  await expect(page.locator('.sidebar')).not.toContainText('Discard Pile')
+  await page.setViewportSize({ width: 375, height: 800 })
+  const trackRight = await page.locator('.sidebar .passTrack').evaluate(element => element.getBoundingClientRect().right)
+  const deckBounds = await page.locator('.sidebar .cardStatus svg').evaluate(element => {
+    const { left, right } = element.getBoundingClientRect()
+    return { left, right }
+  })
+  const statusRight = await page.locator('.sidebar .cardStatus').evaluate(element => element.getBoundingClientRect().right)
+  expect(trackRight).toBeLessThanOrEqual(deckBounds.left)
+  expect(deckBounds.right).toBeLessThanOrEqual(statusRight)
+})
+
+test('sidebar keeps name and VP separated, including longer labels', async ({ page }) => {
+  await startBotGame(page)
+  await showBotTurn(page)
+  for (const width of [320, 375, 600, 601, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    const nameBounds = await page.locator('.botTitle .fw-bold').evaluate(element => {
+      const { right, bottom } = element.getBoundingClientRect()
+      return { right, bottom }
+    })
+    const vpBounds = await page.locator('.botTitle .vp').evaluate(element => {
+      const { left, top } = element.getBoundingClientRect()
+      return { left, top }
+    })
+    expect(Math.max(vpBounds.left - nameBounds.right, vpBounds.top - nameBounds.bottom),
+      `Name/VP spacing at ${width}px`).toBeGreaterThan(0)
+  }
+
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.locator('.botTitle .fw-bold').evaluate(element => {
+    element.textContent = 'Lady Pei the Florist'
+  })
+  await page.locator('.botTitle .vp').evaluate(element => {
+    element.textContent = '1234 VP'
+  })
+  const nameBounds = await page.locator('.botTitle .fw-bold').evaluate(element => {
+    const { right, bottom } = element.getBoundingClientRect()
+    return { right, bottom }
+  })
+  const vpBounds = await page.locator('.botTitle .vp').evaluate(element => {
+    const { right, top } = element.getBoundingClientRect()
+    return { right, top }
+  })
+  const titleRight = await page.locator('.botTitle').evaluate(element => element.getBoundingClientRect().right)
+  expect(vpBounds.top).toBeGreaterThan(nameBounds.bottom)
+  expect(nameBounds.right).toBeLessThanOrEqual(titleRight + 0.01)
+  expect(vpBounds.right).toBeLessThanOrEqual(titleRight + 0.01)
 })

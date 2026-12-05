@@ -79,10 +79,14 @@ export default defineComponent({
 <style lang="scss" scoped>
 .botTitle {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
+  gap: 0.25rem;
   .vp {
-    font-weight: bold;
+    margin-left: auto;
+    font-size: 0.875em;
+    white-space: nowrap;
   }
 }
 .cardStatus {
