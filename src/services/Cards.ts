@@ -32,8 +32,8 @@ const cards : Card[] = [
   {
     id: 'A104',
     level: DifficultyLevel.LEVEL_1,
-    upright: { action: Action.WINDOW_BOX, temporary: true },
-    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.MAX_VP, pass: true, floor: 2 }
+    upright: { action: Action.WINDOW_BOX, temporary: true, floor: 1 },
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD, pass: true, floor: 1 }
   },
   {
     id: 'A105',
@@ -51,12 +51,12 @@ const cards : Card[] = [
     id: 'A107',
     level: DifficultyLevel.LEVEL_1,
     upright: { action: Action.PLANT, plantCount: 2, pass: true, floor: 2 },
-    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD_PLUS_1, pass: true, floor: 3 }
+    rotated: { action: Action.DELIVERY, floorSelection: FloorSelection.MAX_VP, pass: true, floor: 3 }
   },
   {
     id: 'A108',
     level: DifficultyLevel.LEVEL_1,
-    upright: { action: Action.PLANT, plantCount: 2, temporary: true },
+    upright: { action: Action.PLANT, plantCount: 2, temporary: true, floor: 1 },
     rotated: { action: Action.NO_ACTION, pass: true, floor: 1 }
   },
   {
@@ -86,7 +86,7 @@ const cards : Card[] = [
   {
     id: 'A113',
     level: DifficultyLevel.LEVEL_1,
-    upright: { action: Action.PLANT, plantCount: 2, temporary: true },
+    upright: { action: Action.PLANT, plantCount: 2, temporary: true, floor: 1 },
     rotated: { action: Action.PLANT, plantCount: 1, floor: 3 }
   },
   {

@@ -51,7 +51,7 @@ test('bot window diagrams identify the marker and distinguish flower placement f
   await startBotGame(page)
   const scenarios = [
     { id: 'A101', rotated: false, rightWindow: true, windowCount: 3, selectedWindow: 2, targetPane: 1, placeFlowers: true },
-    { id: 'A104', rotated: true, deliveryWindow: WindowSelection.MIDDLE, windowCount: 3, selectedWindow: 1,
+    { id: 'A107', rotated: true, deliveryWindow: WindowSelection.MIDDLE, windowCount: 3, selectedWindow: 1,
       targetPane: 2, placeFlowers: false }
   ]
   for (const scenario of scenarios) {

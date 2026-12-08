@@ -49,7 +49,7 @@ describe('services/CardDeck', () => {
       { discard: ['A105'], plusOne: false, expected: 3 },
       { discard: ['A105'], plusOne: true, expected: 4 },
       { discard: [{ id: 'A114', rotated: true }], plusOne: true, expected: 5 },
-      { discard: ['A104', 'A105'], plusOne: false, expected: 1 }
+      { discard: ['A108', 'A105'], plusOne: true, expected: 2 }
     ]
     for (const { discard, plusOne, expected } of testData) {
       const deck = mockCardDeck({ discard })

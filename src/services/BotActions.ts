@@ -71,7 +71,7 @@ export default class BotActions {
         return this.plant(side.plantCount ?? 1)
       case Action.WINDOW_BOX:
         return this.windowBox()
-          ?? this.delivery(floors.discardFloor, Action.WINDOW_BOX)
+          ?? this.delivery(undefined, Action.WINDOW_BOX)
           ?? { action: Action.NO_ACTION, vp: 0, fallbackFrom: Action.WINDOW_BOX }
       case Action.DELIVERY:
         return this.delivery(side.floorSelection == FloorSelection.MAX_VP ? undefined : floors.actionFloor ?? floors.discardFloor)

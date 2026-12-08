@@ -1,6 +1,7 @@
 import Cards from '@/services/Cards'
 import Action from '@/services/enum/Action'
 import DifficultyLevel from '@/services/enum/DifficultyLevel'
+import FloorSelection from '@/services/enum/FloorSelection'
 import { expect } from 'chai'
 
 describe('services/Cards', () => {
@@ -11,6 +12,7 @@ describe('services/Cards', () => {
     expect(card.upright.action).to.eq(Action.PLANT)
     expect(card.upright.plantCount).to.eq(2)
     expect(card.rotated.action).to.eq(Action.DELIVERY)
+    expect(card.rotated.floorSelection).to.eq(FloorSelection.MAX_VP)
   })
 
   it('get unknown card', () => {
@@ -51,6 +53,11 @@ describe('services/Cards', () => {
     expect(cards.filter(card => card.upright.pass)).to.have.lengthOf(9)
     expect(cards.filter(card => card.rotated.pass)).to.have.lengthOf(10)
     expect(cards.filter(card => card.upright.temporary).map(card => card.id)).to.eql(['A104', 'A108', 'A113'])
-    expect(cards.filter(card => card.upright.floor === undefined).map(card => card.id)).to.eql(['A104', 'A108', 'A113'])
+    const allCards = Cards.getAll(DifficultyLevel.LEVEL_5)
+    expect(allCards.flatMap(card => [card.upright, card.rotated]).filter(side => side.floor === undefined)).to.have.lengthOf(0)
+    expect(Cards.get('A104').rotated).to.deep.include({ action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD, floor: 1 })
+    expect(Cards.get('A104').upright.floor).to.eq(1)
+    expect(Cards.get('A108').upright.floor).to.eq(1)
+    expect(Cards.get('A113').upright.floor).to.eq(1)
   })
 })

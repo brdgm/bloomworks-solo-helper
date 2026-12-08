@@ -96,7 +96,7 @@ export default class CardDeck {
 
   /**
    * Gets the floor for ? (floor of the card on top of the discard pile) or ?+1 (that floor +1, max 5).
-   * If the discard pile is empty (or the card has no floor printed), floor 1 is used.
+   * If the discard pile is empty, floor 1 is used.
    * @param plusOne true for ?+1
    */
   public getFloorFromDiscard(plusOne: boolean) : number {

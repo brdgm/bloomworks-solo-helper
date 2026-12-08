@@ -149,20 +149,21 @@ describe('services/BotActions', () => {
       expect(result).to.deep.include({ floor: 1, windowSelection: RIGHT, flowers: [YELLOW], vp: 5 })
     })
 
-    it('not possible: delivery ? instead', () => {
+    it('not possible: delivery max vp instead', () => {
       const botPersistence = BotPersistenceWrapper.fromPersistence(mockBotPersistence({
         garden: mockBotGarden({ seasons: [{ season: Season.AUTUMN, flowers: [RED] }] }),
         windowStates: [
           { floor: 1, windowSelection: LEFT, flowers: [BLUE], deliveries: [Player.PLAYER] },
-          { floor: 1, windowSelection: MIDDLE, flowers: [RED], deliveries: [Player.PLAYER] },
-          { floor: 1, windowSelection: RIGHT, flowers: [YELLOW], deliveries: [Player.PLAYER] }
+          { floor: 1, windowSelection: MIDDLE, flowers: [ORANGE], deliveries: [Player.PLAYER] },
+          { floor: 1, windowSelection: RIGHT, flowers: [YELLOW], deliveries: [Player.PLAYER] },
+          { floor: 2, windowSelection: LEFT, flowers: [RED, BLUE], deliveries: [Player.PLAYER] }
         ]
       }))
 
       const result = new BotActions(botPersistence, MarketPrices.new(), Season.AUTUMN).execute({ action: Action.WINDOW_BOX }, { discardFloor: 1 }) as DeliveryActionResult
 
-      expect(result).to.deep.include({ action: Action.DELIVERY, floor: 1, windowSelection: MIDDLE, matchCount: 1, vp: 5, fallbackFrom: Action.WINDOW_BOX })
-      expect(botPersistence.windowStates.getWindowState(1, MIDDLE)?.deliveries).to.eql([Player.PLAYER, Player.BOT])
+      expect(result).to.deep.include({ action: Action.DELIVERY, floor: 2, windowSelection: LEFT, matchCount: 1, vp: 5, fallbackFrom: Action.WINDOW_BOX })
+      expect(botPersistence.windowStates.getWindowState(2, LEFT)?.deliveries).to.eql([Player.PLAYER, Player.BOT])
     })
 
     it('neither window box nor delivery possible: no action', () => {
@@ -215,7 +216,7 @@ describe('services/BotActions', () => {
       expect(result).to.deep.include({ floor: 2, windowSelection: MIDDLE, matchCount: 1 })
     })
 
-    it('delivery ?+1: proceed upward', () => {
+    it('delivery ?: proceed upward', () => {
       const botPersistence = BotPersistenceWrapper.fromPersistence(mockBotPersistence({
         garden: mockBotGarden({ seasons: [{ season: Season.AUTUMN, flowers: [YELLOW] }] }),
         windowStates: [
@@ -226,7 +227,7 @@ describe('services/BotActions', () => {
       }))
 
       const result = new BotActions(botPersistence, MarketPrices.new(), Season.AUTUMN).execute(
-          { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD_PLUS_1 }, { discardFloor: 2, actionFloor: 3 }) as DeliveryActionResult
+          { action: Action.DELIVERY, floorSelection: FloorSelection.DISCARD }, { discardFloor: 3, actionFloor: 3 }) as DeliveryActionResult
 
       expect(result).to.deep.include({ floor: 4, windowSelection: RIGHT, matchCount: 0, vp: 0 })
     })
