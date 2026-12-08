@@ -294,7 +294,9 @@
       "increase": "Increase price",
       "decrease": "Decrease price",
       "buy": "Buy",
-      "sell": "Sell"
+      "sell": "Sell",
+      "totalPay": "Total pay: ${amount}",
+      "totalReceive": "Total receive: ${amount}"
     },
     "bot": {
       "vp": "{vp} VP",

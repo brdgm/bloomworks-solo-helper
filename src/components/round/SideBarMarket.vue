@@ -5,7 +5,8 @@
     <span class="price sell">$<span class="value">{{price.priceSell}}</span></span>
   </div>
   <button v-if="!readOnly" type="button" class="btn btn-secondary btn-sm adjustButton"
-      data-bs-toggle="modal" :data-bs-target="`#${modalId}`">{{t('sideBar.marketPrice.adjust')}}</button>
+      data-bs-toggle="modal" :data-bs-target="`#${modalId}`"
+      @click="total = undefined">{{t('sideBar.marketPrice.adjust')}}</button>
 
   <ModalDialog :id="modalId" :title="t('sideBar.marketPrice.title')" scrollable>
     <template #body>
@@ -26,12 +27,18 @@
           <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="price.tokens >= maxTokens"
               :title="t('sideBar.marketPrice.decrease')" :aria-label="t('sideBar.marketPrice.decrease')"
               @click="decreasePrice(price.flower)">−</button>
-          <button type="button" class="btn btn-sm btn-outline-danger" :disabled="price.tokens <= 0"
+          <button type="button" class="btn btn-sm btn-outline-danger"
               @click="buyFlower(price.flower)">{{t('sideBar.marketPrice.buy')}}</button>
-          <button type="button" class="btn btn-sm btn-outline-success" :disabled="price.tokens >= maxTokens"
+          <button type="button" class="btn btn-sm btn-outline-success"
               @click="sellFlower(price.flower)">{{t('sideBar.marketPrice.sell')}}</button>
         </span>
       </div>
+    </template>
+    <template #footer>
+      <output v-if="total !== undefined">
+        {{total < 0 ? t('sideBar.marketPrice.totalPay', { amount: -total }) : t('sideBar.marketPrice.totalReceive', { amount: total })}}
+      </output>
+      <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">{{t('action.close')}}</button>
     </template>
   </ModalDialog>
 </template>
@@ -70,6 +77,11 @@ export default defineComponent({
       required: false
     }
   },
+  data() {
+    return {
+      total: undefined as number|undefined
+    }
+  },
   computed: {
     maxTokens() : number {
       return MARKET_MAX_TOKENS
@@ -86,10 +98,12 @@ export default defineComponent({
     },
     // buying a flower removes the bottommost token (price raises)
     buyFlower(flower: Flower) : void {
+      this.total = (this.total ?? 0) - this.marketPrices.getPrice(flower)
       this.marketPrices.removeToken(flower)
     },
     // selling a flower adds a token to the highest empty space (price drops)
     sellFlower(flower: Flower) : void {
+      this.total = (this.total ?? 0) + this.marketPrices.getSellPrice(flower)
       this.marketPrices.addToken(flower)
     }
   }
