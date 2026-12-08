@@ -3,6 +3,8 @@
 
   <FinalAmounts :navigationState="navigationState" @next="next"/>
 
+  <DebugInfo :navigationState="navigationState"/>
+
   <FooterButtons :backButtonRouteTo="backButtonRouteTo" endGameButtonType="abortGame"/>
 </template>
 
@@ -15,12 +17,14 @@ import { useStateStore } from '@/store/state'
 import { useRoute } from 'vue-router'
 import NavigationState from '@/util/NavigationState'
 import RouteCalculator from '@/services/RouteCalculator'
+import DebugInfo from '@/components/round/DebugInfo.vue'
 
 export default defineComponent({
   name: 'EndOfGameAmounts',
   components: {
     FooterButtons,
-    FinalAmounts
+    FinalAmounts,
+    DebugInfo
   },
   setup() {
     const { t } = useI18n()

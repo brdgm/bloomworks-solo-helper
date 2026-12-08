@@ -17,6 +17,9 @@
       <b>Reputation Award Tokens</b>: {{botPersistence.reputationAwardTokens}}<br/>
       <b>Market</b>: {{navigationState.marketPrices.toPersistence()}}
     </p>
+    <button type="button" class="btn btn-outline-secondary btn-sm mt-3" @click="downloadState">
+      Download state
+    </button>
   </div>
 </template>
 
@@ -24,6 +27,8 @@
 import { defineComponent } from 'vue'
 import { BotPersistence, useStateStore } from '@/store/state'
 import NavigationState from '@/util/NavigationState'
+import { name, version, appDeployName } from '@/../package.json'
+import downloadJson from '@/util/downloadJson'
 
 export default defineComponent({
   name: 'DebugInfo',
@@ -40,6 +45,22 @@ export default defineComponent({
   computed: {
     botPersistence() : BotPersistence {
       return this.navigationState.botPersistence.toPersistence()
+    }
+  },
+  methods: {
+    downloadState() : void {
+      const exportedAt = new Date().toISOString()
+      downloadJson({
+        application: name,
+        version,
+        exportedAt,
+        route: this.$route.fullPath,
+        state: this.state.$state,
+        currentTurn: {
+          botPersistence: this.botPersistence,
+          market: this.navigationState.marketPrices.toPersistence()
+        }
+      }, `${appDeployName}-state-${exportedAt.replaceAll(':', '-')}.json`)
     }
   }
 })
