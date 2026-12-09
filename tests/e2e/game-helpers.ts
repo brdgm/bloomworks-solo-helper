@@ -41,7 +41,7 @@ export async function showBotTurn(page: Page, {
         { id: setup.id, rotated: setup.rotated },
         ...['A105', 'A106', 'A107', 'A108'].map(cardId => ({ id: cardId, rotated: false }))
       ],
-      discard: [{ id: 'A114', rotated: true }],
+      discard: [{ id: 'A101', rotated: false }],
       seed: 42
     }
     bot.passCardCount = setup.passCardCount

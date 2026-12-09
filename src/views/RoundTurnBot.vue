@@ -4,6 +4,7 @@
 
   <BotAction v-if="botCard" :deckCard="botCard" :action="navigationState.botAction"
       :windowStates="navigationState.botPersistence.windowStates"/>
+  <p v-if="navigationState.botPass" class="alert alert-info mt-3" v-html="t('roundTurnBot.passesAfterAction')"/>
 
   <button type="button" class="btn btn-primary btn-lg mt-4 d-block" @click="next">
     {{t('action.next')}}

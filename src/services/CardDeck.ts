@@ -9,7 +9,7 @@ import shuffleSeeded from '@/util/shuffleSeeded'
 
 const MAX_FLOOR = 5
 const DEFAULT_FLOOR = 1
-const ROTATE_ON_RESHUFFLE_COUNT = 2
+const ROTATE_ON_RESHUFFLE_COUNT = 1
 
 /**
  * Manages Lady Pei's card deck: pile, active card and discard pile, each card with its orientation.
@@ -46,7 +46,7 @@ export default class CardDeck {
 
   /**
    * Draws the top card of the pile as active card.
-   * If the pile is empty, Lady Pei runs out of cards first (rotate 2 cards, shuffle the discard pile).
+   * If the pile is empty, Lady Pei runs out of cards first (rotate one card, shuffle the discard pile).
    * @returns Floor for the milestone claim if Lady Pei ran out of cards, otherwise undefined
    */
   public draw() : number|undefined {
@@ -77,7 +77,7 @@ export default class CardDeck {
 
   /**
    * Discards the next cards from the pile without playing them (keeping their orientation), e.g. for Tempus Fugit.
-   * If the pile runs empty, Lady Pei runs out of cards (rotate 2 cards, shuffle the discard pile) and discarding continues.
+   * If the pile runs empty, Lady Pei runs out of cards (rotate one card, shuffle the discard pile) and discarding continues.
    * @param count Number of cards to discard
    * @returns Floor for the milestone claim if Lady Pei ran out of cards, otherwise undefined
    */
@@ -148,7 +148,7 @@ export default class CardDeck {
   }
 
   /**
-   * Running out of cards: rotate the first two cards with the blue banner on top in the discard pile,
+   * Running out of cards: rotate the first card with the blue banner on top in the discard pile,
    * then shuffle the discard pile as new pile.
    * @returns Floor of the most recent card in the discard pile (for the milestone claim) if the pile was empty
    */

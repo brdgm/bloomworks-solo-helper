@@ -40,11 +40,11 @@ describe('util/getFinalScore', () => {
     expect(result.bot).to.eql({
       scoreTrack: 95,
       milestones: 9,
-      reputationAwards: 12,
+      reputationAwards: 6,
       floriculture: 0,
       extensions: 0,
       leftoverResources: 0,
-      total: 95 + 9 + 12
+      total: 95 + 9 + 6
     })
   })
 

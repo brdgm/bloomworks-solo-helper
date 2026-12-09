@@ -25,7 +25,7 @@
 
   <p v-if="isTie" class="alert alert-info mt-3 tie" v-html="t('endOfGame.tie', {player: t(`player.${tieWinner}`)})"></p>
 
-  <p class="mt-3" v-html="t('endOfGame.difficultyLevel', {level: state.setup.difficultyLevel})"></p>
+  <p class="mt-3" v-html="t('endOfGame.difficultyLevel', {level: t(`difficultyLevel.${state.setup.difficultyLevel}`)})"></p>
 </template>
 
 <script lang="ts">
@@ -50,7 +50,8 @@ const CATEGORIES : ScoreCategory[] = ['scoreTrack', 'milestones', 'reputationAwa
 const BOT_NOT_SCORED = new Set<ScoreCategory>(['floriculture', 'extensions', 'leftoverResources'])
 
 function getTurns(turns: RoundTurn[], player: Player, round?: number) : number {
-  return turns.filter(t => (round === undefined || t.round == round) && t.player == player && !t.pass).length
+  return turns.filter(t => (round === undefined || t.round == round) && t.player == player
+      && (!t.pass || (player == Player.BOT && t.botAction !== undefined))).length
 }
 
 function getBotDeliveryVP(turns: RoundTurn[]) : number {
