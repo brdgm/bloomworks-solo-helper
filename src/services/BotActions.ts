@@ -12,9 +12,8 @@ import WindowStates, { TOP_FLOOR } from './WindowStates'
 import { WindowState } from '@/store/state'
 import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValues'
 import getFlowerMatchCount from '@/util/getFlowerMatchCount'
+import getBotFlowerVP from '@/util/getBotFlowerVP'
 
-/** VP per flower in a Window Box, and per matching flower in a Delivery */
-const VP_PER_FLOWER = 5
 /** Max. number of flowers in a window box Lady Pei creates (floors 1-4) */
 const MAX_WINDOW_BOX_FLOOR = 4
 
@@ -123,7 +122,7 @@ export default class BotActions {
           .find(arrangement => this.windowStates.isArrangementAvailable(floor, arrangement))
       if (flowers) {
         this.windowStates.setWindowState(floor, windowSelection, flowers, [Player.BOT])
-        return { action: Action.WINDOW_BOX, vp: flowers.length * VP_PER_FLOWER, floor, windowSelection, flowers, fallbackFrom }
+        return { action: Action.WINDOW_BOX, vp: getBotFlowerVP(flowers.length), floor, windowSelection, flowers, fallbackFrom }
       }
     }
     return undefined
@@ -146,7 +145,7 @@ export default class BotActions {
     if (floor == TOP_FLOOR) {
       reputationAwardFloor = this.botPersistence.reputationAwardTokens.addTokenToFloorWithFewestTokens(this.windowStates)
     }
-    return { action: Action.DELIVERY, vp: matchCount * VP_PER_FLOWER, floor, windowSelection,
+    return { action: Action.DELIVERY, vp: getBotFlowerVP(matchCount), floor, windowSelection,
         flowers: [...flowers], matchCount, reputationAwardFloor, fallbackFrom }
   }
 

@@ -65,7 +65,7 @@ export default defineComponent({
       return this.deckCard ? getCardSide(this.deckCard) : undefined
     },
     isAdvanced() : boolean {
-      return (this.deckCard?.card.level ?? DifficultyLevel.LEVEL_1) > DifficultyLevel.LEVEL_1
+      return this.deckCard !== undefined && this.deckCard.card.level < DifficultyLevel.LEVEL_3
     },
     floorText() : string {
       return this.side?.floor ? this.t('peiCard.floor', {floor: this.side.floor}) : ''
@@ -96,7 +96,7 @@ export default defineComponent({
   overflow: hidden;
   cursor: pointer;
   &.advanced {
-    border: 0.2rem solid #ed7d31;
+    border: 2px solid #ed7d31;
   }
   &.empty {
     background-color: transparent;

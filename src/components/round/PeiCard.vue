@@ -49,7 +49,7 @@ export default defineComponent({
       return this.deckCard.card
     },
     isAdvanced() : boolean {
-      return this.card.level > DifficultyLevel.LEVEL_1
+      return this.card.level < DifficultyLevel.LEVEL_3
     }
   },
   methods: {
@@ -73,7 +73,7 @@ export default defineComponent({
   overflow: hidden;
   text-transform: uppercase;
   &.advanced {
-    border: 0.4rem solid #ed7d31;
+    border: 2px solid #ed7d31;
   }
   &.rotated {
     transform: rotate(180deg);

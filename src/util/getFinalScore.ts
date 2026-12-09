@@ -8,12 +8,12 @@ import getFloricultureTrack from './getFloricultureTracks'
 /** Max. VP from one reputation award */
 export const MAX_REPUTATION_AWARD_VP = 18
 /** VP for Lady Pei for each reputation award she wins */
-export const BOT_REPUTATION_AWARD_VP = 12
+export const BOT_REPUTATION_AWARD_VP = 6
 const FLOORS = 4
 
 /**
  * Calculates the end of game scoring of the player and Lady Pei.
- * Lady Pei scores her VP from actions (score track), entered milestone VP, 12 VP per reputation award she wins
+ * Lady Pei scores her VP from actions (score track), entered milestone VP, 6 VP per reputation award she wins
  * - no floriculture VP, garden extension VP or leftover resources.
  * A reputation award with tied majority is scored by neither player.
  * @param amount Entered amounts

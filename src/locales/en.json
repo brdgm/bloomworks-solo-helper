@@ -30,11 +30,9 @@
     }
   },
   "difficultyLevel": {
-    "1": "Level 1: Starting cards",
-    "2": "Level 2: + Sale and Plant cards",
-    "3": "Level 3: + Window Box and Plant cards",
-    "4": "Level 4: + Tempus Fugit and Plant cards",
-    "5": "Level 5: + Tempus Fugit card"
+    "1": "Easy",
+    "2": "Medium",
+    "3": "Hard"
   },
   "job": {
     "star": "Star",
@@ -82,7 +80,7 @@
     "soloModeRules": {
       "title": "Solo Mode Rules",
       "turnStructure": "Each time you complete your turn, Lady Pei takes a turn by drawing a card - until she has passed.",
-      "passing": "Lady Pei passes when she draws her third card with a PASS banner in a season.",
+      "passing": "Lady Pei passes after performing the action on her second PASS card in a season.",
       "milestones": "When Lady Pei runs out of cards, she claims a milestone - the app tells you which one.",
       "noBonuses": "Lady Pei does not receive any additional VP, expertise, or bonuses from the windows.",
       "noScoring": "Lady Pei scores no VP from floriculture tracks, garden extensions, boosts or money."
@@ -129,6 +127,9 @@
       "secondDelivery": "<b>Bike Messenger:</b> You may make a 2nd delivery in this action. Then group all flowers delivered into pairs ($1 each) and single flowers (1 VP each).",
       "finishDelivery": "Done Delivering"
     }
+  },
+  "roundTurnBot": {
+    "passesAfterAction": "Lady Pei passes after this action."
   },
   "roundTurnBotMilestone": {
     "title": "Milestone",

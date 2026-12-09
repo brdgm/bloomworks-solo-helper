@@ -23,7 +23,7 @@ test('reputation award winners determine visible VP and final scoring', async ({
     state.rounds = [{
       round: 1,
       turns: [
-        { round: 1, turn: 1, player: bot, market, botPersistence: initialBot, botAction: { action: delivery, vp: 10 } },
+        { round: 1, turn: 1, player: bot, pass: true, market, botPersistence: initialBot, botAction: { action: delivery, vp: 10 } },
         { round: 1, turn: 2, player: bot, market, botPersistence: initialBot, botAction: { action: windowBox, vp: 15 } },
         { round: 1, turn: 3, player: bot, market, botPersistence: initialBot, botAction: { action: sale, vp: 6 } }
       ]
@@ -43,7 +43,7 @@ test('reputation award winners determine visible VP and final scoring', async ({
   await page.getByLabel('Floor 4: Your VP').fill('7')
   await floor(4).getByLabel('Lady Pei', { exact: true }).check()
   await expect(page.getByLabel('Floor 4: Your VP')).toBeHidden()
-  await expect(floor(4).locator('td').last()).toHaveText('12')
+  await expect(floor(4).locator('td').last()).toHaveText('6')
   await floor(4).getByLabel('Player', { exact: true }).check()
   await expect(page.getByLabel('Floor 4: Your VP')).toHaveValue('7')
   await floor(3).getByLabel('Lady Pei', { exact: true }).check()
@@ -62,7 +62,7 @@ test('reputation award winners determine visible VP and final scoring', async ({
   for (const [field, value] of [
     ['entry.1', 'none'],
     ['entry.2', '7'],
-    ['entry.3', '12'],
+    ['entry.3', '6'],
     ['entry.4', '1'],
     ['entry.5', '1'],
     ['entry.6', '0'],
@@ -79,7 +79,7 @@ test('reputation award winners determine visible VP and final scoring', async ({
   const awardScore = page.getByRole('row').filter({
     has: page.getByRole('rowheader', { name: 'Reputation Awards', exact: true })
   })
-  await expect(awardScore.locator('td')).toHaveText(['7', '12'])
+  await expect(awardScore.locator('td')).toHaveText(['7', '6'])
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(floor(4).getByLabel('Player', { exact: true })).toBeChecked()
   await expect(page.getByLabel('Floor 4: Your VP')).toHaveValue('7')

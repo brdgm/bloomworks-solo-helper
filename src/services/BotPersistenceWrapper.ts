@@ -10,7 +10,7 @@ import ReputationAwardTokens from './ReputationAwardTokens'
 /**
  * Number of drawn PASS cards in a season after which Lady Pei passes.
  */
-export const PASS_CARD_LIMIT = 3
+export const PASS_CARD_LIMIT = 2
 
 /**
  * Bot persistence wrapper.

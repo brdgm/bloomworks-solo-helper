@@ -1,6 +1,8 @@
 import NavigationState from '@/util/NavigationState'
 import Player from '@/services/enum/Player'
 import Season from '@/services/enum/Season'
+import Action from '@/services/enum/Action'
+import Flower from '@/services/enum/Flower'
 import { expect } from 'chai'
 import mockRouteLocation from '../helper/mockRouteLocation'
 import mockState from '../helper/mockState'
@@ -8,6 +10,7 @@ import mockRound from '../helper/mockRound'
 import mockRoundTurn from '../helper/mockRoundTurn'
 import mockCardDeck from '../helper/mockCardDeck'
 import mockBotPersistence from '../helper/mockBotPersistence'
+import mockBotGarden from '../helper/mockBotGarden'
 import { BotPersistence } from '@/store/state'
 
 function botTurnState(botPersistence: BotPersistence) {
@@ -71,32 +74,51 @@ describe('util/NavigationState', () => {
     expect(navigationState.botCard?.card.id).to.eq('A103')
     expect(navigationState.botPass).to.be.false
     expect(navigationState.botMilestone).to.be.undefined
-    expect(navigationState.botPersistence.passCardCount).to.eq(0)
+    expect(navigationState.botPersistence.passCardCount).to.eq(1)
     expect(navigationState.botPersistence.cardDeck.discard.map(item => item.card.id)).to.eql(['A103', 'A101'])
   })
 
   it('bot turn with PASS banner takes the action', () => {
-    const state = botTurnState(mockBotPersistence({ passCardCount: 1, cardDeck: mockCardDeck({ pile: ['A101'] }) }))
+    const state = botTurnState(mockBotPersistence({ passCardCount: 0, cardDeck: mockCardDeck({ pile: ['A101'] }),
+      garden: mockBotGarden({ seasons: [{ season: Season.AUTUMN, flowers: [Flower.RED] }] }) }))
 
     const navigationState = new NavigationState(botTurnRoute, state)
 
     expect(navigationState.botPass).to.be.false
-    expect(navigationState.botPersistence.passCardCount).to.eq(2)
+    expect(navigationState.botPersistence.passCardCount).to.eq(1)
+    expect(navigationState.botAction?.action).to.eq(Action.WINDOW_BOX)
   })
 
-  it('bot turn with third PASS banner passes', () => {
-    const state = botTurnState(mockBotPersistence({ passCardCount: 2, cardDeck: mockCardDeck({ pile: [{ id: 'A107', rotated: true }] }) }))
+  it('second PASS executes the action, rotates a temporary card and passes', () => {
+    const state = botTurnState(mockBotPersistence({ passCardCount: 1, cardDeck: mockCardDeck({ pile: ['A102'] }),
+      garden: mockBotGarden({ seasons: [{ season: Season.AUTUMN, flowers: [Flower.RED] }] }) }))
 
     const navigationState = new NavigationState(botTurnRoute, state)
 
     expect(navigationState.botPass).to.be.true
     expect(navigationState.botActionFloor).to.be.undefined
-    expect(navigationState.botPersistence.passCardCount).to.eq(3)
-    expect(navigationState.botPersistence.cardDeck.discard).to.eql([navigationState.botCard])
+    expect(navigationState.botAction?.action).to.eq(Action.WINDOW_BOX)
+    expect(navigationState.botPersistence.passCardCount).to.eq(2)
+    expect(navigationState.botPersistence.cardDeck.discard[0].rotated).to.be.true
+    expect(navigationState.botPersistence.cardDeck.discard[0].card.id).to.eq('A102')
+  })
+
+  it('second PASS on a rotated card scores its action before passing', () => {
+    const state = botTurnState(mockBotPersistence({ passCardCount: 1,
+      cardDeck: mockCardDeck({ pile: [{ id: 'A111', rotated: true }] }),
+      garden: mockBotGarden({ seasons: [{ season: Season.AUTUMN, flowers: [Flower.RED] }] }) }))
+
+    const navigationState = new NavigationState(botTurnRoute, state)
+
+    expect(navigationState.botPass).to.be.true
+    expect(navigationState.botAction?.action).to.eq(Action.SALE)
+    expect(navigationState.botAction?.vp).to.be.greaterThan(0)
+    expect(navigationState.botPersistence.vp).to.eq(navigationState.botAction?.vp)
+    expect(navigationState.botPersistence.cardDeck.discard[0].rotated).to.be.true
   })
 
   it('bot turn with temporary card rotates the card', () => {
-    const state = botTurnState(mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A108'] }) }))
+    const state = botTurnState(mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A107'] }) }))
 
     const navigationState = new NavigationState(botTurnRoute, state)
 
@@ -106,8 +128,8 @@ describe('util/NavigationState', () => {
 
   it('bot turn with action floor from discard', () => {
     const testData = [
-      { card: 'A110', expected: 3 },
-      { card: { id: 'A111', rotated: true }, expected: 4 },
+      { card: 'A108', expected: 1 },
+      { card: { id: 'A109', rotated: true }, expected: 2 },
       { card: 'A101', expected: undefined }
     ]
     for (const { card, expected } of testData) {
@@ -118,13 +140,13 @@ describe('util/NavigationState', () => {
   })
 
   it('bot turn runs out of cards before drawing', () => {
-    const state = botTurnState(mockBotPersistence({ claimedMilestones: [3],
+    const state = botTurnState(mockBotPersistence({ claimedMilestones: [1],
         cardDeck: mockCardDeck({ discard: ['A105', 'A101', 'A102', 'A103'] }) }))
 
     const navigationState = new NavigationState(botTurnRoute, state)
 
-    expect(navigationState.botMilestone).to.eql({ floor: 4, afterAction: false })
-    expect(navigationState.botPersistence.claimedMilestones).to.eql([3, 4])
+    expect(navigationState.botMilestone).to.eql({ floor: 2, afterAction: false })
+    expect(navigationState.botPersistence.claimedMilestones).to.eql([1, 2])
     expect(navigationState.botPersistence.cardDeck.pile).to.have.lengthOf(3)
   })
 
@@ -136,28 +158,6 @@ describe('util/NavigationState', () => {
 
     expect(navigationState.botMilestone).to.be.undefined
     expect(navigationState.botCard).to.not.be.undefined
-  })
-
-  it('bot turn tempus fugit discards 3 cards', () => {
-    const state = botTurnState(mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A401', 'A101', 'A102', 'A103', 'A105'], discard: ['A106'] }) }))
-
-    const navigationState = new NavigationState(botTurnRoute, state)
-
-    expect(navigationState.botMilestone).to.be.undefined
-    expect(navigationState.botPersistence.cardDeck.pile.map(item => item.card.id)).to.eql(['A105'])
-    expect(navigationState.botPersistence.cardDeck.discard.map(item => item.card.id)).to.eql(['A401', 'A103', 'A102', 'A101', 'A106'])
-  })
-
-  it('bot turn tempus fugit runs out of cards', () => {
-    const state = botTurnState(mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A501', 'A101', 'A102'], discard: ['A105', 'A106'] }) }))
-
-    const navigationState = new NavigationState(botTurnRoute, state)
-
-    expect(navigationState.botMilestone).to.eql({ floor: 2, afterAction: true })
-    const deck = navigationState.botPersistence.cardDeck
-    expect(deck.discard.map(item => item.card.id)[0]).to.eq('A501')
-    expect(deck.discard).to.have.lengthOf(2)
-    expect(deck.pile).to.have.lengthOf(3)
   })
 
   it('bot turn is reproducible', () => {
@@ -175,7 +175,7 @@ describe('util/NavigationState', () => {
     const state = mockState({ rounds: [
       mockRound({ round: 1, turns: [
         mockRoundTurn({ turn: 1, player: Player.PLAYER, pass: true }),
-        mockRoundTurn({ turn: 2, player: Player.BOT, pass: true, botPersistence: mockBotPersistence({ passCardCount: 3, claimedMilestones: [2] }) })
+        mockRoundTurn({ turn: 2, player: Player.BOT, pass: true, botPersistence: mockBotPersistence({ passCardCount: 2, claimedMilestones: [2] }) })
       ] }),
       mockRound({ round: 2, turns: [
         mockRoundTurn({ round: 2, turn: 1, player: Player.BOT, botPersistence: mockBotPersistence({ passCardCount: 1 }) })
