@@ -118,17 +118,25 @@ describe('util/NavigationState', () => {
   })
 
   it('bot turn with temporary card rotates the card', () => {
-    const state = botTurnState(mockBotPersistence({ cardDeck: mockCardDeck({ pile: ['A107'] }) }))
+    const state = botTurnState(mockBotPersistence({ passCardCount: 1,
+      cardDeck: mockCardDeck({ pile: ['A111'], discard: ['A105'] }) }))
 
     const navigationState = new NavigationState(botTurnRoute, state)
 
     expect(navigationState.botCard?.rotated).to.be.false
+    expect(navigationState.botAction?.action).to.eq(Action.PRICE_HIKE)
+    expect(navigationState.botActionFloor).to.eq(1)
+    expect(navigationState.botPass).to.be.false
+    expect(navigationState.botPersistence.passCardCount).to.eq(1)
     expect(navigationState.botPersistence.cardDeck.discard[0].rotated).to.be.true
+    expect(navigationState.botPersistence.cardDeck.discard[0].card.id).to.eq('A111')
   })
 
   it('bot turn with action floor from discard', () => {
     const testData = [
       { card: 'A108', expected: 1 },
+      { card: { id: 'A107', rotated: true }, expected: 2 },
+      { card: { id: 'A108', rotated: true }, expected: 2 },
       { card: { id: 'A109', rotated: true }, expected: 2 },
       { card: 'A101', expected: undefined }
     ]

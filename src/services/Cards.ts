@@ -40,12 +40,12 @@ const cards : Card[] = [
   {
     id: 'A107', level: DifficultyLevel.LEVEL_3,
     upright: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.LEFT, temporary: true },
-    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.LEFT, floor: 1 }
+    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD_PLUS_1, windowSelection: WindowSelection.LEFT, floor: 1 }
   },
   {
     id: 'A108', level: DifficultyLevel.LEVEL_3,
     upright: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.MIDDLE, floor: 1 },
-    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.MIDDLE, floor: 2 }
+    rotated: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD_PLUS_1, windowSelection: WindowSelection.MIDDLE, floor: 2 }
   },
   {
     id: 'A109', level: DifficultyLevel.LEVEL_3,
@@ -59,7 +59,7 @@ const cards : Card[] = [
   },
   {
     id: 'A111', level: DifficultyLevel.LEVEL_2,
-    upright: { action: Action.NO_ACTION, pass: true, floor: 1 },
+    upright: { action: Action.PRICE_HIKE, floorSelection: FloorSelection.DISCARD, windowSelection: WindowSelection.LEFT, temporary: true },
     rotated: { action: Action.SALE, pass: true, floor: 1 }
   },
   {
