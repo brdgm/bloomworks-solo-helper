@@ -7,7 +7,7 @@ describe('services/CardDeck', () => {
   it('new', () => {
     const deck = CardDeck.new(DifficultyLevel.LEVEL_3)
 
-    expect(deck.pile).to.have.lengthOf(18)
+    expect(deck.pile).to.have.lengthOf(10)
     expect(deck.pile.filter(item => item.rotated)).to.have.lengthOf(0)
     expect(deck.discard).to.have.lengthOf(0)
     expect(deck.activeCard).to.be.undefined
@@ -46,9 +46,9 @@ describe('services/CardDeck', () => {
     const testData = [
       { discard: [], plusOne: false, expected: 1 },
       { discard: [], plusOne: true, expected: 1 },
-      { discard: ['A105'], plusOne: false, expected: 3 },
-      { discard: ['A105'], plusOne: true, expected: 4 },
-      { discard: [{ id: 'A114', rotated: true }], plusOne: true, expected: 5 },
+      { discard: ['A105'], plusOne: false, expected: 1 },
+      { discard: ['A105'], plusOne: true, expected: 2 },
+      { discard: [{ id: 'A109', rotated: true }], plusOne: true, expected: 5 },
       { discard: ['A108', 'A105'], plusOne: true, expected: 2 }
     ]
     for (const { discard, plusOne, expected } of testData) {
@@ -70,7 +70,7 @@ describe('services/CardDeck', () => {
     const allCards = [deck.activeCard, ...deck.pile]
     expect(allCards).to.have.lengthOf(5)
     const rotatedIds = allCards.filter(item => item?.rotated).map(item => item?.card.id).toSorted((a, b) => (a ?? '').localeCompare(b ?? ''))
-    expect(rotatedIds).to.eql(['A101', 'A102', 'A106', 'A109'])
+    expect(rotatedIds).to.eql(['A101', 'A106', 'A109'])
     expect(deck.toPersistence().seed).to.not.eq(7)
   })
 
@@ -84,6 +84,14 @@ describe('services/CardDeck', () => {
 
     expect(deck1.toPersistence()).to.eql(deck2.toPersistence())
     expect(deck1.activeCard).to.eql(deck2.activeCard)
+  })
+
+  it('does not rotate any cards when all discard cards are already rotated', () => {
+    const deck = mockCardDeck({ discard: [{ id: 'A101', rotated: true }, { id: 'A105', rotated: true }] })
+
+    deck.draw()
+
+    expect([deck.activeCard, ...deck.pile].every(card => card?.rotated)).to.be.true
   })
 
   it('discardFromPile', () => {
@@ -106,8 +114,8 @@ describe('services/CardDeck', () => {
 
   it('persistence', () => {
     const persistence = {
-      pile: [{ id: 'A101', rotated: false }, { id: 'A501', rotated: true }],
-      discard: [{ id: 'A113', rotated: true }],
+      pile: [{ id: 'A101', rotated: false }, { id: 'A109', rotated: true }],
+      discard: [{ id: 'A110', rotated: true }],
       seed: 99
     }
 

@@ -131,7 +131,7 @@ export interface MarketColumn {
 
 export interface BotPersistence {
   cardDeck: CardDeckPersistence
-  /** PASS cards drawn this season (3 = Lady Pei passed) */
+  /** PASS cards drawn this season (2 = Lady Pei passed) */
   passCardCount: number
   /** Pei Priority: flower colors, highest first (tie breaks) */
   priority: Flower[]

@@ -14,7 +14,7 @@ test('resolved bot actions show compact results and execution-only help', async 
       hiddenHelp: ['most expensive']
     },
     {
-      id: 'A501', rotated: true, rightWindow: false, passCardCount: 0, title: 'Delivery',
+      id: 'A104', rotated: false, rightWindow: false, passCardCount: 0, title: 'Delivery',
       cardText: ['Reputation award: floor 4'],
       helpText: ['Place one of Lady Pei', 'reputation award of floor 4', 'Do not add or remove any flower tokens'],
       hiddenHelp: ['fewest player tokens', 'Select the window']
@@ -51,7 +51,7 @@ test('bot window diagrams identify the marker and distinguish flower placement f
   await startBotGame(page)
   const scenarios = [
     { id: 'A101', rotated: false, rightWindow: true, windowCount: 3, selectedWindow: 2, targetPane: 1, placeFlowers: true },
-    { id: 'A107', rotated: true, deliveryWindow: WindowSelection.MIDDLE, windowCount: 3, selectedWindow: 1,
+    { id: 'A104', rotated: false, deliveryWindow: WindowSelection.MIDDLE, windowCount: 3, selectedWindow: 1,
       targetPane: 2, placeFlowers: false }
   ]
   for (const scenario of scenarios) {
@@ -70,15 +70,27 @@ test('bot window diagrams identify the marker and distinguish flower placement f
     await expect(selected.locator('.flower-box.target')).toHaveCount(scenario.placeFlowers ? 1 : 0)
     await expect(selected.locator('.flower-pane img')).toHaveCount(scenario.windowCount === 1 ? 5 : 1)
     await expect(card.locator('.result')).not.toContainText('window')
-    await expect(card.locator('.result')).toContainText('+5 VP')
+    await expect(card.locator('.result')).toContainText('+6 VP')
   }
 })
 
 test('sidebar shows compact pass progress and deck status', async ({ page }) => {
   await startBotGame(page)
-  await showBotTurn(page, { passCardCount: 2 })
-  await expect(page.locator('.sidebar .passSpace')).toHaveCount(3)
+  await showBotTurn(page, { passCardCount: 1 })
+  await expect(page.locator('.sidebar .passSpace')).toHaveCount(2)
   await expect(page.locator('.sidebar .passTrack .small')).toHaveText('Pass')
-  await expect(page.locator('.sidebar .passSpace.filled')).toHaveCount(3)
+  await expect(page.locator('.sidebar .passSpace.filled')).toHaveCount(2)
   await expect(page.locator('.sidebar .cardStatus svg')).toHaveAttribute('aria-label', 'Cards remaining: 4')
+})
+
+test('second PASS action is shown and can be revisited with Back', async ({ page }) => {
+  await startBotGame(page)
+  await showBotTurn(page, { id: 'A102', passCardCount: 1 })
+  await expect(page.locator('.actionBox .cardText')).toHaveText('Window Box')
+  await expect(page.getByText('Lady Pei passes after this action.')).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page).toHaveURL(/\/turn\/3\/player$/)
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(page.locator('.actionBox .cardText')).toHaveText('Window Box')
+  await expect(page.getByText('Lady Pei passes after this action.')).toBeVisible()
 })

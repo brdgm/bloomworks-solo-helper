@@ -56,7 +56,7 @@ export default defineComponent({
   },
   computed: {
     isAdvanced() : boolean {
-      return this.deckCard.card.level > DifficultyLevel.LEVEL_1
+      return this.deckCard.card.level < DifficultyLevel.LEVEL_3
     }
   },
   methods: {

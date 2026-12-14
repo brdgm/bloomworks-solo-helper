@@ -43,11 +43,11 @@ export default class NavigationState {
   readonly botCard? : DeckCard
   /** Floor for ? / ?+1 of the drawn card's action (from the discard pile before the card is discarded) */
   readonly botActionFloor? : number
-  /** Lady Pei passes in this turn (third PASS card) instead of taking the action */
+  /** Lady Pei passes after executing this turn's action (second PASS card). */
   readonly botPass : boolean = false
   /** Milestone claimed by Lady Pei in this turn because she ran out of cards */
   readonly botMilestone? : BotMilestoneClaim
-  /** Lady Pei's resolved action in this turn (undefined if she passes) */
+  /** Lady Pei's resolved action in this turn. */
   readonly botAction? : BotActionResult
 
   constructor(route: RouteLocation, state: State) {

@@ -37,7 +37,7 @@ export default defineComponent({
       return DifficultyLevel.LEVEL_1
     },
     maxLevel() : number {
-      return DifficultyLevel.LEVEL_5
+      return DifficultyLevel.LEVEL_3
     },
     difficultyLevel: {
       get() : DifficultyLevel {

@@ -25,12 +25,12 @@ function newWrapper(params: { passCardCount?: number, claimedMilestones?: number
 describe('services/BotPersistenceWrapper', () => {
 
   it('addPassCard', () => {
-    const wrapper = newWrapper({ passCardCount: 1 })
+    const wrapper = newWrapper({ passCardCount: 0 })
 
     expect(wrapper.addPassCard()).to.be.false
-    expect(wrapper.passCardCount).to.eq(2)
+    expect(wrapper.passCardCount).to.eq(1)
     expect(wrapper.addPassCard()).to.be.true
-    expect(wrapper.passCardCount).to.eq(3)
+    expect(wrapper.passCardCount).to.eq(2)
   })
 
   it('addClaimedMilestone', () => {

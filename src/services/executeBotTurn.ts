@@ -28,10 +28,7 @@ export default function executeBotTurn(bot: BotPersistenceWrapper, market: Marke
   }
   const side = getCardSide(card)
 
-  if (side.pass && bot.addPassCard()) {
-    cardDeck.discardActiveCard(false)
-    return { card, pass: true, milestone }
-  }
+  const pass = side.pass ? bot.addPassCard() : false
 
   const discardFloor = cardDeck.getFloorFromDiscard(false)
   let actionFloor : number|undefined
@@ -46,7 +43,7 @@ export default function executeBotTurn(bot: BotPersistenceWrapper, market: Marke
   }
   cardDeck.discardActiveCard(side.temporary ?? false)
   const action = new BotActions(bot, market, season).execute(side, { discardFloor, actionFloor })
-  return { card, actionFloor, pass: false, milestone, action }
+  return { card, actionFloor, pass, milestone, action }
 }
 
 function claimMilestone(bot: BotPersistenceWrapper, floor: number, afterAction: boolean) : BotMilestoneClaim|undefined {
