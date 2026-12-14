@@ -2,6 +2,12 @@ import Player from '@/services/enum/Player'
 import WindowSelection from '@/services/enum/WindowSelection'
 import { TOP_FLOOR } from '@/services/WindowStates'
 
+const BLOCKED_PANES: Record<WindowSelection, ReadonlySet<number>> = {
+  [WindowSelection.LEFT]: new Set([2, 3]),
+  [WindowSelection.MIDDLE]: new Set([1]),
+  [WindowSelection.RIGHT]: new Set([0])
+}
+
 export interface WindowPane {
   blocked: boolean
   player?: Player
@@ -14,11 +20,7 @@ export interface WindowPane {
 export default function getWindowPanes(floor: number, windowSelection: WindowSelection, deliveries: readonly Player[]) : WindowPane[] {
   let deliveryIndex = 0
   return [0, 1, 2, 3].map(index => {
-    const blocked = floor < TOP_FLOOR && (
-      (windowSelection === WindowSelection.LEFT && index >= 2)
-      || (windowSelection === WindowSelection.MIDDLE && index === 1)
-      || (windowSelection === WindowSelection.RIGHT && index === 0)
-    )
+    const blocked = floor < TOP_FLOOR && BLOCKED_PANES[windowSelection].has(index)
     if (blocked) {
       return { blocked }
     }
