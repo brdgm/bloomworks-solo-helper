@@ -20,6 +20,8 @@ export const useStateStore = defineStore(`${name}.state`, {
         botColor: PlayerColor.DARK_BLUE
       },
       rounds: [],
+      finalScoringAmount: undefined,
+      gameStatsSend: false,
       gameStartedAt: undefined
     } as State
   },

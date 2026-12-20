@@ -5,6 +5,12 @@ import Player from '../../src/services/enum/Player'
 import Action from '../../src/services/enum/Action'
 
 test('reputation award winners determine visible VP and final scoring', async ({ page }) => {
+  const statsRequests: string[] = []
+  page.on('request', request => {
+    if (request.url().startsWith('https://docs.google.com/forms/') && request.url().includes('/formResponse')) {
+      statsRequests.push(request.url())
+    }
+  })
   await startBotGame(page)
   await page.evaluate(({ bot, player, delivery, windowBox, sale }) => {
     const key = '@brdgm/bloomworks-solo-helper.state'
@@ -31,7 +37,7 @@ test('reputation award winners determine visible VP and final scoring', async ({
     localStorage.setItem(key, JSON.stringify(state))
   }, { bot: Player.BOT, player: Player.PLAYER, delivery: Action.DELIVERY, windowBox: Action.WINDOW_BOX, sale: Action.SALE })
   await page.goto('/#/round/1/gameEnd/amounts')
-  await page.reload()
+  await page.reload({ waitUntil: 'domcontentloaded' })
   const floor = (number: number) => page.getByRole('row')
       .filter({ has: page.getByRole('rowheader', { name: `Floor ${number}`, exact: true }) })
   const next = page.getByRole('button', { name: 'Next' })
@@ -80,10 +86,17 @@ test('reputation award winners determine visible VP and final scoring', async ({
     has: page.getByRole('rowheader', { name: 'Reputation Awards', exact: true })
   })
   await expect(awardScore.locator('td')).toHaveText(['7', '6'])
+  expect(statsRequests).toHaveLength(1)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect(awardScore.locator('td')).toHaveText(['7', '6'])
+  expect(statsRequests).toHaveLength(1)
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(floor(4).getByLabel('Player', { exact: true })).toBeChecked()
   await expect(page.getByLabel('Floor 4: Your VP')).toHaveValue('7')
   await expect(floor(3).getByLabel('Lady Pei', { exact: true })).toBeChecked()
   await expect(floor(2).getByLabel('Tied / Nobody')).toBeChecked()
   await expect(next).toBeEnabled()
+  await next.click()
+  await expect(awardScore.locator('td')).toHaveText(['7', '6'])
+  expect(statsRequests).toHaveLength(1)
 })
