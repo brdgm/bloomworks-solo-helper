@@ -49,11 +49,11 @@ export default defineComponent({
     return { t, state, navigationState, round, year, season, routeCalculator }
   },
   computed: {
-    backButtonRouteTo() : string {
+    backButtonRouteTo() : string|undefined {
       if (this.round > 1) {
         return RouteCalculator.lastTurnOfRoundRouteTo(this.state, this.round - 1)
       }
-      return '/setupBot'
+      return undefined
     },
     hasJobPhaseEffect() : boolean {
       return Jobs.get(this.state.setup.job)?.jobPhaseEffect ?? false
