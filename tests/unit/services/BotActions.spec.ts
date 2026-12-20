@@ -100,9 +100,11 @@ describe('services/BotActions', () => {
 
       const result = new BotActions(botPersistence, market, Season.AUTUMN).execute({ action: Action.WINDOW_BOX }, { discardFloor: 1 }) as WindowBoxActionResult
 
-      expect(result).to.deep.include({ action: Action.WINDOW_BOX, floor: 4, windowSelection: LEFT, flowers: [RED, BLUE, YELLOW, YELLOW], vp: 12 })
+      expect(result).to.deep.include({ action: Action.WINDOW_BOX, floor: 4, windowSelection: LEFT, flowers: [BLUE, YELLOW, YELLOW, RED], vp: 12 })
       expect(result.fallbackFrom).to.be.undefined
       expect(botPersistence.windowStates.getWindowState(4, LEFT)?.deliveries).to.eql([Player.BOT])
+      expect(botPersistence.toPersistence().windowStates.find(window => window.floor == 4)?.flowers)
+          .to.eql([BLUE, YELLOW, YELLOW, RED])
       expect(botPersistence.vp).to.eq(12)
     })
 
@@ -116,7 +118,7 @@ describe('services/BotActions', () => {
 
       const result = new BotActions(botPersistence, market, Season.AUTUMN).execute({ action: Action.WINDOW_BOX }, { discardFloor: 1 }) as WindowBoxActionResult
 
-      expect(result).to.deep.include({ floor: 3, windowSelection: LEFT, flowers: [RED, BLUE, YELLOW], vp: 10 })
+      expect(result).to.deep.include({ floor: 3, windowSelection: LEFT, flowers: [BLUE, YELLOW, RED], vp: 10 })
     })
 
     it('next most expensive arrangement and next window', () => {
@@ -132,7 +134,7 @@ describe('services/BotActions', () => {
 
       const result = new BotActions(botPersistence, market, Season.AUTUMN).execute({ action: Action.WINDOW_BOX }, { discardFloor: 1 }) as WindowBoxActionResult
 
-      expect(result).to.deep.include({ floor: 2, windowSelection: MIDDLE, flowers: [RED, YELLOW], vp: 8 })
+      expect(result).to.deep.include({ floor: 2, windowSelection: MIDDLE, flowers: [YELLOW, RED], vp: 8 })
     })
 
     it('right window', () => {

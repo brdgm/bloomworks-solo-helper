@@ -121,8 +121,10 @@ export default class BotActions {
       const flowers = this.getArrangementsByPrice(gardenFlowers, floor)
           .find(arrangement => this.windowStates.isArrangementAvailable(floor, arrangement))
       if (flowers) {
-        this.windowStates.setWindowState(floor, windowSelection, flowers, [Player.BOT])
-        return { action: Action.WINDOW_BOX, vp: getBotFlowerVP(flowers.length), floor, windowSelection, flowers, fallbackFrom }
+        const flowerOrder = getAllEnumValues(Flower)
+        const sortedFlowers = flowers.toSorted((a, b) => flowerOrder.indexOf(a) - flowerOrder.indexOf(b))
+        this.windowStates.setWindowState(floor, windowSelection, sortedFlowers, [Player.BOT])
+        return { action: Action.WINDOW_BOX, vp: getBotFlowerVP(sortedFlowers.length), floor, windowSelection, flowers: sortedFlowers, fallbackFrom }
       }
     }
     return undefined

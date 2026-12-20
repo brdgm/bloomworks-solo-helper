@@ -129,11 +129,13 @@ test('a single delivery can be canceled before confirmation and undone with Back
   await expect(window.locator('.player-icon')).toHaveCount(0)
   await window.getByRole('button', { name: 'Deliver here' }).click()
   const dialog = page.locator('.modal.show')
-  await dialog.locator('.flower-btn').nth(0).click()
   await dialog.locator('.flower-btn').nth(1).click()
+  await dialog.locator('.flower-btn').nth(0).click()
   await dialog.getByRole('button', { name: 'OK' }).click()
   await expect(dialog).toContainText('Score 4 VP (flowers and windowpane).')
   await expect(dialog.locator('li').nth(1).locator('img')).toHaveCount(2)
+  await expect(window.locator('.flowers img').nth(0)).toHaveAttribute('alt', 'blue')
+  await expect(window.locator('.flowers img').nth(1)).toHaveAttribute('alt', 'orange')
   await dialog.getByRole('button', { name: 'OK' }).click()
   await expect(page.locator('h1')).toHaveText('Player: 1')
   await expect(page.getByText('Delivered to:')).toBeVisible()
@@ -160,10 +162,13 @@ test('a single delivery can be canceled before confirmation and undone with Back
     return {
       deliveries: playerTurn.botPersistence.windowStates
           .find(item => item.floor === 2 && item.windowSelection === left)?.deliveries,
+      flowers: playerTurn.botPersistence.windowStates
+          .find(item => item.floor === 2 && item.windowSelection === left)?.flowers,
       tokens: playerTurn.market[0].tokens
     }
   }, WindowSelection.LEFT)
   expect(turn.deliveries).toEqual([Player.PLAYER])
+  expect(turn.flowers).toEqual(['blue', 'orange'])
   expect(turn.tokens).toBe(5)
   await expect(page.locator('.modal-backdrop')).toHaveCount(0)
   await page.getByRole('link', { name: 'Back' }).click()

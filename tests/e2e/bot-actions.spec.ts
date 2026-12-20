@@ -1,5 +1,7 @@
 import { test, expect } from './fixtures'
 import { startBotGame, showBotTurn } from './game-helpers'
+import type { State } from '../../src/store/state'
+import Flower from '../../src/services/enum/Flower'
 import WindowSelection from '../../src/services/enum/WindowSelection'
 
 test('resolved bot actions show compact results and execution-only help', async ({ page }) => {
@@ -72,6 +74,32 @@ test('bot window diagrams identify the marker and distinguish flower placement f
     await expect(card.locator('.result')).not.toContainText('window')
     await expect(card.locator('.result')).toContainText('+6 VP')
   }
+})
+
+test('bot window boxes show flowers in the usual order', async ({ page }) => {
+  await startBotGame(page)
+  await showBotTurn(page, { id: 'A101' })
+  await page.evaluate(flowers => {
+    const key = '@brdgm/bloomworks-solo-helper.state'
+    const persisted = localStorage.getItem(key)
+    if (!persisted) {
+      throw new Error('Missing persisted game state')
+    }
+    const state: State = JSON.parse(persisted)
+    const bot = state.setup.initialBotPersistence
+    if (!bot) {
+      throw new Error('Missing initial bot state')
+    }
+    bot.garden[0].flowers = flowers
+    localStorage.setItem(key, JSON.stringify(state))
+  }, [Flower.RED, Flower.YELLOW, Flower.BLUE, Flower.YELLOW])
+  await page.reload()
+  const flowers = page.locator('.actionBox .window:not(.inactive) .flower-pane img')
+  await expect(flowers).toHaveCount(4)
+  await expect(flowers.nth(0)).toHaveAttribute('alt', 'blue')
+  await expect(flowers.nth(1)).toHaveAttribute('alt', 'yellow')
+  await expect(flowers.nth(2)).toHaveAttribute('alt', 'yellow')
+  await expect(flowers.nth(3)).toHaveAttribute('alt', 'red')
 })
 
 test('sidebar shows compact pass progress and deck status', async ({ page }) => {
