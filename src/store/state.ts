@@ -30,6 +30,7 @@ export const useStateStore = defineStore(`${name}.state`, {
       this.rounds = []
       this.setup.milestoneSeasonOrder = undefined
       this.setup.initialBotPersistence = undefined
+      this.setup.startingMoney = undefined
       this.finalScoringAmount = undefined
       this.gameStatsSend = false
       this.gameStartedAt = undefined
@@ -87,6 +88,8 @@ export interface Setup {
   difficultyLevel: DifficultyLevel
   /** undefined = no job ("No Jobs" variant) */
   job?: Job
+  /** Player's starting money saved at game start, absent for games started before tracking was added. */
+  startingMoney?: number
   playerColor: PlayerColor
   botColor: PlayerColor
   milestoneSeasonOrder?: Season[]

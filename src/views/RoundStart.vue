@@ -6,8 +6,9 @@
 
   <ul class="mb-4">
     <li v-html="t('roundStart.harvest')"></li>
-    <li v-if="hasJobPhaseEffect" v-html="t('roundStart.jobPhase', {reminder: jobPhaseReminder})"></li>
   </ul>
+
+  <p v-if="hasJobPhaseEffect" class="alert alert-warning" v-html="t('roundStart.jobPhase', {reminder: jobPhaseReminder})"></p>
 
   <button class="btn btn-primary btn-lg" @click="next()">
     {{t('action.next')}}
