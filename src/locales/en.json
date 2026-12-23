@@ -70,8 +70,7 @@
       "ladyPei": "Lady Pei doesn't receive any starting money, never uses pots and does not place any player tokens on the Floriculture board. Her deck, her board, her garden and garden extensions are managed by the app - you only need her <b>player tokens</b>.",
       "firstPlayer": "You are the first player in the first round. The app tracks the starting player, who alternates each round.",
       "chooseSetupCard": "Draw two Setup cards. Choose your Setup card and place the flowers shown into their matching seasons in your garden. Then choose one flower from any family to add to your garden in the Autumn as usual.",
-      "startingMoneyJob": "Take the starting money shown on your job card.",
-      "startingMoneyNoJob": "You start with <b>$6</b>."
+      "startingMoney": "You start with <b>${startingMoney}</b>."
     },
     "playerFlowerSelection": {
       "description": "Select the 3 or 4 <b>flower colors</b> you planted in your garden. Lady Pei's starting garden is set up by the app.",

@@ -11,8 +11,7 @@
         <span v-html="t('setupBot.instructions.chooseSetupCard')"></span>
         <DistinctFlowerSelection v-model="playerFlowers"/>
       </li>
-      <li v-if="hasJob" v-html="t('setupBot.instructions.startingMoneyJob')"></li>
-      <li v-else v-html="t('setupBot.instructions.startingMoneyNoJob')"></li>
+      <li v-html="t('setupBot.instructions.startingMoney', {startingMoney})"></li>
     </ol>
   </div>
 
@@ -78,8 +77,8 @@ export default defineComponent({
     job() : Job|undefined {
       return this.state.setup.job
     },
-    hasJob() : boolean {
-      return this.job !== undefined
+    startingMoney() : number {
+      return Jobs.getStartingMoney(this.job)
     },
     hasJobSetupEffect() : boolean {
       return Jobs.get(this.job)?.setupEffect ?? false
@@ -99,6 +98,7 @@ export default defineComponent({
         reputationAwardTokens: ReputationAwardTokens.new()
       }).toPersistence()
       this.state.rounds = []
+      this.state.setup.startingMoney = this.startingMoney
       this.state.gameStartedAt = Date.now()
       void this.$router.push('/round/1/start')
     }

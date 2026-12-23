@@ -19,6 +19,8 @@ test('reputation award winners determine visible VP and final scoring', async ({
       throw new Error('Missing persisted game state')
     }
     const state: State = JSON.parse(persisted)
+    // Keep the historical starting amount even if job balancing changes in a later release.
+    state.setup.startingMoney = 9
     const initialBot = state.setup.initialBotPersistence
     if (!initialBot) {
       throw new Error('Missing initial bot state')
@@ -75,12 +77,13 @@ test('reputation award winners determine visible VP and final scoring', async ({
     ['entry.7', '5'],
     ['entry.8', '1'],
     ['entry.9', '3'],
-    ['entry.10', '0'],
+    ['entry.1599406939', '9'],
     ['entry.11', '25'],
     ['entry.12', '31']
   ]) {
     expect(statsForm.get(field), field).toBe(value)
   }
+  expect(statsForm.has('entry.10')).toBe(false)
 
   const awardScore = page.getByRole('row').filter({
     has: page.getByRole('rowheader', { name: 'Reputation Awards', exact: true })
