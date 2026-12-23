@@ -2,7 +2,6 @@
   <h1>{{t('setup.title')}}</h1>
 
   <PlayerColorSetup/>
-  <MilestoneSeasonOrder/>
   <DifficultyLevel/>
   <JobSelection/>
 
@@ -19,7 +18,6 @@ import { useI18n } from 'vue-i18n'
 import FooterButtons from '@/components/structure/FooterButtons.vue'
 import DifficultyLevel from '@/components/setup/DifficultyLevel.vue'
 import JobSelection from '@/components/setup/JobSelection.vue'
-import MilestoneSeasonOrder from '@/components/setup/MilestoneSeasonOrder.vue'
 import PlayerColorSetup from '@/components/setup/PlayerColorSetup.vue'
 import { useStateStore } from '@/store/state'
 
@@ -28,7 +26,6 @@ export default defineComponent({
   components: {
     DifficultyLevel,
     JobSelection,
-    MilestoneSeasonOrder,
     PlayerColorSetup,
     FooterButtons
   },

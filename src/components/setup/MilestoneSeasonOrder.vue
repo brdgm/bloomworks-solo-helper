@@ -18,6 +18,10 @@ import getAllEnumValues from '@brdgm/brdgm-commons/src/util/enum/getAllEnumValue
 import randomEnum from '@brdgm/brdgm-commons/src/util/random/randomEnum'
 import randomEnumDifferentValue from '@brdgm/brdgm-commons/src/util/random/randomEnumDifferentValue'
 
+/**
+ * Randomizes the season tiles on the milestone board.
+ * Currently disabled: not shown in SetupGame, as the season order is not used anywhere else in the app.
+ */
 export default defineComponent({
   name: 'MilestoneSeasonOrder',
   setup() {
