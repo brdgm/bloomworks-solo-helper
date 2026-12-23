@@ -124,7 +124,7 @@
       "scoreVP": "Score <b>{vp} VP</b> (flowers and windowpane).",
       "gainExpertise": "Gain 1 expertise for each color:",
       "gainWindowBonus": "Gain the optional window bonus.",
-      "secondDelivery": "<b>Bike Messenger:</b> You may make a 2nd delivery in this action. Then group all flowers delivered into pairs ($1 each) and single flowers (1 VP each).",
+      "secondDelivery": "<b>Bike Messenger:</b> You may make a 2nd delivery in this action. If you do, gain $1 for every 2 flowers in total delivered and 1 VP if there is 1 flower leftover.",
       "finishDelivery": "Done Delivering"
     }
   },
